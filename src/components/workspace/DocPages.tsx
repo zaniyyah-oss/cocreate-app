@@ -52,6 +52,7 @@ const CSS = `
 .dp-collapse{background:none;border:1px solid rgba(24,26,77,0.12);border-radius:7px;color:#181A4D;cursor:pointer;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;}
 .dp-collapse:hover{background:rgba(24,26,77,0.05);}
 @media (max-width:899px){.dp-wrap.focus{display:block;}.dp-wrap.focus .dp-main{padding:56px 18px 100px;}.dp-side{position:sticky;top:0;z-index:80;width:auto;height:auto;max-height:70vh;border-right:none;border-bottom:1px solid rgba(24,26,77,0.08);margin-bottom:14px;}.dp-side.closed{background:#fff;padding:10px 14px;}}
+@media (max-width:899px){.dp-wrap.focus .ws-editor .ws-toolbar{top:calc(var(--dp-nav-height,49px) + 8px);}}
 `;
 
 export function DocPages({
@@ -88,6 +89,19 @@ export function DocPages({
   const [pendingJump, setPendingJump] = useState<number | null>(null);
   const [annotationJump, setAnnotationJump] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const sideRef = useRef<HTMLElement>(null);
+  // Both sticky surfaces share the same scroll container. Reserve the actual
+  // navigator height, including when tabs expand or text wraps on a phone.
+  useEffect(() => {
+    const side = sideRef.current;
+    const wrap = wrapRef.current;
+    if (!focused || !side || !wrap) return;
+    const measure = () => wrap.style.setProperty("--dp-nav-height", `${side.getBoundingClientRect().height}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(side);
+    return () => observer.disconnect();
+  }, [focused]);
   // On phones the tabs panel starts tucked away so the page opens on the writing.
   useEffect(() => {
     if (focused && window.matchMedia("(max-width: 899px)").matches) setSideOpen(false);
@@ -238,7 +252,7 @@ export function DocPages({
       <style>{CSS}</style>
 
       {focused && (
-        <aside className={`dp-side${sideOpen ? "" : " closed"}`}>
+        <aside ref={sideRef} className={`dp-side${sideOpen ? "" : " closed"}`}>
           <button type="button" className="dp-collapse" aria-label={sideOpen ? "Hide tabs panel" : "Show tabs panel"} onClick={() => setSideOpen((v) => !v)} style={{ marginBottom: sideOpen ? 8 : 0 }}>{sideOpen ? "⇤" : "☰"}</button>
           {sideOpen && tree}
         </aside>
