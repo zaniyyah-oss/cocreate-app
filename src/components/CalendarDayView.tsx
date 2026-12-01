@@ -14,6 +14,7 @@ import {
   useRecurringTasks,
   type RecurringTask,
 } from "@/lib/recurring-tasks";
+import { useShowHolidays, holidaysInRange } from "@/lib/us-holidays";
 
 function isoDate(d: Date): string {
   const y = d.getFullYear();
@@ -214,6 +215,22 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
   const dayItems = itemsQ.data?.get(selectedISO) ?? [];
   const focusDoneQ = useFocusDone(userId, weekStartISO, weekEndISO);
   const focusCheck = (ev: UserEvent, label: string) => {
+    if (typeof ev.id === "string" && ev.id.startsWith("recurtask:")) {
+      const tid = ev.id.slice(10);
+      const done = recurDone.data?.has(`${tid}|${selectedISO}`) ?? false;
+      const t = recurAllToday.find(x => x.id === tid);
+      const toggle = (e: { stopPropagation(): void; preventDefault(): void }) => {
+        e.stopPropagation(); e.preventDefault();
+        if (t) void toggleRecur(t, !done);
+      };
+      return (
+        <span role="checkbox" aria-checked={done} tabIndex={0} aria-label={`Mark ${label} done`}
+          className={`cald-fcheck${done ? " is-done" : ""}`} onClick={toggle}
+          onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") toggle(e); }}>
+          {done ? "✓" : ""}
+        </span>
+      );
+    }
     if (ev.item_type !== "focus") return null;
     const done = focusDoneQ.data?.get(ev.id) ?? false;
     const toggle = async (e: { stopPropagation(): void; preventDefault(): void }) => {
@@ -239,7 +256,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
     [recurQ.data, selectedISO],
   );
   const recurToday = useMemo(
-    () => recurAllToday.filter(t => t.item_kind !== "event"),
+    () => recurAllToday.filter(t => t.item_kind !== "event" && !t.start_time),
     [recurAllToday],
   );
   const recurEventsToday = useMemo(
@@ -251,6 +268,21 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
     for (const t of recurEventsToday) m.set(t.id, t);
     return m;
   }, [recurEventsToday]);
+  const showHolidays = useShowHolidays();
+  const holidayItems: UserEvent[] = useMemo(
+    () => showHolidays ? holidaysInRange(selectedISO, selectedISO).map(h => ({
+      id: `holiday:${h.iso}:${h.name}`, event_date: h.iso, event_type: "other", title: h.name,
+      color: "#8A96E0", notes: "US holiday", item_type: "event", start_time: null, end_time: null,
+    } as unknown as UserEvent)) : [],
+    [showHolidays, selectedISO],
+  );
+  const recurTaskItems: UserEvent[] = useMemo(
+    () => recurAllToday.filter(t => t.item_kind !== "event" && t.start_time).map(t => ({
+      id: `recurtask:${t.id}`, event_date: selectedISO, event_type: "other", title: t.title,
+      color: t.color, notes: t.notes, item_type: "event", start_time: t.start_time, end_time: t.end_time,
+    } as unknown as UserEvent)),
+    [recurAllToday, selectedISO],
+  );
   const recurEventItems: UserEvent[] = useMemo(
     () => recurEventsToday.map(t => ({
       id: `recur:${t.id}`,
@@ -266,6 +298,12 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
     [recurEventsToday, selectedISO],
   );
   const openEventEditor = (ev: UserEvent) => {
+    if (typeof ev.id === "string" && ev.id.startsWith("holiday:")) return;
+    if (typeof ev.id === "string" && ev.id.startsWith("recurtask:")) {
+      const t = recurAllToday.find(x => x.id === ev.id.slice(10));
+      if (t) setRecurEdit(t);
+      return;
+    }
     if (typeof ev.id === "string" && ev.id.startsWith("recur:")) {
       const t = recurById.get(ev.id.slice(6));
       if (t) setRecurEdit(t);
@@ -456,7 +494,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
             const hh = ((h + 11) % 12) + 1;
             return m ? `${hh}:${String(m).padStart(2, "0")} ${ampm}` : `${hh} ${ampm}`;
           };
-          const allItems = [...dayItems, ...recurEventItems];
+          const allItems = [...holidayItems, ...dayItems, ...recurEventItems, ...recurTaskItems];
           const positioned = layoutTimedEvents(allItems);
           const untimed = allItems.filter(e => !e.start_time);
 
