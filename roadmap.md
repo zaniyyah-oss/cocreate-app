@@ -1,4 +1,5 @@
 # Phase 3 — inner pages
+- [x] Repair tag creation, vertical tag management, and removal of retired/deleted tags; verified with a test account without altering existing notes.
 - [x] Lock unreleased pieces/devotional days in the data layer; "Coming [date]" for the public
 - [x] Topic/series notifications at release time (hourly job), not at scheduling
 - [x] Staged preview "Signed out reader" on piece + series tabs

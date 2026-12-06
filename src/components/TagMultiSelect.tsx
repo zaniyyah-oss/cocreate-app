@@ -1,19 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
+import { activeTags, normalizeTag } from "@/lib/tags";
 
-export function TagMultiSelect({
-  userId,
-  guest,
-  selected,
-  colors,
-  onToggle,
-  onCreate,
-  onDeleted,
-  draft,
-  setDraft,
-}: {
+export function TagMultiSelect({ userId, guest, selected, colors, onToggle, onCreate, onDeleted, draft, setDraft }: {
   userId: string;
   guest: boolean;
   selected: string[];
@@ -26,165 +20,109 @@ export function TagMultiSelect({
 }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [deleting, setDeleting] = useState<string | null>(null);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) { setOpen(false); setDraft(""); }
-    };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [open, setDraft]);
-
+  const [confirmTag, setConfirmTag] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [error, setError] = useState("");
   const allQ = useQuery({
     queryKey: ["workspace-all-tags", userId],
     enabled: !guest && !!userId && open,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("workspace_items" as any)
-        .select("tags")
-        .eq("user_id", userId).eq("kind", "note")
-        .limit(500);
-      if (error) throw error;
-      const set = new Set<string>();
-      for (const r of (data as any[]) || []) for (const t of (r.tags || [])) set.add(String(t));
-      return Array.from(set).sort();
+      const tags: string[] = [];
+      // Read every document, including filed notes and studies; no 500-row cutoff.
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("workspace_items")
+          .select("tags").eq("user_id", userId).order("id").range(offset, offset + 499);
+        if (error) throw error;
+        for (const row of data ?? []) tags.push(...(row.tags ?? []));
+        if ((data?.length ?? 0) < 500) break;
+      }
+      return tags;
     },
   });
+  const allTags = useMemo(() => activeTags(allQ.data ?? [], selected, removed), [allQ.data, selected, removed]);
+  const cleanDraft = normalizeTag(draft);
+  const options = allTags.filter((tag) => tag.includes(cleanDraft));
+  const canCreate = !!cleanDraft && !allTags.includes(cleanDraft);
+  const create = () => {
+    if (!cleanDraft) return;
+    setRemoved((previous) => previous.filter((tag) => tag !== cleanDraft));
+    if (canCreate) onCreate(cleanDraft);
+    else if (!selected.includes(cleanDraft)) onToggle(cleanDraft);
+    qc.setQueryData<string[]>(["workspace-all-tags", userId], (previous) => activeTags(previous ?? [], [cleanDraft]));
+    setDraft("");
+    setError("");
+  };
 
-  const options = useMemo(() => {
-    const set = new Set<string>([...(allQ.data ?? []), ...Object.keys(colors), ...selected]);
-    const q = draft.trim().replace(/^#/, "").toLowerCase();
-    const list = Array.from(set).sort();
-    return q ? list.filter((t) => t.includes(q)) : list;
-  }, [allQ.data, colors, selected, draft]);
-
-  const cleanDraft = draft.trim().replace(/^#/, "").toLowerCase();
-  const canCreate = !!cleanDraft && !options.includes(cleanDraft);
-
-  // Deletes a tag everywhere: it's removed from every note that carries it,
-  // and from the saved tag colors. The notes themselves are untouched — they
-  // simply become untagged.
-  const deleteTagEverywhere = async (tag: string) => {
-    if (deleting) return;
-    if (typeof window !== "undefined") {
-      const ok = window.confirm(
-        `Delete the tag "#${tag}" from all of your notes? The notes stay — they just become untagged.`
-      );
-      if (!ok) return;
-    }
-    setDeleting(tag);
+  const deleteTagEverywhere = async () => {
+    if (!confirmTag || deleting) return;
+    const tag = confirmTag;
+    setDeleting(true);
+    setError("");
     try {
       if (!guest) {
-        const { data, error } = await supabase
-          .from("workspace_items" as any)
-          .select("id,tags")
-          .eq("user_id", userId).eq("kind", "note")
-          .contains("tags", [tag]);
+        const { data, error } = await supabase.from("workspace_items").select("id,tags")
+          .eq("user_id", userId).contains("tags", [tag]);
         if (error) throw error;
-        for (const row of (data as any[]) || []) {
-          const next = ((row.tags as string[]) || []).filter((x) => x !== tag);
-          const { error: uErr } = await supabase
-            .from("workspace_items" as any)
-            .update({ tags: next })
-            .eq("id", row.id);
-          if (uErr) throw uErr;
+        for (const row of data ?? []) {
+          const { error: updateError } = await supabase.from("workspace_items")
+            .update({ tags: (row.tags ?? []).filter((value) => value !== tag) })
+            .eq("user_id", userId).eq("id", row.id);
+          if (updateError) throw updateError;
         }
-        await supabase.from("user_tag_colors" as any).delete().eq("user_id", userId).eq("tag", tag);
-        qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
-        qc.invalidateQueries({ queryKey: ["workspace-all-tags", userId] });
-        qc.invalidateQueries({ queryKey: ["user-tag-colors", userId] });
-        qc.invalidateQueries({ queryKey: ["notes-docs-all", userId] });
+        const { error: colorError } = await supabase.from("user_tag_colors")
+          .delete().eq("user_id", userId).eq("tag", tag);
+        if (colorError) throw colorError;
       }
+      setRemoved((previous) => [...previous, tag]);
+      qc.setQueryData<string[]>(["workspace-all-tags", userId], (previous) => (previous ?? []).filter((value) => normalizeTag(value) !== tag));
       onDeleted(tag);
-    } catch (e) {
-      console.error("deleteTagEverywhere failed", e);
+      for (const key of ["workspace-items", "workspace-all-tags", "user-tag-colors", "notes-docs-all"]) {
+        void qc.invalidateQueries({ queryKey: [key, userId] });
+      }
+      setConfirmTag(null);
+    } catch {
+      setError("Couldn't remove this tag. Please try again.");
+      setConfirmTag(null);
+      setOpen(true);
     } finally {
-      setDeleting(null);
+      setDeleting(false);
     }
   };
 
   return (
-    <div className="ws-tagms" ref={wrapRef} onClick={(e) => e.stopPropagation()}>
-      <style>{`
-        .ws-tagms{position:relative;display:inline-block;font-family:'Poppins',sans-serif;}
-        .ws-tagms-btn{background:transparent;border:1px dashed rgba(24,26,77,0.25);color:#20201C;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
-        .ws-tagms-btn:hover{border-color:#181A4D;border-style:solid;color:#181A4D;}
-        .ws-tagms-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:90;background:#fff;border:1px solid rgba(24,26,77,0.15);border-radius:12px;padding:8px;min-width:220px;max-height:280px;overflow:auto;box-shadow:0 8px 24px rgba(24,26,77,0.15);}
-        .ws-tagms-menu input{width:100%;border:1px solid rgba(24,26,77,0.15);border-radius:8px;padding:6px 8px;font-size:12px;font-family:inherit;margin-bottom:6px;outline:none;background:#fff;}
-        .ws-tagms-menu input:focus{border-color:#181A4D;}
-        .ws-tagms-row{display:flex;align-items:center;gap:2px;border-radius:8px;}
-        .ws-tagms-row:hover{background:#FBF8ED;}
-        .ws-tagms-row.on{background:rgba(15,74,66,0.08);}
-        .ws-tagms-row.on .ws-tagms-opt{font-weight:700;color:#0F4A42;}
-        .ws-tagms-del{border:none;background:transparent;cursor:pointer;font-size:12px;line-height:1;padding:6px 8px;border-radius:8px;opacity:.45;}
-        .ws-tagms-row:hover .ws-tagms-del{opacity:1;}
-        .ws-tagms-del:hover{background:#FDE2E2;}
-        .ws-tagms-del[disabled]{opacity:.3;cursor:not-allowed;}
-        .ws-tagms-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;padding:7px 9px;border:none;background:transparent;border-radius:8px;cursor:pointer;font-family:inherit;font-size:12px;color:#20201C;text-align:left;}
-        .ws-tagms-opt:hover{background:transparent;}
-        .ws-tagms-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(24,26,77,0.15);flex-shrink:0;}
-        .ws-tagms-create{display:block;width:100%;padding:7px 9px;border:none;border-radius:8px;background:#F2FBF4;color:#0F4A42;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-top:4px;text-align:left;}
-        .ws-tagms-empty{padding:8px 9px;font-size:11.5px;color:#8a8879;}
-      `}</style>
-      <Button type="button" variant="ghost" className="ws-tagms-btn" onClick={() => setOpen((o) => !o)}>
-        + Tag
-      </Button>
-      {open && (
-        <div className="ws-tagms-menu">
-          <input
-            autoFocus
-            placeholder="Search or create a tag…"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && cleanDraft) {
-                e.preventDefault();
-                if (canCreate) onCreate(cleanDraft);
-                else if (!selected.includes(cleanDraft)) onToggle(cleanDraft);
-                setDraft("");
-              }
-            }}
-          />
-          {options.length === 0 && !canCreate && <div className="ws-tagms-empty">No tags yet.</div>}
-          {options.map((t) => {
-            const on = selected.includes(t);
-            return (
-              <div key={t} className={`ws-tagms-row ${on ? "on" : ""}`}>
-                <button
-                  type="button"
-                  className="ws-tagms-opt"
-                  onClick={() => onToggle(t)}
-                >
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <span className="ws-tagms-dot" style={colors[t] ? { background: colors[t] } : undefined} />
-                    #{t}
-                  </span>
-                  {on && <span>✓</span>}
-                </button>
-                <button
-                  type="button"
-                  className="ws-tagms-del"
-                  title={`Delete "${t}" from every note`}
-                  aria-label={`Delete tag ${t}`}
-                  disabled={deleting === t}
-                  onClick={() => void deleteTagEverywhere(t)}
-                >
-                  🗑
-                </button>
+    <>
+      <Popover open={open} onOpenChange={(value) => { setOpen(value); if (!value) setDraft(""); }}>
+        <span className="ws-tagms">
+          <PopoverTrigger asChild>
+            <Button type="button" variant="outline" size="sm" className="ws-tagms-btn"><Plus className="size-3" />Tag</Button>
+          </PopoverTrigger>
+        </span>
+        <PopoverContent align="start" collisionPadding={12} className="ws-tagms-menu z-[1950] flex bg-card text-foreground w-80 max-w-[calc(100vw-24px)] flex-col gap-2 p-3" onClick={(event) => event.stopPropagation()}>
+          <div className="text-sm font-semibold">Tags</div>
+          <input aria-label="Search or create a tag" placeholder="Search or create a tag…" value={draft}
+            className="w-full min-w-0 rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => { if (event.key === "Enter" && cleanDraft) { event.preventDefault(); create(); } }} />
+          {canCreate && <Button type="button" size="sm" className="h-auto min-h-9 justify-start whitespace-normal break-all text-left" onClick={create}><Plus className="size-4 shrink-0" />Create “{cleanDraft}”</Button>}
+          {(error || allQ.isError) && <p role="alert" className="text-xs text-foreground">{error || "Couldn't load tags. Close and reopen to try again."}</p>}
+          <div className="ws-tagms-list flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+            {allQ.isLoading && <p className="p-2 text-xs text-muted-foreground">Loading tags…</p>}
+            {options.length === 0 && !allQ.isLoading && <p className="p-2 text-xs text-muted-foreground">{cleanDraft ? "No matching tags." : "No tags yet."}</p>}
+            {options.map((tag) => (
+              <div key={tag} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-md hover:bg-muted">
+                <Button type="button" variant="ghost" aria-pressed={selected.includes(tag)} className="h-auto min-h-10 min-w-0 justify-start whitespace-normal px-2 text-left text-sm" onClick={() => onToggle(tag)}>
+                  <span className="size-2.5 shrink-0 rounded-full border border-border bg-muted" style={colors[tag] ? { backgroundColor: colors[tag] } : undefined} />
+                  <span className="min-w-0 flex-1 break-words">#{tag}</span>
+                  {selected.includes(tag) && <Check className="size-4 shrink-0" />}
+                </Button>
+                <Button type="button" variant="ghost" size="icon" className="size-9 shrink-0 text-muted-foreground" title={`Delete or retire #${tag}`} aria-label={`Delete tag ${tag}`} disabled={deleting} onClick={() => { setConfirmTag(tag); setOpen(false); }}><Trash2 className="size-4" /></Button>
               </div>
-            );
-          })}
-          {canCreate && (
-            <button type="button" className="ws-tagms-create" onClick={() => { onCreate(cleanDraft); setDraft(""); }}>
-              + Create "{cleanDraft}"
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
+      <DeleteConfirmModal open={!!confirmTag} title="Remove this tag everywhere?" itemName={confirmTag ? `#${confirmTag}` : null} message="This removes the tag from your notes, studies, and tag list. Your documents and their contents stay untouched." confirmLabel="Remove tag" busy={deleting} onCancel={() => { setConfirmTag(null); setOpen(true); }} onConfirm={() => void deleteTagEverywhere()} />
+    </>
   );
 }
-

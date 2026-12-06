@@ -177,6 +177,8 @@
 .ws-props .book-tagger.bt-iconmode { margin: 0; min-height: 0; }
 .ws-props .tp-wrap,
 .ws-props .ws-tagms { min-height: 0; align-items: center; }
+.ws-tagms-menu { max-height: min(440px, var(--radix-popover-content-available-height)); }
+.ws-tagms-list { max-height: 280px; }
 
 @layer base {
   * {

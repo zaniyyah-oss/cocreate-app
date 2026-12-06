@@ -766,6 +766,10 @@ function NoteBody({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
+    if (!hasPendingPatch && !saving && !pendingPatchRef.current && !inFlightRef.current) setTags(item.tags);
+  }, [item.tags, hasPendingPatch, saving]);
+
+  useEffect(() => {
     setTitle(item.title);
     setTags(item.tags);
   }, [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1027,7 +1031,7 @@ function NoteBody({
           colors={tagColors}
           onToggle={(t) => (tags.includes(t) ? removeTag(t) : addTag(t))}
           onCreate={(t) => addTag(t)}
-          onDeleted={(t) => { setTags((cur) => cur.filter((x) => x !== t)); }}
+          onDeleted={(t) => removeTag(t)}
           draft={tagDraft}
           setDraft={setTagDraft}
         />
