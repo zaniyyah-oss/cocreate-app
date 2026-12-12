@@ -66,7 +66,7 @@ const CSS = `
 .mg-thread.active{background:var(--background);}
 .mg-av{width:38px;height:38px;border-radius:50%;background:#0F4A42;color:var(--primary-foreground);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;overflow:hidden;flex-shrink:0;letter-spacing:-0.02em;}
 .mg-av.group{background:var(--tint);color:var(--foreground);}
-.mg-av.fg{background:var(--primary);color:var(--accent);border-radius:10px;}
+.mg-av.fg{background:var(--primary);color:var(--primary-foreground);border-radius:10px;}
 .mg-av img{width:100%;height:100%;object-fit:cover;}
 .mg-tname{font-size:13.5px;font-weight:800;color:var(--foreground);letter-spacing:-0.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
 .mg-tpreview{font-size:12px;color:var(--muted-foreground);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}

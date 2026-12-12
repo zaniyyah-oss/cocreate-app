@@ -107,7 +107,7 @@ const CAL_CSS = `
 .cal-hol input{accent-color:var(--foreground);width:15px;height:15px;}
 .cal-toggle{display:inline-flex;background:var(--card);border-radius:20px;padding:4px;gap:2px;border:1px solid var(--border);}
 .cal-toggle button{border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:13px;padding:8px 18px;border-radius:16px;color:var(--muted-foreground);cursor:pointer;}
-.cal-toggle button.active{background:var(--primary);color:var(--accent);}
+.cal-toggle button.active{background:var(--primary);color:var(--primary-foreground);}
 
 /* Day view */
 .cald-layout{display:grid;grid-template-columns:1fr;gap:0;}
@@ -125,7 +125,7 @@ const CAL_CSS = `
 .cald-pill .dot{width:4px;height:4px;border-radius:50%;background:#0F4A42;margin:4px auto 0;opacity:0;}
 .cald-pill.has-events .dot{opacity:1;}
 .cald-pill.selected{background:var(--primary);}
-.cald-pill.selected .dow,.cald-pill.selected .num{color:var(--accent);opacity:1;}
+.cald-pill.selected .dow,.cald-pill.selected .num{color:var(--primary-foreground);opacity:1;}
 .cald-pill.selected .dot{background:var(--tint);}
 
 .cald-devbanner{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:0 0 16px;text-decoration:none;color:inherit;cursor:pointer;}
@@ -159,7 +159,7 @@ const CAL_CSS = `
   .cald-mini-grid .dow{font-size:9px;font-weight:700;color:var(--foreground);opacity:0.4;padding-bottom:4px;}
   .cald-mini-grid .day{font-size:11.5px;font-weight:600;color:var(--foreground);padding:5px 0;border-radius:8px;cursor:pointer;position:relative;background:transparent;border:none;font-family:inherit;}
   .cald-mini-grid .day.muted{opacity:0.25;}
-  .cald-mini-grid .day.selected{background:var(--primary);color:var(--accent);}
+  .cald-mini-grid .day.selected{background:var(--primary);color:var(--primary-foreground);}
   .cald-mini-grid .day.has-dot::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:#0F4A42;}
   .cald-mini-grid .day.selected.has-dot::after{background:var(--tint);}
   .cald-legend{background:var(--card);border-radius:16px;padding:16px;}

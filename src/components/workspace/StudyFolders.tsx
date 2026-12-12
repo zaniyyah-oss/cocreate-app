@@ -46,7 +46,7 @@ const CSS = `
 .mtf-sep{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:4px 0;}
 .mtf-new{display:flex;gap:6px;padding:4px;}
 .mtf-new input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-family:inherit;font-size:13px;outline:none;}
-.mtf-new button{background:var(--primary);color:var(--accent);border:none;border-radius:8px;padding:0 10px;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer;}
+.mtf-new button{background:var(--primary);color:var(--primary-foreground);border:none;border-radius:8px;padding:0 10px;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer;}
 `;
 
 /** "Move to folder…" action: pick a folder, choose "No folder", or create one inline. */

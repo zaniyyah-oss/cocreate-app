@@ -49,7 +49,7 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
 .mw-row.single .mw-ecard{flex-basis:100%;}
 .mw-ecard.hero{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);}
 .mw-etype{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
-.mw-ecard.hero .mw-etype{color:var(--accent);}
+.mw-ecard.hero .mw-etype{color:var(--primary-foreground);opacity:.8;}
 .mw-ecard.soft{background:var(--soft-hero);color:var(--soft-hero-foreground);border-color:transparent;}
 .mw-ecard.soft .mw-etype,.mw-ecard.soft .mw-eago{color:var(--soft-hero-muted);}
 .mw-ecard.plain .mw-resume{background:transparent;color:var(--foreground);border:1.5px solid var(--foreground);}

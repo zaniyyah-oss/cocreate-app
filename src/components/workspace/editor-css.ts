@@ -74,7 +74,7 @@ export const WORKSPACE_EDITOR_CSS = `
 .ws-editor-content a,.ws-editor-content a.ws-link{color:var(--foreground);text-decoration:underline;}
 .ws-editor-content img,.ws-editor-content img.ws-img{max-width:100%;height:auto;border-radius:8px;margin:8px 0;display:block;}
 .ws-editor-content code{background:color-mix(in srgb, var(--foreground) 6%, transparent);border-radius:4px;padding:1px 5px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;color:var(--foreground);}
-.ws-editor-content pre{background:var(--primary);color:var(--accent);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.55;}
+.ws-editor-content pre{background:var(--primary);color:var(--primary-foreground);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.55;}
 .ws-editor-content pre code{background:transparent;padding:0;color:inherit;}
 .ws-editor-content p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:var(--foreground);opacity:0.35;float:left;height:0;pointer-events:none;}
 .ws-editor-content .ws-linkcard{display:flex;gap:12px;border:1px solid var(--border);background:var(--background);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;margin:8px 0;max-width:520px;}

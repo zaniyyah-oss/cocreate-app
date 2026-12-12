@@ -48,7 +48,7 @@ const CSS = `
 .tds-lbl{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:8px;}
 .tds-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .tds-chip{border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
-.tds-chip.on{background:var(--primary);color:var(--accent);border-color:var(--foreground);}
+.tds-chip.on{background:var(--primary);color:var(--primary-foreground);border-color:var(--foreground);}
 .tds-chip input{border:none;font-family:inherit;font-size:13px;color:var(--foreground);background:transparent;outline:none;}
 .tds-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--foreground);padding:10px 0;border-top:1px solid var(--border);}
 .tds-row a,.tds-link{color:var(--foreground);font-weight:600;font-size:13px;background:none;border:none;cursor:pointer;font-family:inherit;text-decoration:underline;padding:0;}

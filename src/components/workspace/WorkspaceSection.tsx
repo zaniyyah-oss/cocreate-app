@@ -40,8 +40,8 @@ const CSS = `
 .ws-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px;}
 .ws-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;background:var(--tint);color:var(--foreground);margin-bottom:6px;}
 .ws-desc{font-size:13px;color:var(--foreground);opacity:0.6;max-width:460px;margin-top:2px;line-height:1.5;}
-.ws-newbtn{background:var(--primary);color:var(--accent);border:none;border-radius:999px;padding:8px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;}
-.ws-newbtn:hover{background:#0F4A42;color:var(--accent);}
+.ws-newbtn{background:var(--primary);color:var(--primary-foreground);border:none;border-radius:999px;padding:8px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;}
+.ws-newbtn:hover{background:#0F4A42;color:#F7F8FA;}
 
 .ws-notetabs{display:flex;gap:16px;margin:4px 0 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
 .ws-notetab{background:none;border:none;padding:0 0 9px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--foreground);opacity:0.5;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
@@ -196,7 +196,7 @@ const CSS = `
 .ws-ov-mode{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .ws-ov-actions{display:flex;gap:8px;}
 .ws-ov-btn{background:none;border:1px solid var(--border);color:var(--foreground);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;}
-.ws-ov-btn.primary{background:var(--primary);color:var(--accent);border-color:var(--foreground);}
+.ws-ov-btn.primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--foreground);}
 .ws-ov-btn.pin.active{color:var(--foreground);border-color:var(--foreground);}
 .ws-ov-body{padding:18px 22px 24px;}
 .ws-ov-body h3{color:var(--foreground);font-size:17px;margin:0 0 8px;}

@@ -29,6 +29,7 @@ import { resolveDayEntry } from "@/lib/day-entry";
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { AppShell, studioHref } from "@/components/AppShell";
 import { MobileWorkspaceTop, EditedTodayRow } from "@/components/workspace/MobileWorkspaceTop";
+import { isEventOver } from "@/lib/event-over";
 import { SectionTabs } from "@/components/workspace/SectionTabs";
 import type { EditedItem } from "@/lib/edited-today";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -409,7 +410,7 @@ ${TodoStatusSelectStyles}
 /* View switcher */
 .de-viewtabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;}
 .de-viewtabs button{border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12.5px;color:var(--foreground);opacity:0.55;cursor:pointer;padding:7px 15px;border-radius:999px;}
-.de-viewtabs button.active{opacity:1;background:var(--primary);color:var(--accent);}
+.de-viewtabs button.active{opacity:1;background:var(--primary);color:var(--primary-foreground);}
 .de-viewtabs button:hover:not(.active){opacity:0.85;}
 
 /* History table */
@@ -1751,14 +1752,14 @@ function EntryPage() {
       {isGuest && guestTyped && guestGate !== "save" && (
         <div style={{
           position: "fixed", left: "50%", transform: "translateX(-50%)",
-          bottom: 88, zIndex: 500, background: "var(--primary)", color: "var(--accent)",
+          bottom: 88, zIndex: 500, background: "var(--primary)", color: "var(--primary-foreground)",
           borderRadius: 999, padding: "10px 18px", boxShadow: "0 10px 30px rgba(24,26,77,0.25)",
           fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 600, fontSize: 12.5,
           display: "flex", alignItems: "center", gap: 12, maxWidth: "calc(100vw - 32px)",
         }}>
           <span>Sign in to save this as you go.</span>
           <Link to="/auth" style={{ background: "var(--tint)", color: "var(--foreground)", padding: "6px 14px", borderRadius: 999, textDecoration: "none", fontWeight: 700 }}>Sign in</Link>
-          <button aria-label="Dismiss" onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: 16, padding: 0, lineHeight: 1 }}>×</button>
+          <button aria-label="Dismiss" onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "none", color: "var(--primary-foreground)", cursor: "pointer", fontSize: 16, padding: 0, lineHeight: 1 }}>×</button>
         </div>
       )}
       {isGuest && guestGate === "save" && (
@@ -2596,7 +2597,7 @@ export function AddEventDialog({
                           .then((c) => { setNewCatLabel(""); refreshCats(); setType("other"); setCatId(c.id); setTitle(c.label); setColor(c.color); })
                           .catch((e) => setErr(e?.message ?? "Could not add that category."));
                       }}
-                      style={{ padding: "8px 12px", borderRadius: 999, border: "none", background: "var(--primary)", color: "var(--accent)", cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700 }}>
+                      style={{ padding: "8px 12px", borderRadius: 999, border: "none", background: "var(--primary)", color: "var(--primary-foreground)", cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700 }}>
                       Add
                     </button>
                   </div>
@@ -2702,7 +2703,10 @@ const eventTimeLabel = (t?: string | null) => {
 function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: string | null; dateISO: string; variant?: "pills" | "card" }) {
   const qc = useQueryClient();
   const { map: evMap, tasksById } = useEventsWithRecurring(userId, dateISO, dateISO);
-  const events = (evMap.get(dateISO) ?? []).filter(e => (e.item_type ?? "event") === "event" && !e.hide_from_workspace);
+  // Timed events drop off once they're over; the clock is re-read every minute.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, []);
+  const events = (evMap.get(dateISO) ?? []).filter(e => (e.item_type ?? "event") === "event" && !e.hide_from_workspace && !isEventOver(e, dateISO, now));
   const [addOpen, setAddOpen] = useState(false);
   const [editEvent, setEditEventRaw] = useState<UserEvent | null>(null);
   const [recurEdit, setRecurEdit] = useState<RecurringTask | null>(null);
