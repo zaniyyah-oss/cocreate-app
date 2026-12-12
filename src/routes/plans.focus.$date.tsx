@@ -160,7 +160,7 @@ function PlanFocusPage() {
   } as const;
   const labelStyle = {
     display: "flex", alignItems: "center", gap: 7,
-    fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 12,
+    fontFamily: "var(--font-body)", fontWeight: 700, fontSize: 12,
     textTransform: "uppercase" as const, letterSpacing: "0.12em", color: c.hex, marginBottom: 10,
   };
   const icon = (letter: string) => (
@@ -190,10 +190,10 @@ function PlanFocusPage() {
             width: 32, height: 32, color: c.onHex, fontSize: 16, cursor: "pointer", flex: "none",
           }}>←</button>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.8, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.8, fontFamily: "var(--font-heading)" }}>
             Devotional Focus
           </div>
-          <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 800, fontSize: 19 }}>
+          <div style={{ fontFamily: "var(--font-heading)", fontWeight: 800, fontSize: 19 }}>
             {active ? `${active.plan.name} · Day ${active.day_number} of ${active.plan.length_days}` : "…"}
           </div>
         </div>
@@ -266,7 +266,7 @@ function PlanFocusPage() {
                     display: "block", width: "100%", textAlign: "left", background: "var(--card)",
                     border: "1px solid var(--border)", borderRadius: 10, padding: "12px 14px", marginBottom: 8, cursor: "pointer",
                   }}>
-                  <span style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700, color: "var(--foreground)" }}>{n.title}</span>
+                  <span style={{ fontFamily: "var(--font-heading)", fontSize: 12.5, fontWeight: 700, color: "var(--foreground)" }}>{n.title}</span>
                   <small style={{ display: "block", fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>
                     {(n.body_text ?? "").slice(0, 90) || "Empty note"}
                   </small>
@@ -279,7 +279,7 @@ function PlanFocusPage() {
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     onBlur={saveNote}
-                    style={{ width: "100%", border: "none", outline: "none", fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 15, color: "var(--foreground)", marginBottom: 8 }}
+                    style={{ width: "100%", border: "none", outline: "none", fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 15, color: "var(--foreground)", marginBottom: 8 }}
                   />
                   <textarea
                     value={noteBody}
@@ -297,7 +297,7 @@ function PlanFocusPage() {
                   background: "var(--card)", border: "1px dashed var(--border)", borderRadius: 10, padding: "12px 14px", cursor: "pointer",
                 }}>
                 <span style={{ textAlign: "left" }}>
-                  <span style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700, color: "var(--foreground)" }}>
+                  <span style={{ fontFamily: "var(--font-body)", fontSize: 12.5, fontWeight: 700, color: "var(--foreground)" }}>
                     + Add a note for this day
                   </span>
                   <small style={{ display: "block", fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>
@@ -311,7 +311,7 @@ function PlanFocusPage() {
             {completed ? (
               <div style={{
                 display: "flex", alignItems: "center", gap: 8, background: "var(--card)", borderRadius: 10,
-                padding: "12px 14px", fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 13, color: c.hex,
+                padding: "12px 14px", fontFamily: "var(--font-body)", fontWeight: 700, fontSize: 13, color: c.hex,
               }}>
                 ✓ Completed {formatLong(date)} — you’re reviewing this day
               </div>
@@ -319,7 +319,7 @@ function PlanFocusPage() {
               <button type="button" onClick={markComplete} disabled={completing}
                 style={{
                   width: "100%", background: c.hex, color: c.onHex, border: "none", borderRadius: 10,
-                  padding: 14, fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 14,
+                  padding: 14, fontFamily: "var(--font-body)", fontWeight: 700, fontSize: 14,
                   cursor: completing ? "wait" : "pointer",
                 }}>
                 {completing ? "Saving…" : "Mark today complete"}

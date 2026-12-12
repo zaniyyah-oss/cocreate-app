@@ -8,17 +8,21 @@ devotionals. The feel should be bright, warm, and inviting — easy to consume,
 
 not heavy or corporate.
 
-Typography: Plus Jakarta Sans only, weights 400–800, for everything in the
+Typography: headers are Plus Jakarta Sans (400–800); everything else in the
 
-signed-in app — headings, body, buttons, navigation and labels. All-caps labels
+signed-in app is Poppins (400, 500, 600, 700), on mobile and desktop. Headers
 
-(eyebrows) are always the sans, tracked out about 0.12em. The serif appears only
+include page/day and note/document titles, card/tile titles, h1–h3 (including
 
-in the CoCreate logo/wordmark asset: never set a serif in running text, and never
+editor headings), section badges and small all-caps eyebrows. Body text,
 
-put a serif in all caps. Public content pages and Studio keep their own fixed
+editors, prompts, annotations, controls, tabs, menus and settings use Poppins.
 
-type and palette.
+Existing sizes and weights stay unchanged. All-caps eyebrows are tracked out
+
+about 0.12em. The serif appears only in the CoCreate logo/wordmark asset.
+
+Public content pages and Studio keep their own fixed type and palette.
 
 Signed-in app theme ("Default" skin): three modes — White (the default),
 

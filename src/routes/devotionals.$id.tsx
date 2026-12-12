@@ -122,14 +122,14 @@ export const Route = createFileRoute("/devotionals/$id")({
   }),
 
   errorComponent: ({ error }) => (
-    <div style={{ minHeight: "100vh", background: "var(--background)", fontFamily: "'Plus Jakarta Sans',sans-serif", padding: 80, textAlign: "center" }}>
+    <div style={{ minHeight: "100vh", background: "var(--background)", fontFamily: "var(--font-body)", padding: 80, textAlign: "center" }}>
       <h1 style={{ color: "var(--foreground)", fontWeight: 900 }}>This devotional didn't load</h1>
       <p style={{ color: "var(--muted-foreground)" }}>{error instanceof Error ? error.message : String(error)}</p>
       <Link to="/devotionals" style={{ color: "var(--foreground)", fontWeight: 700 }}>Back to Devotionals</Link>
     </div>
   ),
   notFoundComponent: () => (
-    <div style={{ minHeight: "100vh", background: "var(--background)", fontFamily: "'Plus Jakarta Sans',sans-serif", padding: 80, textAlign: "center" }}>
+    <div style={{ minHeight: "100vh", background: "var(--background)", fontFamily: "var(--font-body)", padding: 80, textAlign: "center" }}>
       <h1 style={{ color: "var(--foreground)", fontWeight: 900 }}>Template not found</h1>
       <Link to="/devotionals" style={{ color: "var(--foreground)", fontWeight: 700 }}>Back to Devotionals</Link>
     </div>
@@ -161,14 +161,14 @@ const hexToRgba = (hex: string, alpha: number) => {
 
 const CSS = `
 .de-root *{box-sizing:border-box;}
-.de-root{min-height:100vh;background:var(--background);font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.de-root{min-height:100vh;background:var(--background);font-family:var(--font-body);color:var(--foreground);}
 .de-nav{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:50;}
 .de-brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
 .de-brand .mark{width:28px;height:28px;background:var(--tint);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--foreground);font-weight:900;}
 .de-brand .word{font-weight:900;font-size:19px;color:var(--foreground);letter-spacing:-0.02em;}
 .de-back{color:var(--muted-foreground);font-weight:700;font-size:12.5px;text-decoration:none;}
 .de-back:hover{color:var(--foreground);}
-.de-signin{background:var(--primary);color:#fff;font-weight:800;font-size:12.5px;padding:9px 18px;border-radius:20px;text-decoration:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans';}
+.de-signin{background:var(--primary);color:#fff;font-weight:800;font-size:12.5px;padding:9px 18px;border-radius:20px;text-decoration:none;border:none;cursor:pointer;font-family:var(--font-body);}
 .de-navmenu{display:none;align-items:center;gap:2px;}
 .de-navmenu a{color:var(--muted-foreground);text-decoration:none;font-weight:700;font-size:13px;padding:8px 14px;border-radius:20px;transition:background .15s,color .15s;}
 .de-navmenu a:hover{color:var(--foreground);background:var(--background);}
@@ -185,25 +185,25 @@ const CSS = `
 
 /* Breadcrumb */
 .de-headtop{font-size:13px;color:color-mix(in srgb, var(--foreground) 55%, transparent);margin-bottom:6px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.de-headtitle-brand{color:var(--foreground);font-weight:600;opacity:1;}
+.de-headtitle-brand{font-family:var(--font-heading);color:var(--foreground);font-weight:600;opacity:1;}
 .de-headarrow{color:color-mix(in srgb, var(--foreground) 55%, transparent);}
 .de-headdate{color:color-mix(in srgb, var(--foreground) 55%, transparent);font-weight:600;}
 
 /* Title / subtitle */
-.de-title-input{width:100%;border:none;border-bottom:1.5px dashed var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:27px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;line-height:1.2;padding:0 0 6px;outline:none;margin:2px 0 8px;}
+.de-title-input{width:100%;border:none;border-bottom:1.5px dashed var(--border);background:transparent;font-family:var(--font-heading);font-size:27px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;line-height:1.2;padding:0 0 6px;outline:none;margin:2px 0 8px;}
 .de-title-input:focus{border-bottom-color:var(--foreground);}
 .de-title-input::placeholder{color:var(--foreground);opacity:0.35;}
-.de-subtitle-input{display:block;width:100%;border:none;border-bottom:1.5px dashed var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:400;color:var(--foreground);padding:0 0 6px;outline:none;margin:0 0 22px;max-width:640px;opacity:1;}
+.de-subtitle-input{display:block;width:100%;border:none;border-bottom:1.5px dashed var(--border);background:transparent;font-family:var(--font-body);font-size:14px;font-weight:400;color:var(--foreground);padding:0 0 6px;outline:none;margin:0 0 22px;max-width:640px;opacity:1;}
 .de-subtitle-input:focus{border-bottom-color:var(--foreground);}
 .de-subtitle-input::placeholder{color:var(--foreground);opacity:0.4;}
 .de-headrule{display:none;}
 
 /* Study switcher + start-of-day chooser */
 .de-studyline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;}
-.de-studybtn{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:var(--foreground);cursor:pointer;width:216px;max-width:100%;flex:0 0 auto;}
+.de-studybtn{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-family:var(--font-body);font-size:12px;font-weight:700;color:var(--foreground);cursor:pointer;width:216px;max-width:100%;flex:0 0 auto;}
 .de-studybtn:hover{border-color:var(--foreground);}
 .de-studybtn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.de-studyadd{background:transparent;border:1px dashed color-mix(in srgb, var(--foreground) 22%, transparent);border-radius:999px;padding:5px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:color-mix(in srgb, var(--foreground) 70%, transparent);cursor:pointer;}
+.de-studyadd{background:transparent;border:1px dashed color-mix(in srgb, var(--foreground) 22%, transparent);border-radius:999px;padding:5px 12px;font-family:var(--font-body);font-size:12px;font-weight:700;color:color-mix(in srgb, var(--foreground) 70%, transparent);cursor:pointer;}
 .de-studyadd:hover{border-color:var(--foreground);color:var(--foreground);}
 .de-studywrap{position:relative;display:inline-flex;flex:0 0 auto;}
 /* Read box toolbar: study switcher + add study + quiet tag icons */
@@ -219,8 +219,8 @@ const CSS = `
 .de-readchip button{background:transparent;border:none;color:inherit;font-size:13px;line-height:1;cursor:pointer;padding:0;}
 
 .de-studymenu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);width:320px;max-width:calc(100vw - 48px);padding:6px;max-height:340px;overflow:auto;}
-.de-studymenu .grp{font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:color-mix(in srgb, var(--foreground) 40%, transparent);padding:8px 10px 4px;}
-.de-studyopt{display:block;width:100%;text-align:left;border:none;background:transparent;border-radius:10px;padding:8px 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--foreground);cursor:pointer;}
+.de-studymenu .grp{font-family:var(--font-heading);font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:color-mix(in srgb, var(--foreground) 40%, transparent);padding:8px 10px 4px;}
+.de-studyopt{display:block;width:100%;text-align:left;border:none;background:transparent;border-radius:10px;padding:8px 10px;font-family:var(--font-body);font-size:13px;color:var(--foreground);cursor:pointer;}
 .de-studyopt:hover{background:var(--background);}
 .de-studyopt.on{background:var(--background);font-weight:700;}
 .de-studyopt .sub{display:block;font-size:11px;color:color-mix(in srgb, var(--foreground) 50%, transparent);font-weight:400;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -230,7 +230,7 @@ const CSS = `
 .de-studysep{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:6px 4px;}
 .de-studyicon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:transparent;border:none;border-radius:8px;color:color-mix(in srgb, var(--foreground) 60%, transparent);cursor:pointer;flex:0 0 auto;}
 .de-studyicon:hover{background:color-mix(in srgb, var(--foreground) 6%, transparent);color:var(--foreground);}
-.de-studysearch{width:100%;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;margin:4px 0 6px;outline:none;}
+.de-studysearch{width:100%;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-family:var(--font-body);font-size:13px;margin:4px 0 6px;outline:none;}
 .de-studysearch:focus{border-color:var(--foreground);}
 .de-headquote,.de-headref{display:none;}
 
@@ -243,14 +243,14 @@ const CSS = `
   .de-shell{padding-left:16px;padding-right:16px;overflow-x:clip;}
   .de-block{padding:16px 14px;}
 }
-.de-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:var(--primary-foreground);margin-bottom:12px;font-family:'Plus Jakarta Sans',sans-serif;}
+.de-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:var(--primary-foreground);margin-bottom:12px;font-family:var(--font-heading);}
 .de-badge.where{background:var(--primary);}
 .de-badge.read{background:var(--accent);color:var(--accent-foreground);margin-bottom:6px;}
 .de-badge.pray{background:#E990A2;color:var(--accent-foreground);margin-bottom:6px;}
 .de-badge.todo{background:#8A96E0;color:var(--accent-foreground);margin-bottom:6px;}
 
 .de-prompt{font-size:14px;line-height:1.5;color:var(--foreground);opacity:0.7;margin:0 0 10px;font-weight:400;max-width:520px;}
-.de-textarea{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--foreground);line-height:1.5;min-height:38px;resize:vertical;outline:none;padding:0 0 9px;transition:border-color .15s ease;}
+.de-textarea{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;font-family:var(--font-body);font-size:14px;color:var(--foreground);line-height:1.5;min-height:38px;resize:vertical;outline:none;padding:0 0 9px;transition:border-color .15s ease;}
 .de-textarea.tall{min-height:120px;}
 .de-textarea.short{min-height:38px;}
 @media (max-width:899px){
@@ -269,33 +269,33 @@ const CSS = `
 .de-read-head{padding:0;}
 .de-read-part{padding:12px 0 0;border-top:none;margin-top:10px;}
 .de-read-part:first-of-type{margin-top:0;}
-.de-sublabel{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:0 0 8px;}
-.de-scr-ref{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--teal-ink);font-weight:600;outline:none;padding:0 0 8px;margin-bottom:10px;}
+.de-sublabel{font-family:var(--font-heading);font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:0 0 8px;}
+.de-scr-ref{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;font-family:var(--font-body);font-size:13px;color:var(--teal-ink);font-weight:600;outline:none;padding:0 0 8px;margin-bottom:10px;}
 .de-scr-ref:focus{border-bottom-color:var(--teal-ink);}
 .de-invite{display:none;}
 
 /* To-do */
 .de-prompt{font-size:14px;color:var(--muted-foreground);font-weight:400;line-height:1.5;margin:0 0 10px;}
 .de-todos{margin-top:10px;padding:0;background:transparent;}
-.de-todos-head{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);margin:0 0 6px;padding-top:2px;border-top:none;}
+.de-todos-head{font-family:var(--font-heading);font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);margin:0 0 6px;padding-top:2px;border-top:none;}
 .de-todo{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:start;column-gap:10px;row-gap:4px;padding:8px 0;border-bottom:1px solid var(--border);}
 .de-todo:last-of-type{border-bottom:none;}
-.de-todo-select{grid-column:1;appearance:none;-webkit-appearance:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:1px solid var(--border);border-radius:999px;padding:4px 10px;margin-top:3px;cursor:pointer;background:color-mix(in srgb, var(--foreground) 6%, transparent);color:var(--foreground);outline:none;}
+.de-todo-select{grid-column:1;appearance:none;-webkit-appearance:none;font-family:var(--font-body);font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:1px solid var(--border);border-radius:999px;padding:4px 10px;margin-top:3px;cursor:pointer;background:color-mix(in srgb, var(--foreground) 6%, transparent);color:var(--foreground);outline:none;}
 .de-todo-select[data-s="in_progress"]{background:color-mix(in srgb, #FFE9A8 var(--pastel-mix), var(--card));color:var(--accent-ink);border-color:rgba(122,91,0,0.25);}
 .de-todo-select[data-s="done"]{background:color-mix(in srgb, #CDEBD8 var(--pastel-mix), var(--card));color:var(--teal-ink);border-color:rgba(15,74,66,0.25);}
 ${TodoStatusSelectStyles}
-.de-todo-text{grid-column:2;width:100%;border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;line-height:1.45;color:var(--foreground);outline:none;padding:2px 0;resize:none;overflow:hidden;min-height:20px;white-space:pre-wrap;word-break:break-word;}
+.de-todo-text{grid-column:2;width:100%;border:none;background:transparent;font-family:var(--font-body);font-size:13px;line-height:1.45;color:var(--foreground);outline:none;padding:2px 0;resize:none;overflow:hidden;min-height:20px;white-space:pre-wrap;word-break:break-word;}
 .de-todo-text.done{color:var(--muted-foreground);text-decoration:line-through;}
 .de-todo[data-status="in_progress"] .de-todo-text{color:var(--accent-ink);}
 .de-todo-x{background:none;border:none;color:var(--muted-foreground);cursor:pointer;font-size:15px;padding:2px 6px;line-height:1;}
 .de-todo-x:hover{color:var(--danger);}
-.de-todo-date{border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:var(--peri-ink);outline:none;padding:2px 4px;cursor:pointer;flex-shrink:0;width:110px;}
+.de-todo-date{border:none;background:transparent;font-family:var(--font-body);font-size:11px;color:var(--peri-ink);outline:none;padding:2px 4px;cursor:pointer;flex-shrink:0;width:110px;}
 .de-todo-date:hover{color:var(--foreground);}
-.de-todo-add{background:none;border:1px dashed rgba(15,74,66,0.25);color:var(--teal-ink);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:0.03em;padding:7px 12px;border-radius:6px;cursor:pointer;margin-top:8px;width:100%;transition:background .15s ease;}
+.de-todo-add{background:none;border:1px dashed rgba(15,74,66,0.25);color:var(--teal-ink);font-family:var(--font-body);font-weight:600;font-size:11.5px;letter-spacing:0.03em;padding:7px 12px;border-radius:6px;cursor:pointer;margin-top:8px;width:100%;transition:background .15s ease;}
 .de-todo-add:hover{background:rgba(15,74,66,0.06);}
 /* Second row inside a task: details, focus mode only */
 .de-todo-more{grid-column:2 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:2px 0 2px;}
-.de-todo-details-btn{background:none;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:600;color:var(--peri-ink);cursor:pointer;padding:4px 2px;}
+.de-todo-details-btn{background:none;border:none;font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--peri-ink);cursor:pointer;padding:4px 2px;}
 .de-todo-details-btn:hover{color:var(--foreground);}
 .de-todo-details{grid-column:2 / -1;margin:2px 0 6px;}
 .de-todo-details .rtf-editor{min-height:90px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--background);}
@@ -313,7 +313,7 @@ ${TodoStatusSelectStyles}
 
 /* Past entries */
 .de-past{margin-top:40px;}
-.de-past h3{font-size:12px;font-weight:700;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 12px;}
+.de-past h3{font-family:var(--font-heading);font-size:12px;font-weight:700;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 12px;}
 .de-past ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden;}
 .de-past li{padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;}
 .de-past li:last-child{border-bottom:none;}
@@ -325,7 +325,7 @@ ${TodoStatusSelectStyles}
 .de-skel{height:180px;background:var(--card);border-radius:14px;animation:dep 1.4s infinite;}
 @keyframes dep{0%,100%{opacity:1}50%{opacity:.55}}
 .de-signgate{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--danger);border-radius:14px;padding:22px;}
-.de-signgate h3{font-size:16px;font-weight:700;color:var(--foreground);margin:0 0 6px;}
+.de-signgate h3{font-family:var(--font-heading);font-size:16px;font-weight:700;color:var(--foreground);margin:0 0 6px;}
 .de-signgate p{font-size:13.5px;color:var(--muted-foreground);margin:0 0 14px;line-height:1.55;}
 
 /* Stack: Read/Pray/To-Do share ONE white card with connected column dividers */
@@ -371,12 +371,12 @@ ${TodoStatusSelectStyles}
 @media (min-width:900px){ .de-band{grid-template-columns:1fr 1fr 1fr;} }
 .de-band-cell{padding:14px 18px;display:flex;align-items:flex-start;gap:9px;cursor:pointer;min-width:0;}
 .de-band-cell:hover .de-band-line{opacity:1;}
-.de-band-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;border-radius:999px;padding:3px 10px;flex-shrink:0;line-height:1.4;color:var(--foreground);}
+.de-band-tag{font-family:var(--font-body);display:inline-flex;align-items:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;border-radius:999px;padding:3px 10px;flex-shrink:0;line-height:1.4;color:var(--foreground);}
 .de-band-line{font-size:12.5px;color:var(--foreground);opacity:0.75;line-height:1.4;min-width:0;}
 
 /* Focus / fullscreen for a section */
 .de-block, .ws-root { position: relative; }
-.de-focus-btn{background:transparent;border:1px solid var(--border);color:var(--foreground);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.de-focus-btn{background:transparent;border:1px solid var(--border);color:var(--foreground);font-family:var(--font-body);font-weight:600;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
 .de-focus-btn:hover{background:var(--primary);color:#fff;border-color:var(--foreground);}
 .de-block-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
 .de-block-header .de-badge{margin-bottom:0;}
@@ -427,13 +427,13 @@ ${TodoStatusSelectStyles}
 
 /* View switcher */
 .de-viewtabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;}
-.de-viewtabs button{border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12.5px;color:var(--foreground);opacity:0.55;cursor:pointer;padding:7px 15px;border-radius:999px;}
+.de-viewtabs button{border:none;background:none;font-family:var(--font-body);font-weight:600;font-size:12.5px;color:var(--foreground);opacity:0.55;cursor:pointer;padding:7px 15px;border-radius:999px;}
 .de-viewtabs button.active{opacity:1;background:var(--primary);color:var(--primary-foreground);}
 .de-viewtabs button:hover:not(.active){opacity:0.85;}
 
 /* History table */
-.de-hist-header{background:var(--card);border:1px solid var(--border);border-radius:12px 12px 0 0;display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;padding:11px 18px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--foreground);opacity:0.55;font-family:'Plus Jakarta Sans',sans-serif;}
-.de-hist-row{display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;align-items:flex-start;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-top:none;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);gap:8px;cursor:pointer;transition:background .12s;}
+.de-hist-header{background:var(--card);border:1px solid var(--border);border-radius:12px 12px 0 0;display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;padding:11px 18px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--foreground);opacity:0.55;font-family:var(--font-heading);}
+.de-hist-row{display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;align-items:flex-start;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-top:none;font-size:13px;font-family:var(--font-body);color:var(--foreground);gap:8px;cursor:pointer;transition:background .12s;}
 .de-hist-row:hover{background:var(--background);}
 .de-hist-row:last-child{border-radius:0 0 12px 12px;}
 .de-hist-row.empty{opacity:0.55;}
@@ -442,14 +442,14 @@ ${TodoStatusSelectStyles}
 .de-hist-name{font-weight:600;color:var(--foreground);overflow-wrap:anywhere;}
 .de-hist-subtitle{font-size:11.5px;color:var(--foreground);opacity:0.7;line-height:1.45;overflow-wrap:anywhere;word-break:break-word;display:block;}
 .de-hist-tags{display:flex;gap:6px;flex-wrap:wrap;}
-.de-hist-tag{border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;}
+.de-hist-tag{border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:var(--font-body);}
 .de-hist-tag.daily{background:color-mix(in srgb, var(--foreground) 8%, transparent);color:var(--foreground);}
-.de-hist-wstag{background:rgba(15,74,66,0.08);color:var(--teal-ink);border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;border:none;cursor:pointer;text-decoration:none;display:inline-block;}
+.de-hist-wstag{background:rgba(15,74,66,0.08);color:var(--teal-ink);border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:var(--font-body);border:none;cursor:pointer;text-decoration:none;display:inline-block;}
 .de-hist-wstag:hover{background:rgba(15,74,66,0.18);}
 .de-hist-none{font-size:11.5px;color:var(--foreground);opacity:0.35;}
-.de-hist-open{color:var(--foreground);font-size:11.5px;font-weight:600;text-align:right;text-decoration:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.de-hist-open{color:var(--foreground);font-size:11.5px;font-weight:600;text-align:right;text-decoration:none;font-family:var(--font-body);}
 .de-hist-open:hover{text-decoration:underline;}
-.de-streaknote{font-size:13px;color:var(--foreground);margin:16px 4px 0;font-style:italic;opacity:0.9;font-family:'Plus Jakarta Sans',sans-serif;}
+.de-streaknote{font-size:13px;color:var(--foreground);margin:16px 4px 0;font-style:italic;opacity:0.9;font-family:var(--font-body);}
 @media (max-width: 720px){
   .de-hist-header{display:none;}
   .de-hist-row{
@@ -469,7 +469,7 @@ ${TodoStatusSelectStyles}
     font-size:13px;
   }
   .de-hist-row:last-child{border-radius:12px;}
-  .de-hist-row > div:nth-child(1){grid-area:day;font-weight:600;color:var(--foreground);font-size:12px;text-transform:uppercase;letter-spacing:0.12em;padding-top:2px;}
+  .de-hist-row > div:nth-child(1){font-family:var(--font-heading);grid-area:day;font-weight:600;color:var(--foreground);font-size:12px;text-transform:uppercase;letter-spacing:0.12em;padding-top:2px;}
   .de-hist-row > div:nth-child(2){grid-area:date;font-weight:600;color:var(--foreground);font-size:12px;padding-top:2px;}
   .de-hist-row > div:nth-child(3){grid-area:entry;}
   .de-hist-row > div:nth-child(4){grid-area:notes;}
@@ -1437,7 +1437,7 @@ function EntryPage() {
                   style={{
                     background: "var(--accent)",
                     color: "var(--accent-foreground)",
-                    fontFamily: "'Plus Jakarta Sans',sans-serif",
+                    fontFamily: "var(--font-body)",
                     fontWeight: 700,
                     fontSize: 13,
                     padding: "12px 18px",
@@ -1463,7 +1463,7 @@ function EntryPage() {
                       border: "none",
                       borderRadius: 999,
                       padding: "6px 14px",
-                      fontFamily: "'Plus Jakarta Sans',sans-serif",
+                      fontFamily: "var(--font-body)",
                       fontWeight: 700,
                       fontSize: 12,
                       cursor: "pointer",
@@ -1540,7 +1540,7 @@ function EntryPage() {
                       onClick={() => goToDate(todayISO())}
                       style={{
                         background: "none", border: "none", cursor: "pointer", padding: "0 6px",
-                        fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 12.5,
+                        fontFamily: "var(--font-body)", fontWeight: 700, fontSize: 12.5,
                         color: selectedDate === todayISO() ? "var(--foreground)" : "var(--teal-ink)",
                         minWidth: 64, textAlign: "center",
                       }}
@@ -1562,7 +1562,7 @@ function EntryPage() {
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 6,
                     color: "var(--teal-ink)", fontWeight: 700, fontSize: 12.5,
-                    textDecoration: "none", fontFamily: "'Plus Jakarta Sans',sans-serif",
+                    textDecoration: "none", fontFamily: "var(--font-body)",
                   }}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1773,7 +1773,7 @@ function EntryPage() {
           position: "fixed", left: "50%", transform: "translateX(-50%)",
           bottom: 88, zIndex: 500, background: "var(--primary)", color: "var(--primary-foreground)",
           borderRadius: 999, padding: "10px 18px", boxShadow: "0 10px 30px rgba(24,26,77,0.25)",
-          fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 600, fontSize: 12.5,
+          fontFamily: "var(--font-body)", fontWeight: 600, fontSize: 12.5,
           display: "flex", alignItems: "center", gap: 12, maxWidth: "calc(100vw - 32px)",
         }}>
           <span>Sign in to save this as you go.</span>
@@ -1795,7 +1795,7 @@ function EntryPage() {
             onClick={(e) => e.stopPropagation()}
             style={{
               background: "var(--card)", borderRadius: 16, padding: "28px 26px",
-              maxWidth: 400, width: "100%", fontFamily: "'Plus Jakarta Sans',sans-serif",
+              maxWidth: 400, width: "100%", fontFamily: "var(--font-body)",
               boxShadow: "0 20px 60px rgba(24,26,77,0.35)", textAlign: "center",
             }}
           >
@@ -1806,7 +1806,7 @@ function EntryPage() {
             </p>
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
               <Link to="/auth" className="de-signin" style={{ padding: "10px 22px" }}>Create account</Link>
-              <button onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--foreground)", padding: "10px 22px", borderRadius: 20, fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>Keep previewing</button>
+              <button onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--foreground)", padding: "10px 22px", borderRadius: 20, fontFamily: "var(--font-body)", fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>Keep previewing</button>
             </div>
           </div>
         </div>
@@ -1958,10 +1958,10 @@ function HistoryView({ userId, templateId, range }: { userId: string; templateId
         <span className="de-headarrow">→</span>
         <span className="de-headdate">{range === "week" ? "This week" : "Month"}</span>
       </div>
-      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
+      <div style={{ fontFamily: "var(--font-heading)", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
         {titleText}
       </div>
-      <p style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 22px", maxWidth: 640 }}>
+      <p style={{ fontFamily: "var(--font-body)", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 22px", maxWidth: 640 }}>
         {subtitleText}
       </p>
 
@@ -2075,36 +2075,36 @@ function HistoryView({ userId, templateId, range }: { userId: string; templateId
 // ============================================================================
 
 const MONTH_CAL_CSS = `
-.mcal-wrap{font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.mcal-wrap{font-family:var(--font-body);color:var(--foreground);}
 .mcal-nav{display:flex;align-items:center;gap:14px;margin:2px 0 16px;}
-.mcal-nav .title{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;}
+.mcal-nav .title{font-family:var(--font-heading);font-size:24px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;}
 .mcal-nav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
 .mcal-nav button:hover{border-color:var(--foreground);}
 .mcal-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-.mcal-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;}
+.mcal-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;}
 .mcal-legend .dot{width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
 .mcal-add-btn{white-space:nowrap;min-width:max-content;flex-shrink:0;}
 .mcal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:6px;}
-.mcal-dow div{text-align:center;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600;min-width:0;}
+.mcal-dow div{text-align:center;font-family:var(--font-body);font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600;min-width:0;}
 .mcal-weeks{display:grid;gap:6px;width:100%;}
 .mcal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%;}
-.mcal-cell{background:var(--card);border:1px solid var(--border);border-radius:14px;min-height:96px;padding:10px;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s;font-family:'Plus Jakarta Sans',sans-serif;text-align:left;min-width:0;overflow:hidden;}
+.mcal-cell{background:var(--card);border:1px solid var(--border);border-radius:14px;min-height:96px;padding:10px;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s;font-family:var(--font-body);text-align:left;min-width:0;overflow:hidden;}
 .mcal-cell > div{max-width:100%;min-width:0;}
 .mcal-cell:hover{border-color:var(--foreground);}
 .mcal-cell.other{opacity:0.35;}
 .mcal-cell.today{box-shadow:inset 0 0 0 2px var(--foreground);}
 .mcal-cell.devo{border-left:4px solid var(--accent);}
 .mcal-cell.topical{border-right:4px solid var(--teal-ink);}
-.mcal-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:700;color:var(--foreground);}
+.mcal-num{font-family:var(--font-body);font-size:13.5px;font-weight:700;color:var(--foreground);}
 .mcal-cell.other .mcal-num{color:var(--muted-foreground);}
 .mcal-dots{display:flex;gap:4px;flex-wrap:wrap;}
 .mcal-dots .d{width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;flex-shrink:0;}
-.mcal-note{font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;color:var(--muted-foreground);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.mcal-note{font-family:var(--font-body);font-size:11.5px;color:var(--muted-foreground);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 @media(max-width:640px){
   .mcal-cell{min-height:64px;padding:6px;border-radius:10px;gap:4px;}
   .mcal-num{font-size:12px;}
   .mcal-note{display:none;}
-  .mcal-nav .title{font-size:20px;}
+  .mcal-nav .title{font-family:var(--font-heading);font-size:20px;}
 }
 `;
 
@@ -2445,7 +2445,7 @@ export function AddEventDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
+      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "var(--font-body)", maxHeight: "90vh", overflowY: "auto" }}>
         <DialogHeader>
           <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>{isEdit ? (isFocus ? "Edit focus item" : "Edit event") : (isFocus ? "Add focus item" : "Add new event")}</DialogTitle>
         </DialogHeader>
@@ -2774,7 +2774,7 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
               display: "inline-flex", alignItems: "center", gap: 6,
               padding: "7px 14px", borderRadius: 999, background: "var(--card)",
               border: "1.5px dashed var(--border)", color: "var(--muted-foreground)",
-              fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700, cursor: "pointer",
+              fontFamily: "var(--font-body)", fontSize: 12.5, fontWeight: 700, cursor: "pointer",
             }}>
             + Add event today
           </button>
@@ -2786,7 +2786,7 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
 
   return (
     <div style={{ margin: "0 0 20px" }}>
-      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--muted-foreground)", marginBottom: 8 }}>
+      <div style={{ fontFamily: "var(--font-heading)", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--muted-foreground)", marginBottom: 8 }}>
         {events.length} thing{events.length === 1 ? "" : "s"} today
       </div>
       <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2, scrollbarWidth: "none" }}>
@@ -2798,7 +2798,7 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
               background: hexToRgba(ev.color, 0.2),
               border: `2px solid ${ev.color}`,
               color: "var(--foreground)",
-              fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700,
+              fontFamily: "var(--font-body)", fontSize: 12.5, fontWeight: 700,
               whiteSpace: "nowrap", flex: "none", cursor: "pointer",
             }}>
             <span style={{ width: 8, height: 8, borderRadius: 999, background: ev.color, flex: "none" }} />
@@ -2810,7 +2810,7 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
             display: "inline-flex", alignItems: "center", gap: 6,
             padding: "8px 14px", borderRadius: 999, background: "var(--card)",
             border: "1.5px dashed var(--border)", color: "var(--muted-foreground)",
-            fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700,
+            fontFamily: "var(--font-body)", fontSize: 12.5, fontWeight: 700,
             flex: "none", cursor: "pointer",
           }}>
           + Add
@@ -2913,7 +2913,7 @@ function PlanDayDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[560px]" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
+      <DialogContent className="sm:max-w-[560px]" style={{ fontFamily: "var(--font-body)", maxHeight: "90vh", overflowY: "auto" }}>
         <DialogHeader>
           <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>Plan this day</DialogTitle>
           <div style={{ fontSize: 13, color: "var(--muted-foreground)", marginTop: 2 }}>{dateLabel}</div>
@@ -3034,7 +3034,7 @@ function NewTodoDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
+      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "var(--font-body)", maxHeight: "90vh", overflowY: "auto" }}>
         <DialogHeader>
           <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>New to-do</DialogTitle>
         </DialogHeader>
@@ -3147,10 +3147,10 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
         <span className="de-headarrow">→</span>
         <span className="de-headdate">Month</span>
       </div>
-      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
+      <div style={{ fontFamily: "var(--font-heading)", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
         Covered This Month
       </div>
-      <p style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
+      <p style={{ fontFamily: "var(--font-body)", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
         An overview of what came up continually over the month. Use this recap to help plan a few of your studies and workspaces.
       </p>
 
@@ -3162,11 +3162,11 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
         </div>
         <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <button type="button" className="mcal-add-btn" onClick={() => { setTodoDate(isoDate(todayD)); setTodoOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--card)", color: "var(--foreground)", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--card)", color: "var(--foreground)", fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New To-Do
           </button>
           <button type="button" className="mcal-add-btn" onClick={() => { setAddDate(isoDate(todayD)); setAddOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--primary)", color: "#fff", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--primary)", color: "#fff", fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New Event
           </button>
         </div>
@@ -3223,7 +3223,7 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
                           style={{
                             display: "inline-flex", alignItems: "center", gap: 4, maxWidth: "100%", overflow: "hidden", whiteSpace: "nowrap",
                             padding: "2px 8px", borderRadius: light ? 6 : 999, background: ev.color,
-                            color: fg, fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 10, fontWeight: 700,
+                            color: fg, fontFamily: "var(--font-body)", fontSize: 10, fontWeight: 700,
                             cursor: "pointer",
                           }}>
                           <span style={{ width: 6, height: 6, borderRadius: "50%", background: fg, flexShrink: 0, display: "inline-block" }} />
@@ -3239,7 +3239,7 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
                         style={{
                           display: "inline-block", padding: "2px 8px", borderRadius: 999,
                           background: "#8A96E0", color: "#fff",
-                          fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 10, fontWeight: 700,
+                          fontFamily: "var(--font-body)", fontSize: 10, fontWeight: 700,
                         }}>
                         {todoDueMap.get(c.iso)} to-do{todoDueMap.get(c.iso)! > 1 ? "s" : ""}
                       </span>
@@ -3273,39 +3273,39 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
 // ============================================================================
 
 const WEEK_LIST_CSS = `
-.wlist-wrap{font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.wlist-wrap{font-family:var(--font-body);color:var(--foreground);}
 .wlist-nav{display:flex;align-items:center;gap:14px;margin:2px 0 16px;}
-.wlist-nav .title{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;}
+.wlist-nav .title{font-family:var(--font-heading);font-size:24px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;}
 .wlist-nav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
 .wlist-nav button:hover{border-color:var(--foreground);}
 .wlist-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-.wlist-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;}
+.wlist-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;}
 .wlist-legend .dot{width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
 .wlist-add-btn{white-space:nowrap;min-width:max-content;flex-shrink:0;}
 .wlist{display:flex;flex-direction:column;gap:10px;}
-.wl-day{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;font-family:'Plus Jakarta Sans',sans-serif;}
+.wl-day{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;font-family:var(--font-body);}
 .wl-day.today{box-shadow:inset 0 0 0 2px var(--foreground);}
 .wl-day.devo{border-left:4px solid var(--accent);}
 .wl-day.topical{border-right:4px solid var(--teal-ink);}
 .wl-date{text-align:center;}
-.wl-date .dow{font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:700;}
-.wl-date .num{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:var(--foreground);}
+.wl-date .dow{font-family:var(--font-body);font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:700;}
+.wl-date .num{font-family:var(--font-body);font-size:24px;font-weight:700;color:var(--foreground);}
 .wl-body{display:flex;flex-direction:column;gap:9px;min-width:0;}
 .wl-tags{display:flex;gap:6px;flex-wrap:wrap;}
-.wl-tag{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;line-height:1.4;}
+.wl-tag{font-family:var(--font-body);font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;line-height:1.4;}
 .wl-tag .tdot{width:6px;height:6px;min-width:6px;min-height:6px;border-radius:50%;flex-shrink:0;}
 .wl-tag.devo{background:var(--tint);color:var(--foreground);}
 .wl-tag.topical{background:#0F4A42;color:#fff;}
 .wl-tag.empty{background:color-mix(in srgb, var(--foreground) 5%, transparent);color:var(--muted-foreground);font-weight:600;}
-.wl-note{width:100%;border:1px dashed var(--border);border-radius:10px;padding:9px 11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--foreground);background:transparent;min-height:34px;}
+.wl-note{width:100%;border:1px dashed var(--border);border-radius:10px;padding:9px 11px;font-family:var(--font-body);font-size:14px;color:var(--foreground);background:transparent;min-height:34px;}
 .wl-note::placeholder{color:var(--muted-foreground);}
 .wl-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
-.wl-link{font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:600;color:var(--foreground);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;}
-.wl-chip{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:var(--muted-foreground);border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer;}
+.wl-link{font-family:var(--font-body);font-size:11.5px;font-weight:600;color:var(--foreground);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;}
+.wl-chip{font-family:var(--font-body);font-size:11px;color:var(--muted-foreground);border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer;}
 @media(max-width:520px){
   .wl-day{grid-template-columns:48px 1fr;padding:14px;}
   .wl-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-end;align-items:center;}
-  .wlist-nav .title{font-size:18px;}
+  .wlist-nav .title{font-family:var(--font-heading);font-size:18px;}
   .wlist-nav{gap:10px;}
   .wlist-nav > div:first-child{gap:10px;}
 }
@@ -3425,10 +3425,10 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
         <span className="de-headarrow">→</span>
         <span className="de-headdate">This week</span>
       </div>
-      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
+      <div style={{ fontFamily: "var(--font-heading)", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
         Covered This Week
       </div>
-      <p style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
+      <p style={{ fontFamily: "var(--font-body)", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
         An overview of what you've covered, worked on, and worked through with the Lord over the course of this week.
       </p>
 
@@ -3440,11 +3440,11 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
         </div>
         <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <button type="button" className="wlist-add-btn" onClick={() => { setTodoDate(isoDate(todayD)); setTodoOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--card)", color: "var(--foreground)", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--card)", color: "var(--foreground)", fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New To-Do
           </button>
           <button type="button" className="wlist-add-btn" onClick={() => { setAddDate(isoDate(todayD)); setAddOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--primary)", color: "#fff", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--primary)", color: "#fff", fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New Event
           </button>
         </div>
@@ -3498,7 +3498,7 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
                       style={{
                         display: "inline-flex", alignItems: "center", gap: 6,
                         padding: "4px 10px", borderRadius: light ? 6 : 999, background: ev.color,
-                        color: fg, fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700,
+                        color: fg, fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 700,
                         border: "none", cursor: "pointer",
                       }}>
                       <span style={{ width: 7, height: 7, borderRadius: "50%", background: fg, flexShrink: 0, display: "inline-block" }} />
@@ -3511,7 +3511,7 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
                       style={{
                         display: "inline-flex", alignItems: "center", gap: 6,
                         padding: "4px 10px", borderRadius: 999, background: "#8A96E0",
-                        color: "#fff", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700,
+                        color: "#fff", fontFamily: "var(--font-body)", fontSize: 12, fontWeight: 700,
                         border: "none", cursor: "pointer",
                       }}
                       title="Open to see these to-dos">
@@ -3687,7 +3687,7 @@ function SectionRichEditor({
         .de-section-doc.is-inline .ws-editor-content{min-height:120px;max-height:42vh;overflow-y:auto;padding-top:8px;}
         @media (min-width:1200px){.de-section-doc.is-inline .ws-editor-content{max-height:56vh;}}
         .de-section-doc.is-collapsed .ws-editor{display:none;}
-        .de-add-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;padding:6px 2px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;line-height:1.45;color:var(--muted-foreground);}
+        .de-add-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;padding:6px 2px;cursor:pointer;font-family:var(--font-body);font-size:14px;line-height:1.45;color:var(--muted-foreground);}
         .de-add-row:hover{color:var(--muted-foreground);}
         .de-add-row .plus{width:18px;text-align:center;color:var(--muted-foreground);font-size:16px;flex-shrink:0;}
       `}</style>

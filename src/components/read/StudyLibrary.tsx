@@ -40,13 +40,13 @@ const CSS = `
 .sl-newfolder{display:flex;gap:8px;margin:-10px 0 20px;max-width:420px;}
 .sl-newfolder input{flex:1;border:1.5px solid var(--border);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:14px;outline:none;}
 .sl-newfolder input:focus{border-color:var(--foreground);}
-.sl-label{font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:0 0 12px;}
+.sl-label{font-family:var(--font-heading);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:0 0 12px;}
 .sl-rail{display:flex;gap:12px;overflow-x:auto;padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid var(--border);}
 .sl-card{flex:0 0 210px;width:210px;min-width:0;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;font-family:inherit;position:relative;}
 .sl-card:hover,.sl-card.pinned{border-color:var(--foreground);}
 .sl-chip{font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;display:inline-block;margin-bottom:8px;background:color-mix(in srgb, #FFE3A3 var(--pastel-mix), var(--card));color:var(--accent-ink);}
 .sl-chip.topic{background:color-mix(in srgb, #D6CDF0 var(--pastel-mix), var(--card));color:#3d2a7a;}
-.sl-card-title{font-size:13px;font-weight:700;line-height:1.3;margin-bottom:6px;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:18px;}
+.sl-card-title{font-family:var(--font-heading);font-size:13px;font-weight:700;line-height:1.3;margin-bottom:6px;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:18px;}
 .sl-card-date{font-size:11px;color:var(--muted-foreground);}
 .sl-star{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;font-size:15px;color:var(--muted-foreground);padding:2px;line-height:1;}
 .sl-star.on{color:var(--foreground);}
@@ -73,7 +73,7 @@ const CSS = `
 .sl-sub{display:flex;flex-direction:column;gap:6px;margin:2px 0 6px 14px;padding-left:12px;border-left:2px solid var(--border);}
 .sl-back{display:block;background:none;border:none;font-family:inherit;font-size:13px;font-weight:700;color:var(--foreground);cursor:pointer;padding:0;margin-bottom:10px;}
 .sl-fhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;}
-.sl-fname{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:900;color:var(--foreground);line-height:1.15;margin:0;}
+.sl-fname{font-family:var(--font-heading);font-size:26px;font-weight:900;color:var(--foreground);line-height:1.15;margin:0;}
 .sl-fcount{font-size:13px;color:var(--muted-foreground);margin-top:4px;}
 .sl-menuwrap{position:relative;}
 .sl-menubtn{width:34px;height:34px;border-radius:999px;border:1.5px solid var(--border);background:var(--card);color:var(--foreground);cursor:pointer;font-size:16px;}
@@ -81,7 +81,7 @@ const CSS = `
 .sl-menu button{display:block;width:100%;text-align:left;background:none;border:none;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;color:var(--foreground);cursor:pointer;}
 .sl-menu button:hover{background:var(--background);}
 .sl-menu button.danger{color:var(--danger);}
-.sl-group{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:16px 0 8px;}
+.sl-group{font-family:var(--font-heading);font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:16px 0 8px;}
 .sl-dashed{background:transparent;border:1.5px dashed var(--border);color:var(--foreground);border-radius:999px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:6px;}
 .sl-dashed:hover{border-color:var(--foreground);}
 .sl-rename{display:flex;gap:8px;margin-bottom:12px;}

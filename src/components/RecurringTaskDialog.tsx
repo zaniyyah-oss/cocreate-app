@@ -166,7 +166,7 @@ export function RecurringTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px] max-h-[88vh] overflow-y-auto" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
+      <DialogContent className="sm:max-w-[480px] max-h-[88vh] overflow-y-auto" style={{ fontFamily: "var(--font-body)" }}>
         <DialogHeader>
           <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>
             {isEdit

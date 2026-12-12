@@ -20,7 +20,7 @@ type SavedTemplate = {
 
 const CSS = `
 .sd-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;}
-.sd-title{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:900;margin:0;color:var(--foreground);}
+.sd-title{font-family:var(--font-heading);font-size:20px;font-weight:900;margin:0;color:var(--foreground);}
 .sd-note{font-size:13px;color:var(--muted-foreground);}
 .sd-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:24px;}
 .sd-card{
@@ -29,7 +29,7 @@ const CSS = `
 }
 .sd-card:hover{border-top-color:var(--accent);border-right-color:var(--accent);border-bottom-color:var(--accent);}
 .sd-info{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;}
-.sd-name{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:900;line-height:1.2;margin:0;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sd-name{font-family:var(--font-body);font-size:15px;font-weight:900;line-height:1.2;margin:0;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sd-meta{font-size:11px;color:var(--muted-foreground);font-weight:600;}
 .sd-actions{display:flex;gap:6px;flex-shrink:0;align-items:center;}
 .sd-btn{
@@ -41,10 +41,10 @@ const CSS = `
 .sd-btn:disabled{opacity:.55;cursor:not-allowed;}
 .sd-empty{border:1.5px dashed var(--border);border-radius:14px;padding:18px;color:var(--muted-foreground);font-size:14px;margin-bottom:24px;}
 .sd-scrim{position:fixed;inset:0;background:rgba(24,26,77,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80;}
-.sd-modal{background:var(--background);border-radius:18px;padding:24px;width:100%;max-width:400px;font-family:'Plus Jakarta Sans',sans-serif;}
-.sd-modal h3{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:20px;margin:0 0 6px;color:var(--foreground);}
+.sd-modal{background:var(--background);border-radius:18px;padding:24px;width:100%;max-width:400px;font-family:var(--font-body);}
+.sd-modal h3{font-family:var(--font-heading);font-size:20px;margin:0 0 6px;color:var(--foreground);}
 .sd-modal p{font-size:13px;color:var(--muted-foreground);margin:0 0 16px;line-height:1.5;}
-.sd-modal label{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);display:block;margin-bottom:6px;}
+.sd-modal label{font-family:var(--font-heading);font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);display:block;margin-bottom:6px;}
 .sd-modal input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;font-family:inherit;font-size:15px;background:var(--card);color:var(--foreground);}
 .sd-modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
 @media (max-width:640px){

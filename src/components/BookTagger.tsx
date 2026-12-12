@@ -113,7 +113,7 @@ export function BookTagger({ values, suggestion, disabled, onToggle, onConfirmSu
   return (
     <div className={`book-tagger bt-${state}${iconOnly || propertyRow ? " bt-iconmode" : ""}`}>
       <style>{`
-        .book-tagger{margin-bottom:12px;font-family:'Plus Jakarta Sans',sans-serif;}
+        .book-tagger{margin-bottom:12px;font-family:var(--font-body);}
         .book-tagger.bt-iconmode{margin-bottom:0;display:inline-flex;}
         .bt-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:none;background:transparent;border-radius:8px;color:color-mix(in srgb, var(--foreground) 45%, transparent);cursor:pointer;padding:0;}
         .bt-icon svg{width:17px;height:17px;}
@@ -154,12 +154,12 @@ export function BookTagger({ values, suggestion, disabled, onToggle, onConfirmSu
         .bt-actions{display:flex;gap:6px;}
         .bt-actions button{
           border:none;border-radius:7px;padding:4px 9px;font-size:10px;font-weight:700;
-          cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+          cursor:pointer;font-family:var(--font-body);
         }
         .bt-confirm{background:#0F4A42;color:#fff;}
         .bt-change{background:var(--card);border:1.5px solid #E4DCC4;color:var(--muted-foreground);}
         .bt-pop{
-          width:300px;padding:10px;font-family:'Plus Jakarta Sans',sans-serif;
+          width:300px;padding:10px;font-family:var(--font-body);
           background:var(--card) !important;border:1.5px solid var(--border);border-radius:12px;
           box-shadow:0 12px 32px rgba(20,20,20,.12);opacity:1;
         }

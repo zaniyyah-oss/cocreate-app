@@ -36,18 +36,18 @@ const CSS = `
 .dr-toggle.on::after{left:22px;}
 .dr-body{padding:18px 22px;display:flex;flex-direction:column;gap:14px;}
 .dr-perm{background:var(--background);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--foreground);display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;}
-.dr-perm button{background:var(--primary);color:#fff;border:none;border-radius:16px;padding:7px 14px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:11.5px;cursor:pointer;}
+.dr-perm button{background:var(--primary);color:#fff;border:none;border-radius:16px;padding:7px 14px;font-family:var(--font-body);font-weight:800;font-size:11.5px;cursor:pointer;}
 .dr-item{border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;}
 .dr-item-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.dr-time{font-family:'Plus Jakarta Sans';font-size:14px;font-weight:700;color:var(--foreground);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--card);}
-.dr-label{flex:1;min-width:150px;font-family:'Plus Jakarta Sans';font-size:13px;color:var(--foreground);border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--card);}
-.dr-msg{width:100%;box-sizing:border-box;font-family:'Plus Jakarta Sans';font-size:13px;color:var(--foreground);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card);resize:vertical;min-height:60px;line-height:1.45;}
-.dr-field-label{font-family:'Plus Jakarta Sans';font-weight:700;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:4px;display:block;}
+.dr-time{font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--foreground);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--card);}
+.dr-label{flex:1;min-width:150px;font-family:var(--font-body);font-size:13px;color:var(--foreground);border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--card);}
+.dr-msg{width:100%;box-sizing:border-box;font-family:var(--font-body);font-size:13px;color:var(--foreground);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card);resize:vertical;min-height:60px;line-height:1.45;}
+.dr-field-label{font-family:var(--font-body);font-weight:700;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:4px;display:block;}
 .dr-days{display:flex;gap:6px;flex-wrap:wrap;}
-.dr-day{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--muted-foreground);font-family:'Plus Jakarta Sans';font-weight:800;font-size:11.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.dr-day{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--muted-foreground);font-family:var(--font-body);font-weight:800;font-size:11.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
 .dr-day.on{background:#0F4A42;color:#fff;border-color:var(--teal-ink);}
-.dr-remove{background:transparent;border:none;color:var(--danger);font-family:'Plus Jakarta Sans';font-weight:700;font-size:12px;cursor:pointer;padding:4px 8px;}
-.dr-add{background:var(--primary);border:none;border-radius:12px;padding:12px 18px;color:#fff;font-family:'Plus Jakarta Sans';font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:flex-start;}
+.dr-remove{background:transparent;border:none;color:var(--danger);font-family:var(--font-body);font-weight:700;font-size:12px;cursor:pointer;padding:4px 8px;}
+.dr-add{background:var(--primary);border:none;border-radius:12px;padding:12px 18px;color:#fff;font-family:var(--font-body);font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:flex-start;}
 .dr-add:hover{background:#0F4A42;}
 .dr-add.block{align-self:stretch;background:transparent;color:var(--foreground);border:1.5px dashed var(--border);}
 .dr-add.block:hover{border-color:var(--foreground);background:var(--background);}

@@ -88,7 +88,7 @@ export function DeleteConfirmModal({
         .dcm-iconwrap{display:flex;align-items:center;justify-content:center;padding:30px 24px 18px;}
         .dcm-icon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:rgba(179,34,12,0.1);color:var(--danger);}
         .dcm-body{padding:0 28px;}
-        .dcm-title{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:900;color:var(--foreground);margin:0 0 6px;line-height:1.2;}
+        .dcm-title{font-family:var(--font-heading);font-size:22px;font-weight:900;color:var(--foreground);margin:0 0 6px;line-height:1.2;}
         .dcm-itemname{font-size:14px;font-weight:700;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:10px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
         .dcm-copy{font-size:13px;line-height:1.5;color:var(--muted-foreground);margin:8px 0 0;}
         .dcm-actions{display:flex;gap:10px;padding:20px 28px 28px;}

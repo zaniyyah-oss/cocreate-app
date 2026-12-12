@@ -107,7 +107,7 @@ export function TodoStatusSelect({
 /* styles consumed via class names above; component-scoped CSS lives in the route */
 export const TodoStatusSelectStyles = `
 .de-todo-select-wrap{position:relative;grid-column:1;}
-.de-todo-select{display:inline-flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;border:1px solid ${STATUS_BORDER.not_started};border-radius:999px;padding:4px 10px;margin-top:3px;cursor:pointer;background:${STATUS_BG.not_started};color:${STATUS_FG.not_started};outline:none;transition:box-shadow .15s ease;}
+.de-todo-select{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:10.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;border:1px solid ${STATUS_BORDER.not_started};border-radius:999px;padding:4px 10px;margin-top:3px;cursor:pointer;background:${STATUS_BG.not_started};color:${STATUS_FG.not_started};outline:none;transition:box-shadow .15s ease;}
 .de-todo-select:focus-visible{box-shadow:0 0 0 2px rgba(138,150,224,0.45);}
 .de-todo-select[data-s="in_progress"]{background:${STATUS_BG.in_progress};color:${STATUS_FG.in_progress};border-color:${STATUS_BORDER.in_progress};}
 .de-todo-select[data-s="done"]{background:${STATUS_BG.done};color:${STATUS_FG.done};border-color:${STATUS_BORDER.done};}
@@ -120,7 +120,7 @@ export const TodoStatusSelectStyles = `
   .de-todo-select-label{display:none;}
 }
 .de-todo-select-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:148px;margin:0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(24,26,77,0.16);overflow:hidden;}
-.de-todo-select-opt{display:flex;align-items:center;gap:8px;width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:600;color:var(--foreground);background:none;border:none;padding:8px 10px;border-radius:7px;cursor:pointer;text-align:left;}
+.de-todo-select-opt{display:flex;align-items:center;gap:8px;width:100%;font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--foreground);background:none;border:none;padding:8px 10px;border-radius:7px;cursor:pointer;text-align:left;}
 .de-todo-select-opt:hover{background:color-mix(in srgb, var(--foreground) 5%, transparent);}
 .de-todo-select-opt.is-on{background:rgba(138,150,224,0.12);color:var(--foreground);}
 .de-todo-select-tick{margin-left:auto;color:var(--teal-ink);}

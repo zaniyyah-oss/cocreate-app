@@ -5,3 +5,5 @@
 - On phones `WorkspaceEditor`'s `Toolbar` renders `compact`: one row portalled to `document.body`, hidden (not unmounted) when the editor is unfocused so the image picker and `cc:editor-cmd` keep working; every tool must stay reachable from the row, "Aa" or "+".
 - Per-device toggles shared across components use `useStored` (`DocAnnotations.tsx`), which syncs instances through the `cc:stored` window event; the phone "N margin notes" link portals into DocPages' `.dp-anslot`.
 - A bar pinned under the status bar takes its offset from `pinOffset` (`src/lib/pin-offset.ts`), so the safe-area inset is never applied twice.
+
+- Signed-in typography uses `--font-body` (Poppins) for body and controls and `--font-heading` (Plus Jakarta Sans) only for titles, h1–h3 and section/eyebrow labels; retain existing sizes/weights and exclude public content and Studio so their typography stays independent.

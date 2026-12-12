@@ -880,7 +880,7 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
                 className="ws-popbtn"
                 onClick={() => { editor.chain().focus().setHeading({ level: lvl }).run(); setMenu(null); }}
               >
-                <span style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 900, fontSize: lvl === 1 ? 16 : lvl === 2 ? 14 : 12 }}>Heading {lvl}</span>
+                <span style={{ fontFamily: "var(--font-body)", fontWeight: 900, fontSize: lvl === 1 ? 16 : lvl === 2 ? 14 : 12 }}>Heading {lvl}</span>
                 <span className="ws-poptag">H{lvl}</span>
               </button>
             ))}

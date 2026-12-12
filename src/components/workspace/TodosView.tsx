@@ -22,7 +22,7 @@ const dayLabel = (iso: string, today: string) =>
 const CSS = `
 .td-filters{display:flex;gap:8px;margin:2px 0 18px;}
 .td-group{margin-bottom:20px;}
-.td-ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);padding:0 2px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.td-ghead{font-family:var(--font-heading);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);padding:0 2px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;}
 .td-ghead.overdue{color:var(--danger);}
 .td-ghead.today{color:var(--foreground);}
 .td-go{background:none;border:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--foreground);cursor:pointer;letter-spacing:0;text-transform:none;padding:0;white-space:nowrap;}
@@ -33,7 +33,7 @@ const CSS = `
 .td-empty{padding:26px 4px;color:var(--muted-foreground);font-size:13px;line-height:1.55;}
 .td-add{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:18px;}
 .td-add .plus{color:var(--muted-foreground);font-size:16px;}
-.td-add input{flex:1;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--foreground);}
+.td-add input{flex:1;border:none;outline:none;background:transparent;font-family:var(--font-body);font-size:14px;color:var(--foreground);}
 `;
 
 export type TodosViewHandle = { focusAdd: () => void };

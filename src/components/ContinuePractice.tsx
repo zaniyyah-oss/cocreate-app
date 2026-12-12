@@ -22,9 +22,9 @@ const CSS = `
 .cp-hero-body{padding:28px 30px 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;}
 .cp-hero-main{flex:1;min-width:0;}
 .cp-hero-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
-.cp-hero-label{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);font-weight:800;}
-.cp-hero-pill{background:var(--background);color:var(--teal-ink);font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid rgba(15,74,66,0.10);}
-.cp-hero-title{font-size:32px;font-weight:900;color:var(--foreground);letter-spacing:-0.03em;margin:0 0 8px;line-height:1.1;}
+.cp-hero-label{font-family:var(--font-heading);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);font-weight:800;}
+.cp-hero-pill{font-family:var(--font-heading);background:var(--background);color:var(--teal-ink);font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid rgba(15,74,66,0.10);}
+.cp-hero-title{font-family:var(--font-heading);font-size:32px;font-weight:900;color:var(--foreground);letter-spacing:-0.03em;margin:0 0 8px;line-height:1.1;}
 .cp-hero-sub{font-size:14px;color:var(--muted-foreground);font-weight:500;margin:0;line-height:1.6;max-width:520px;}
 .cp-hero-btn{align-self:flex-end;background:var(--primary);color:#fff;font-weight:800;font-size:13px;padding:11px 22px;border-radius:999px;border:none;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background .15s;}
 .cp-hero-btn:hover{background:#0F4A42;}
@@ -33,7 +33,7 @@ const CSS = `
 /* Secondary/topical prompts */
 .cp-sec{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 .cp-sec .info{display:flex;flex-direction:column;gap:2px;min-width:0;}
-.cp-sec .k{font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:800;}
+.cp-sec .k{font-family:var(--font-heading);font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:800;}
 .cp-sec .t{font-size:14px;font-weight:800;color:var(--foreground);letter-spacing:-0.01em;line-height:1.3;margin:0;overflow:hidden;text-overflow:ellipsis;}
 .cp-sec-btn{background:transparent;color:var(--foreground);font-weight:700;font-size:11.5px;padding:7px 14px;border-radius:99px;border:1px solid var(--border);cursor:pointer;font-family:inherit;text-decoration:none;white-space:nowrap;}
 .cp-sec-btn:hover{background:var(--primary);color:#fff;border-color:var(--foreground);}

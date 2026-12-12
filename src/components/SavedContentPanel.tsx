@@ -157,14 +157,14 @@ export function SavedContentPanel() {
         .sc-sort button{appearance:none;border:0;background:transparent;padding:7px 14px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);cursor:pointer}
         .sc-sort button.on{background:var(--primary);color:#fff}
         .sc-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-        .sc-pill{appearance:none;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;border:1px solid}
+        .sc-pill{font-family:var(--font-body);appearance:none;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;border:1px solid}
         .sc-list{display:flex;flex-direction:column;gap:10px}
         .sc-row{display:flex;align-items:center;gap:14px;background:var(--background);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
         .sc-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--border);color:var(--foreground);flex:0 0 auto}
         .sc-main{min-width:0;flex:1}
-        .sc-title{font-size:15px;font-weight:600;color:var(--foreground);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .sc-title{font-family:var(--font-heading);font-size:15px;font-weight:600;color:var(--foreground);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
         .sc-meta{margin-top:3px;font-size:12px;color:var(--muted-foreground);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-        .sc-tag{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
+        .sc-tag{font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
         .sc-act{appearance:none;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;background:var(--primary);color:#fff;cursor:pointer;flex:0 0 auto}
         .sc-empty{background:var(--background);border:1px solid var(--border);border-radius:16px;padding:40px 24px;text-align:center;color:var(--muted-foreground);font-size:14px}
         @media (max-width:640px){.sc-row{flex-wrap:wrap}.sc-act{width:100%;text-align:center}}

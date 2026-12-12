@@ -4,22 +4,22 @@ import { supabase } from "@/integrations/supabase/client";
 
 const CSS = `
 .fg-inner *{box-sizing:border-box;}
-.fg-inner{font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.fg-inner{font-family:var(--font-body);color:var(--foreground);}
 .fg-inner-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);}
-.fg-inner-back{background:transparent;border:none;color:var(--muted-foreground);font-weight:800;font-size:12.5px;cursor:pointer;padding:6px 8px;font-family:'Plus Jakarta Sans';}
+.fg-inner-back{background:transparent;border:none;color:var(--muted-foreground);font-weight:800;font-size:12.5px;cursor:pointer;padding:6px 8px;font-family:var(--font-body);}
 .fg-inner-back:hover{color:var(--foreground);}
-.fg-inner-title{font-size:15px;font-weight:900;color:var(--foreground);letter-spacing:-0.01em;margin:0;}
+.fg-inner-title{font-family:var(--font-heading);font-size:15px;font-weight:900;color:var(--foreground);letter-spacing:-0.01em;margin:0;}
 .fg-inner-body{padding:20px 18px 40px;overflow-y:auto;flex:1;}
 .fg-section{margin-bottom:28px;}
 .fg-section:last-child{margin-bottom:0;}
-.fg-section h2{font-size:11.5px;font-weight:800;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 10px;}
+.fg-section h2{font-family:var(--font-heading);font-size:11.5px;font-weight:800;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 10px;}
 .fg-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;}
 .fg-form{display:flex;flex-direction:column;gap:11px;}
-.fg-label{font-size:11px;font-weight:800;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;}
-.fg-input, .fg-textarea{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-family:'Plus Jakarta Sans';font-size:13.5px;font-weight:500;color:var(--foreground);outline:none;transition:border-color .15s;}
+.fg-label{font-family:var(--font-heading);font-size:11px;font-weight:800;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;}
+.fg-input, .fg-textarea{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-family:var(--font-body);font-size:13.5px;font-weight:500;color:var(--foreground);outline:none;transition:border-color .15s;}
 .fg-input:focus, .fg-textarea:focus{border-color:var(--foreground);}
 .fg-textarea{min-height:64px;resize:vertical;}
-.fg-btn{background:var(--primary);color:#fff;border:none;border-radius:18px;padding:9px 16px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:12px;cursor:pointer;letter-spacing:-0.005em;transition:opacity .15s;align-self:flex-start;}
+.fg-btn{background:var(--primary);color:#fff;border:none;border-radius:18px;padding:9px 16px;font-family:var(--font-body);font-weight:800;font-size:12px;cursor:pointer;letter-spacing:-0.005em;transition:opacity .15s;align-self:flex-start;}
 .fg-btn:hover{opacity:0.88;}
 .fg-btn:disabled{opacity:0.45;cursor:not-allowed;}
 .fg-btn.accept{background:#0F4A42;}
@@ -31,8 +31,8 @@ const CSS = `
 .fg-badge{display:inline-block;background:var(--tint);color:var(--foreground);font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 8px;border-radius:10px;margin-left:8px;}
 .fg-badge.member{background:var(--background);color:var(--muted-foreground);}
 .fg-full-badge{background:var(--danger-bg);color:#fff;}
-.fg-invite{background:var(--background);border:1px dashed var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;font-family:'Menlo', monospace;font-size:12.5px;color:var(--foreground);font-weight:700;letter-spacing:0.02em;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
-.fg-invite button{background:transparent;border:1px solid var(--border);border-radius:12px;padding:5px 10px;font-family:'Plus Jakarta Sans';font-size:10.5px;font-weight:800;cursor:pointer;color:var(--foreground);}
+.fg-invite{background:var(--background);border:1px dashed var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;font-family:var(--font-body);font-size:12.5px;color:var(--foreground);font-weight:700;letter-spacing:0.02em;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.fg-invite button{background:transparent;border:1px solid var(--border);border-radius:12px;padding:5px 10px;font-family:var(--font-body);font-size:10.5px;font-weight:800;cursor:pointer;color:var(--foreground);}
 .fg-invite button:hover{background:var(--card);}
 .fg-empty{padding:20px;text-align:center;color:var(--muted-foreground);font-size:12.5px;line-height:1.55;}
 .fg-empty strong{display:block;color:var(--foreground);font-weight:800;font-size:13.5px;margin-bottom:4px;}
@@ -197,7 +197,7 @@ export function GroupsInner({ userId, onBack, prefilledCode }: {
                   maxLength={16}
                   placeholder="Enter 8-character code"
                   onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                  style={{ fontFamily: "Menlo, monospace", letterSpacing: "0.05em" }}
+                  style={{ fontFamily: "var(--font-body)", letterSpacing: "0.05em" }}
                 />
               </div>
               {joinErr && <div className="fg-err">{joinErr}</div>}

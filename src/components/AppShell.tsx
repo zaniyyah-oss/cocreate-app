@@ -37,7 +37,7 @@ function buildDesktopNav(labels: Record<string, string>) {
 
 const SHELL_CSS = `
 .app-shell, .app-shell *{box-sizing:border-box;}
-.app-shell{position:relative;min-height:100vh;background:var(--background);color:var(--foreground);font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased;}
+.app-shell{position:relative;min-height:100vh;background:var(--background);color:var(--foreground);font-family:var(--font-body);-webkit-font-smoothing:antialiased;}
 .app-layout{display:grid;grid-template-columns:1fr;min-height:100vh;}
 
 /* Mobile top bar */
@@ -46,8 +46,8 @@ const SHELL_CSS = `
 .app-brand .mark{width:28px;height:28px;background:var(--tint);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--foreground);font-weight:900;}
 .app-brand .word{font-weight:900;font-size:18px;color:var(--foreground);letter-spacing:-0.02em;}
 .app-topbar-actions{display:flex;align-items:center;gap:8px;position:relative;}
-.app-signin{background:var(--primary);color:#fff;font-weight:800;font-size:12.5px;padding:8px 16px;border-radius:20px;text-decoration:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans';}
-.app-signout{background:transparent;border:1.5px solid var(--border);color:var(--foreground);font-weight:700;font-size:12px;padding:7px 13px;border-radius:16px;font-family:'Plus Jakarta Sans';cursor:pointer;}
+.app-signin{background:var(--primary);color:#fff;font-weight:800;font-size:12.5px;padding:8px 16px;border-radius:20px;text-decoration:none;border:none;cursor:pointer;font-family:var(--font-body);}
+.app-signout{background:transparent;border:1.5px solid var(--border);color:var(--foreground);font-weight:700;font-size:12px;padding:7px 13px;border-radius:16px;font-family:var(--font-body);cursor:pointer;}
 .app-topbar-profile{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--background);color:var(--foreground);text-decoration:none;border:1px solid var(--border);}
 .app-topbar-profile svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 
@@ -56,7 +56,7 @@ const SHELL_CSS = `
 .app-topbar-hamburger svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .app-topbar-hamburger:hover{background:var(--background);}
 .app-topbar-menu-panel{position:absolute;top:calc(100% + 8px);right:0;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,0.14);min-width:200px;padding:6px;z-index:60;overflow:hidden;}
-.app-topbar-menu-item{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--foreground);text-decoration:none;background:transparent;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;width:100%;text-align:left;box-sizing:border-box;}
+.app-topbar-menu-item{display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:11px;font-size:14px;font-weight:600;color:var(--foreground);text-decoration:none;background:transparent;border:none;cursor:pointer;font-family:var(--font-body);width:100%;text-align:left;box-sizing:border-box;}
 .app-topbar-menu-item svg{width:20px;height:20px;stroke:var(--foreground);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
 .app-topbar-menu-item:hover{background:var(--background);}
 
@@ -104,7 +104,7 @@ const SHELL_CSS = `
   .app-side-item.is-disabled{cursor:default;opacity:.55;}
   .app-side-item.is-disabled:hover{background:transparent;color:var(--muted-foreground);}
   .app-side-divider{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:10px 10px;}
-  .app-side-label{font-size:10px;font-weight:800;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:0.12em;margin:8px 14px 6px;}
+  .app-side-label{font-family:var(--font-heading);font-size:10px;font-weight:800;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:0.12em;margin:8px 14px 6px;}
   .app-shell.collapsed .app-side-label{display:none;}
   .app-side-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .app-topbar{display:none;}

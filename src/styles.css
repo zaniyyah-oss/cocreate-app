@@ -5,8 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
 
   --color-navy: var(--navy);
   --color-fire: var(--fire);
@@ -274,7 +276,7 @@ html[data-mode="night"] .ws-editor-content mark span[style*="color"] { color: #1
   html, body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     font-feature-settings: "ss01", "cv11";
   }
 }
@@ -311,5 +313,12 @@ html[data-mode="night"] .ws-editor-content mark span[style*="color"] { color: #1
 }
 .content-site * { font-style: normal; }
 
-/* All-caps labels are always the sans, tracked out. */
-.eyebrow { font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); }
+/* Signed-in typography: body/controls use Poppins; only headings use Jakarta.
+   Exclude public content and Studio, including their embedded editors. */
+:where(button, input, textarea, select):not(:where(.content-site *, .st-root *)) { font-family: var(--font-body); }
+:where(.app-shell, .de-root, .fp-root, .pf-root, .ws-root, .an-sheet, .dcm-box, [role="dialog"]):not(:where(.content-site *, .st-root *)) :is(h1, h2, h3):not(:where(.content-site *, .st-root *)) { font-family: var(--font-heading); }
+:is(.app-shell, .de-root, .fp-root) :is(h1, h2, h3) { font-family: var(--font-heading); }
+/* Title placeholders remain body text, even inside heading inputs. */
+:is(.ws-note-title, .nt-panel-title-input, .de-title-input)::placeholder { font-family: var(--font-body); }
+/* All-caps eyebrows are heading text, tracked out. */
+.eyebrow { font-family: var(--font-heading); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); }

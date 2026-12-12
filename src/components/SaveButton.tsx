@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { saveForLater, removeSaved, useInvalidateUpNext } from "@/lib/up-next";
 
 const CSS = `
-.svb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:999px;padding:4px 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.2;}
+.svb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:999px;padding:4px 10px;font-family:var(--font-body);font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.2;}
 .svb:hover{border-color:var(--foreground);}
 .svb.on{background:var(--tint);border-color:var(--accent);}
 .svb svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}

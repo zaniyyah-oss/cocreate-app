@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const BELL_CSS = `
-.nb-wrap{position:relative;font-family:'Plus Jakarta Sans',sans-serif;}
+.nb-wrap{position:relative;font-family:var(--font-body);}
 .nb-btn{position:relative;background:transparent;border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--foreground);transition:background .18s ease;}
 .nb-btn:hover{background:var(--background);}
 .nb-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}

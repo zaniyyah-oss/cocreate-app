@@ -10,7 +10,7 @@ const OLIVE = "#CAC307";
 
 const CSS = `
 .cs-wrap{background:var(--card);border-bottom:1px solid var(--border);padding:16px 0 6px;}
-.cs-label{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted-foreground);padding:0 18px;margin-bottom:10px;}
+.cs-label{font-family:var(--font-heading);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted-foreground);padding:0 18px;margin-bottom:10px;}
 .cs-scroll{display:flex;gap:10px;overflow-x:auto;padding:0 18px 6px;scrollbar-width:none;}
 .cs-scroll::-webkit-scrollbar{display:none;}
 .cs-card{flex-shrink:0;width:150px;background:var(--background);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font-family:inherit;transition:transform .15s ease, box-shadow .15s ease;}
@@ -18,11 +18,11 @@ const CSS = `
   .cs-card{flex:1 1 150px;width:auto;min-width:150px;max-width:210px;}
 }
 .cs-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,0.05);}
-.cs-tag{display:inline-flex;align-items:center;gap:5px;font-family:'Plus Jakarta Sans',sans-serif;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;}
+.cs-tag{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-heading);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;}
 .cs-dot{width:7px;height:7px;border-radius:50%;flex:none;}
 .cs-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:112px;}
-.cs-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12.5px;line-height:1.3;margin:0 0 4px;color:${NAVY};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.cs-time{font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;color:var(--muted-foreground);}
+.cs-title{font-family:var(--font-heading);font-weight:700;font-size:12.5px;line-height:1.3;margin:0 0 4px;color:${NAVY};display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.cs-time{font-family:var(--font-body);font-size:10.5px;color:var(--muted-foreground);}
 `;
 
 type Item = {

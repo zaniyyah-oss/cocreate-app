@@ -24,15 +24,15 @@ export const Route = createFileRoute("/up-next")({
 });
 
 const CSS = `
-.un{max-width:880px;margin:0 auto;padding:44px 24px 120px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
-.un h1{font-weight:900;letter-spacing:-.02em;font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:40px;color:var(--foreground);margin:0 0 6px;}
+.un{max-width:880px;margin:0 auto;padding:44px 24px 120px;font-family:var(--font-body);color:var(--foreground);}
+.un h1{font-weight:900;letter-spacing:-.02em;font-family:var(--font-heading);font-size:40px;color:var(--foreground);margin:0 0 6px;}
 .un-sub{font-size:14.5px;color:var(--muted-foreground);margin:0 0 24px;}
 .un-tabs{display:inline-flex;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;margin-bottom:20px;}
 .un-tabs button{border:none;background:transparent;border-radius:999px;padding:8px 18px;font-family:inherit;font-size:14px;font-weight:700;color:var(--muted-foreground);cursor:pointer;}
 .un-tabs button.on{background:var(--primary);color:#fff;}
 .un-fin{background:var(--primary);color:var(--primary-foreground);border-radius:16px;padding:20px 22px;margin-bottom:18px;}
-.un-fin .eb{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
-.un-fin h3{font-size:18px;font-weight:800;margin:0 0 14px;color:#fff;}
+.un-fin .eb{font-family:var(--font-heading);font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.un-fin h3{font-family:var(--font-heading);font-size:18px;font-weight:800;margin:0 0 14px;color:#fff;}
 .un-fin .row{display:flex;gap:8px;flex-wrap:wrap;}
 .un-fin button{border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid rgba(255,255,255,0.35);background:transparent;color:#fff;}
 .un-fin button.lime{background:var(--tint);border-color:var(--accent);color:var(--foreground);}
@@ -50,7 +50,7 @@ const CSS = `
 .un-menu button.danger{color:#B42318;}
 .un-empty{border:1.5px dashed var(--border);border-radius:14px;padding:22px;color:var(--muted-foreground);font-size:14px;}
 .un-empty a{color:var(--teal-ink);font-weight:700;}
-@media(max-width:640px){.un{padding:24px 16px 110px;}.un h1{font-size:32px;}}
+@media(max-width:640px){.un{padding:24px 16px 110px;}.un h1{font-family:var(--font-heading);font-size:32px;}}
 `;
 
 const coverOf = (r: UpNextRow) => (r.content as any).cover_image_url || r.content.thumbnail_url || "";

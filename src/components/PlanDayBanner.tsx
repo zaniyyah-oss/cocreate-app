@@ -58,7 +58,7 @@ export function PlanDayBanner({ userId, dateISO }: { userId: string | null; date
           display: "flex", alignItems: "center", gap: 8,
           background: c.hex, color: c.onHex,
           borderRadius: 14, padding: "14px 16px", margin: "0 0 16px",
-          fontFamily: "'Plus Jakarta Sans',sans-serif",
+          fontFamily: "var(--font-body)",
         }}
       >
         <button

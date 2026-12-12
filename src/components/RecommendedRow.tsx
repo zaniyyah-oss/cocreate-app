@@ -21,7 +21,7 @@ const IMG_FALLBACK = (id: string) => `https://picsum.photos/seed/${id}/600/400`;
 const CSS = `
 .rf-wrap{margin:6px 0 34px;}
 .rf-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px;gap:12px;flex-wrap:wrap;}
-.rf-lbl{font-size:10.5px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);margin:0;}
+.rf-lbl{font-family:var(--font-heading);font-size:10.5px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);margin:0;}
 .rf-sub{font-size:12px;color:var(--muted-foreground);font-weight:600;margin:0;}
 .rf-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px, 1fr);gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;scrollbar-width:thin;}
 .rf-row::-webkit-scrollbar{height:6px;}
@@ -35,10 +35,10 @@ const CSS = `
 .rf-thumb.teaching::after{background:var(--accent);}
 .rf-thumb.essay::after,.rf-thumb.blog::after{background:var(--tint);}
 .rf-thumb.podcast::after{background:#0F4A42;}
-.rf-tag{position:absolute;top:9px;left:9px;font-size:9.5px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:12px;background:var(--card);color:var(--foreground);}
+.rf-tag{font-family:var(--font-heading);position:absolute;top:9px;left:9px;font-size:9.5px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 9px;border-radius:12px;background:var(--card);color:var(--foreground);}
 .rf-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;}
 .rf-scr{font-size:10px;color:var(--teal-ink);font-weight:700;}
-.rf-title{font-size:14.5px;font-weight:800;color:var(--foreground);letter-spacing:-0.01em;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.rf-title{font-family:var(--font-heading);font-size:14.5px;font-weight:800;color:var(--foreground);letter-spacing:-0.01em;line-height:1.3;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .rf-skel{background:var(--card);border-radius:14px;height:220px;animation:rf-pulse 1.4s infinite;border:1px solid var(--border);}
 @keyframes rf-pulse{0%,100%{opacity:1}50%{opacity:.55}}
 `;

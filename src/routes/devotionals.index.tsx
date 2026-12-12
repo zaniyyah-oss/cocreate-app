@@ -57,7 +57,7 @@ function DevotionalsIndex() {
   if (!defaultQ.data) {
     return (
       <AppShell current="devotionals">
-        <div style={{ maxWidth: 520, margin: "80px auto", padding: 24, fontFamily: "'Plus Jakarta Sans',sans-serif", textAlign: "center", color: "var(--muted-foreground)" }}>
+        <div style={{ maxWidth: 520, margin: "80px auto", padding: 24, fontFamily: "var(--font-body)", textAlign: "center", color: "var(--muted-foreground)" }}>
           <h3 style={{ color: "var(--foreground)", fontWeight: 800 }}>Abide isn't set up yet</h3>
           <p>Check back soon.</p>
         </div>

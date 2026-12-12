@@ -82,10 +82,10 @@ export function RecurringTasksPanel({ userId, defaultDate }: { userId: string | 
 }
 
 const RT_CSS = `
-.rt-panel{margin-top:32px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.rt-panel{margin-top:32px;font-family:var(--font-body);color:var(--foreground);}
 .rt-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
-.rt-eyebrow{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);}
-.rt-title{font-size:20px;font-weight:800;color:var(--foreground);margin:2px 0 0;}
+.rt-eyebrow{font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);}
+.rt-title{font-family:var(--font-heading);font-size:20px;font-weight:800;color:var(--foreground);margin:2px 0 0;}
 .rt-add{border:none;background:var(--tint);color:var(--foreground);font-family:inherit;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px;cursor:pointer;}
 .rt-add:disabled{opacity:0.5;cursor:not-allowed;}
 .rt-empty{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;font-size:13px;color:var(--muted-foreground);}
@@ -97,7 +97,7 @@ const RT_CSS = `
 .rt-stripe{width:5px;align-self:stretch;border-radius:3px;flex:none;}
 .rt-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .rt-name{font-size:14px;font-weight:700;color:var(--foreground);display:flex;align-items:center;gap:8px;}
-.rt-paused{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted-foreground);background:color-mix(in srgb, #F2EEE2 var(--pastel-mix), var(--card));border-radius:999px;padding:2px 7px;}
+.rt-paused{font-family:var(--font-heading);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted-foreground);background:color-mix(in srgb, #F2EEE2 var(--pastel-mix), var(--card));border-radius:999px;padding:2px 7px;}
 .rt-meta{font-size:12px;color:var(--muted-foreground);}
 .rt-chev{color:var(--foreground);opacity:0.35;font-size:18px;}
 `;

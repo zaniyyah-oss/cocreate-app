@@ -101,12 +101,12 @@ function CalendarPage() {
 
 
 const CAL_CSS = `
-.cal-wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.cal-wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px;font-family:var(--font-body);color:var(--foreground);}
 .cal-toggle-row{display:flex;justify-content:flex-start;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
-.cal-hol{display:inline-flex;align-items:center;gap:6px;font-family:"Plus Jakarta Sans",sans-serif;font-size:12.5px;font-weight:600;color:var(--muted-foreground);cursor:pointer;}
+.cal-hol{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--muted-foreground);cursor:pointer;}
 .cal-hol input{accent-color:var(--foreground);width:15px;height:15px;}
 .cal-toggle{display:inline-flex;background:var(--card);border-radius:20px;padding:4px;gap:2px;border:1px solid var(--border);}
-.cal-toggle button{border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:13px;padding:8px 18px;border-radius:16px;color:var(--muted-foreground);cursor:pointer;}
+.cal-toggle button{border:none;background:transparent;font-family:var(--font-body);font-weight:600;font-size:13px;padding:8px 18px;border-radius:16px;color:var(--muted-foreground);cursor:pointer;}
 .cal-toggle button.active{background:var(--primary);color:var(--primary-foreground);}
 
 /* Day view */
@@ -119,7 +119,7 @@ const CAL_CSS = `
 .cald-sub{font-size:13px;color:var(--muted-foreground);margin:6px 0 18px;}
 
 .cald-strip{display:flex;justify-content:space-between;gap:4px;margin:2px 0 14px;}
-.cald-pill{flex:1;background:transparent;border:none;text-align:center;padding:8px 0 10px;border-radius:14px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+.cald-pill{flex:1;background:transparent;border:none;text-align:center;padding:8px 0 10px;border-radius:14px;cursor:pointer;font-family:var(--font-body);}
 .cald-pill .dow{font-size:10px;font-weight:600;color:var(--foreground);opacity:0.5;text-transform:uppercase;letter-spacing:0.12em;}
 .cald-pill .num{font-size:15px;font-weight:700;color:var(--foreground);margin-top:4px;}
 .cald-pill .dot{width:4px;height:4px;border-radius:50%;background:#0F4A42;margin:4px auto 0;opacity:0;}
@@ -131,8 +131,8 @@ const CAL_CSS = `
 .cald-devbanner{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:0 0 16px;text-decoration:none;color:inherit;cursor:pointer;}
 .cald-devbanner .icon-box{width:38px;height:38px;border-radius:10px;background:var(--tint);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--foreground);}
 .cald-devbanner .body{flex:1;min-width:0;}
-.cald-devbanner .eyebrow{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:2px;}
-.cald-devbanner .title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:500;font-size:17px;color:var(--foreground);}
+.cald-devbanner .eyebrow{font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:2px;}
+.cald-devbanner .title{font-family:var(--font-heading);font-weight:500;font-size:17px;color:var(--foreground);}
 .cald-devbanner .chevron{color:var(--foreground);opacity:0.35;font-size:16px;}
 
 .cald-timeline{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;}
@@ -163,7 +163,7 @@ const CAL_CSS = `
   .cald-mini-grid .day.has-dot::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:#0F4A42;}
   .cald-mini-grid .day.selected.has-dot::after{background:var(--tint);}
   .cald-legend{background:var(--card);border-radius:16px;padding:16px;}
-  .cald-legend-title{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);opacity:0.5;margin-bottom:10px;}
+  .cald-legend-title{font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);opacity:0.5;margin-bottom:10px;}
   .cald-legend-item{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--foreground);padding:5px 0;}
   .cald-legend-item .sw{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
 }

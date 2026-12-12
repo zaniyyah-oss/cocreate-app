@@ -102,9 +102,9 @@ function PlanBuilder() {
     <AppShell>
       <div style={{ background: "var(--background)", minHeight: "100vh", width: "100%" }}>
         <style>{`
-          .pb-wrap{max-width:820px;margin:0 auto;padding:28px 24px 96px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
-          .pb-eyebrow{font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:12px;}
-          .pb-h1{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-weight:900;font-size:44px;line-height:1;margin:0 0 24px;}
+          .pb-wrap{max-width:820px;margin:0 auto;padding:28px 24px 96px;font-family:var(--font-body);color:var(--foreground);}
+          .pb-eyebrow{font-family:var(--font-heading);font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:12px;}
+          .pb-h1{font-family:var(--font-heading);font-weight:900;font-size:44px;line-height:1;margin:0 0 24px;}
           .pb-label{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);display:block;margin:22px 0 8px;}
           .pb-input,.pb-text{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:inherit;font-size:15px;color:var(--foreground);background:var(--card);}
           .pb-text{resize:vertical;line-height:1.5;}
@@ -116,7 +116,7 @@ function PlanBuilder() {
           .pb-tabs{display:flex;gap:8px;overflow-x:auto;margin:26px 0 16px;padding-bottom:4px;}
           .pb-tab{flex-shrink:0;border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:8px 16px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;color:var(--foreground);}
           .pb-box{border-radius:14px;padding:16px;margin-bottom:14px;border:1.5px solid;border-left-width:6px;}
-          .pb-boxlabel{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;}
+          .pb-boxlabel{font-family:var(--font-heading);display:flex;align-items:center;gap:8px;font-weight:800;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;}
           .pb-boxicon{width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;}
           .pb-save{width:100%;border:none;border-radius:12px;padding:16px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px;}
           .pb-save:disabled{opacity:.55;cursor:not-allowed;}

@@ -25,7 +25,7 @@ const CSS = `
 .dp-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:230;width:min(320px,calc(100vw - 32px));max-height:min(420px,60vh);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(24,26,77,0.16);padding:10px;}
 @media (max-width:719px){.dp-pop{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:70vh;border-radius:16px 16px 0 0;padding:14px 14px 24px;}}
 /* shared tree */
-.dp-head{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);padding:2px 6px 8px;}
+.dp-head{font-family:var(--font-heading);display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);padding:2px 6px 8px;}
 .dp-head button{background:none;border:none;color:var(--foreground);font-size:17px;line-height:1;cursor:pointer;padding:0 4px;}
 .dp-tab{position:relative;display:flex;align-items:center;gap:6px;border-radius:9px;padding:0 4px 0 8px;}
 .dp-tab.sub{margin-left:16px;}

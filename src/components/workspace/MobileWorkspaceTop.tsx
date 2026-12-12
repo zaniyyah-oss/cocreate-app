@@ -15,14 +15,14 @@ const CSS = `
   .de-root .de-headcard,.de-root .de-evdesk{display:none;}
 }
 .mw-eyerow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;position:relative;}
-.mw-eyebrow{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
+.mw-eyebrow{font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .mw-avatar{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--primary);color:var(--primary-foreground);font-family:inherit;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex-shrink:0;}
 .mw-avatar img{width:100%;height:100%;object-fit:cover;}
 .mw-avatar:focus-visible,.mw-add:focus-visible,.mw-heading:focus-visible,.mw-resume:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
 .mw-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:200px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.18);}
 .mw-menu a,.mw-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:none;border-radius:11px;background:transparent;color:var(--foreground);font-family:inherit;font-size:14px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer;}
 .mw-menu a:hover,.mw-menu button:hover{background:var(--muted);}
-.mw-heading{display:block;width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:inherit;font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;}
+.mw-heading{display:block;width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;}
 .mw-sub{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--muted-foreground);overflow-wrap:anywhere;}
 .mw-add{margin:4px 0 0;padding:6px 0;min-height:32px;border:none;background:none;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--muted-foreground);cursor:pointer;}
 .mw-edit{margin-top:8px;}
@@ -48,12 +48,12 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
 .mw-ecard{flex:0 0 86%;scroll-snap-align:start;display:flex;flex-direction:column;min-height:168px;padding:16px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--foreground);min-width:0;}
 .mw-row.single .mw-ecard{flex-basis:100%;}
 .mw-ecard.hero{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);}
-.mw-etype{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
+.mw-etype{font-family:var(--font-heading);font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .mw-ecard.hero .mw-etype{color:var(--primary-foreground);opacity:.8;}
 .mw-ecard.soft{background:var(--soft-hero);color:var(--soft-hero-foreground);border-color:transparent;}
 .mw-ecard.soft .mw-etype,.mw-ecard.soft .mw-eago{color:var(--soft-hero-muted);}
 .mw-ecard.plain .mw-resume{background:transparent;color:var(--foreground);border:1.5px solid var(--foreground);}
-.mw-etitle{margin:8px 0 4px;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
+.mw-etitle{font-family:var(--font-heading);margin:8px 0 4px;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
 .mw-eago{font-size:12.5px;color:var(--muted-foreground);margin-bottom:16px;}
 .mw-ecard.hero .mw-eago{color:var(--primary-foreground);opacity:.8;}
 .mw-resume{margin-top:auto;align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:var(--accent);color:var(--accent-foreground);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;}
