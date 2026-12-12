@@ -22,18 +22,18 @@ const dayLabel = (iso: string, today: string) =>
 const CSS = `
 .td-filters{display:flex;gap:8px;margin:2px 0 18px;}
 .td-group{margin-bottom:20px;}
-.td-ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6f6b5e;padding:0 2px 6px;border-bottom:1px solid #E7E1CF;margin-bottom:4px;}
-.td-ghead.overdue{color:#9A3412;}
-.td-ghead.today{color:#181A4D;}
-.td-go{background:none;border:none;font-family:inherit;font-size:12px;font-weight:600;color:#181A4D;cursor:pointer;letter-spacing:0;text-transform:none;padding:0;white-space:nowrap;}
+.td-ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);padding:0 2px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.td-ghead.overdue{color:var(--danger);}
+.td-ghead.today{color:var(--foreground);}
+.td-go{background:none;border:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--foreground);cursor:pointer;letter-spacing:0;text-transform:none;padding:0;white-space:nowrap;}
 .td-go:hover{text-decoration:underline;}
-.td-donebox{border:1.5px dashed rgba(24,26,77,0.2);border-radius:14px;margin-top:8px;}
-.td-donebtn{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;font-family:inherit;font-size:13px;font-weight:700;color:#181A4D;cursor:pointer;padding:12px 14px;}
+.td-donebox{border:1.5px dashed var(--border);border-radius:14px;margin-top:8px;}
+.td-donebtn{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;font-family:inherit;font-size:13px;font-weight:700;color:var(--foreground);cursor:pointer;padding:12px 14px;}
 .td-donebody{padding:0 12px 10px;}
-.td-empty{padding:26px 4px;color:#8a8678;font-size:13px;line-height:1.55;}
-.td-add{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E7E1CF;border-radius:12px;padding:10px 14px;margin-bottom:18px;}
-.td-add .plus{color:#8a8678;font-size:16px;}
-.td-add input{flex:1;border:none;outline:none;background:transparent;font-family:'Poppins',sans-serif;font-size:14px;color:#20201C;}
+.td-empty{padding:26px 4px;color:var(--muted-foreground);font-size:13px;line-height:1.55;}
+.td-add{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:18px;}
+.td-add .plus{color:var(--muted-foreground);font-size:16px;}
+.td-add input{flex:1;border:none;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--foreground);}
 `;
 
 export type TodosViewHandle = { focusAdd: () => void };

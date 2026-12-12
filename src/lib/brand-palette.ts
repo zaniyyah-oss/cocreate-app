@@ -48,3 +48,18 @@ export function brandColor(key: string | null | undefined): BrandColor | null {
   if (!key) return null;
   return (BY_KEY as any)[key] ?? null;
 }
+
+/** Retired from the interface (hot pink, fire red, lime, limelight). Their keys and
+ *  saved values stay valid so existing records render; pickers just stop offering them. */
+export const RETIRED_COLOR_KEYS: BrandColorKey[] = ["hot_pink", "fire_red", "lime", "limelight"];
+const RETIRED_HEXES = new Set(["#FF3E9A", "#FF340C", "#CAC307", "#DCE07A"]);
+
+/** Filter for any picker list: drops retired colours, by brand key or by hex. */
+export function isPickableColor(c: { key?: string; hex?: string; value?: string | null }): boolean {
+  if (c.key && (RETIRED_COLOR_KEYS as string[]).includes(c.key)) return false;
+  const hex = (c.hex ?? c.value ?? "").toUpperCase();
+  return !RETIRED_HEXES.has(hex);
+}
+
+/** The brand colours a person can pick today. */
+export const PICKER_PALETTE: BrandColor[] = BRAND_PALETTE.filter(isPickableColor);

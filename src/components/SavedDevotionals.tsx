@@ -20,32 +20,32 @@ type SavedTemplate = {
 
 const CSS = `
 .sd-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;}
-.sd-title{font-family:'Archivo Black','Poppins',sans-serif;font-size:20px;font-weight:900;margin:0;color:#20201C;}
-.sd-note{font-size:13px;color:#8a8879;}
+.sd-title{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:900;margin:0;color:var(--foreground);}
+.sd-note{font-size:13px;color:var(--muted-foreground);}
 .sd-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:24px;}
 .sd-card{
-  background:#fff;border:1.5px solid #ECE4CE;border-left-width:8px;border-radius:12px;
+  background:var(--card);border:1.5px solid var(--border);border-left-width:8px;border-radius:12px;
   padding:10px 14px;display:flex;align-items:center;gap:12px;transition:border-color .15s ease;
 }
-.sd-card:hover{border-top-color:#FFAE00;border-right-color:#FFAE00;border-bottom-color:#FFAE00;}
+.sd-card:hover{border-top-color:var(--accent);border-right-color:var(--accent);border-bottom-color:var(--accent);}
 .sd-info{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;}
-.sd-name{font-family:'Archivo Black','Poppins',sans-serif;font-size:15px;font-weight:900;line-height:1.2;margin:0;color:#20201C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.sd-meta{font-size:11px;color:#8a8879;font-weight:600;}
+.sd-name{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:900;line-height:1.2;margin:0;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sd-meta{font-size:11px;color:var(--muted-foreground);font-weight:600;}
 .sd-actions{display:flex;gap:6px;flex-shrink:0;align-items:center;}
 .sd-btn{
-  border:1.5px solid #181A4D;background:#181A4D;color:#fff;font-family:inherit;font-size:11px;
+  border:1.5px solid var(--foreground);background:var(--primary);color:#fff;font-family:inherit;font-size:11px;
   font-weight:800;letter-spacing:.03em;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
 }
-.sd-btn.ghost{background:#fff;color:#181A4D;}
-.sd-btn:hover{background:#0F4A42;border-color:#0F4A42;color:#fff;}
+.sd-btn.ghost{background:var(--card);color:var(--foreground);}
+.sd-btn:hover{background:#0F4A42;border-color:var(--teal-ink);color:#fff;}
 .sd-btn:disabled{opacity:.55;cursor:not-allowed;}
-.sd-empty{border:1.5px dashed #ECE4CE;border-radius:14px;padding:18px;color:#8a8879;font-size:14px;margin-bottom:24px;}
+.sd-empty{border:1.5px dashed var(--border);border-radius:14px;padding:18px;color:var(--muted-foreground);font-size:14px;margin-bottom:24px;}
 .sd-scrim{position:fixed;inset:0;background:rgba(24,26,77,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:80;}
-.sd-modal{background:#FBF8ED;border-radius:18px;padding:24px;width:100%;max-width:400px;font-family:'Poppins',sans-serif;}
-.sd-modal h3{font-family:'Archivo Black','Poppins',sans-serif;font-size:20px;margin:0 0 6px;color:#20201C;}
-.sd-modal p{font-size:13px;color:#6b6a60;margin:0 0 16px;line-height:1.5;}
-.sd-modal label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a8879;display:block;margin-bottom:6px;}
-.sd-modal input{width:100%;border:1.5px solid #ECE4CE;border-radius:10px;padding:11px 13px;font-family:inherit;font-size:15px;background:#fff;color:#20201C;}
+.sd-modal{background:var(--background);border-radius:18px;padding:24px;width:100%;max-width:400px;font-family:'Plus Jakarta Sans',sans-serif;}
+.sd-modal h3{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:20px;margin:0 0 6px;color:var(--foreground);}
+.sd-modal p{font-size:13px;color:var(--muted-foreground);margin:0 0 16px;line-height:1.5;}
+.sd-modal label{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);display:block;margin-bottom:6px;}
+.sd-modal input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;font-family:inherit;font-size:15px;background:var(--card);color:var(--foreground);}
 .sd-modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
 @media (max-width:640px){
   .sd-card{flex-wrap:wrap;padding:10px 12px;}

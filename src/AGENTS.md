@@ -1,0 +1,2 @@
+- App skins: signed-in screens use only the semantic tokens in `src/styles.css` (blocks keyed `html[data-skin][data-mode]`, applied by `src/lib/theme.ts`, saved in `profiles.theme_mode`), never hex, so every mode stays readable; `src/lib/theme.test.ts` enforces WCAG AA on them. Content pages and Studio stay pinned to their own palettes.
+- Color pickers filter with `isPickableColor` (`src/lib/brand-palette.ts`) so retired colors stay valid for saved records but are not offered.

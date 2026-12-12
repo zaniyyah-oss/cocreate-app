@@ -2184,7 +2184,9 @@ export type Database = {
           id: string
           member_since: string
           name: string | null
+          skin: string
           streak_count: number
+          theme_mode: string
           updated_at: string
         }
         ComputedFields: never
@@ -2195,7 +2197,9 @@ export type Database = {
           id: string
           member_since?: string
           name?: string | null
+          skin?: string
           streak_count?: number
+          theme_mode?: string
           updated_at?: string
         }
         Update: {
@@ -2205,7 +2209,9 @@ export type Database = {
           id?: string
           member_since?: string
           name?: string | null
+          skin?: string
           streak_count?: number
+          theme_mode?: string
           updated_at?: string
         }
         Relationships: []

@@ -4,13 +4,13 @@ import { toast } from "sonner";
 import { saveForLater, removeSaved, useInvalidateUpNext } from "@/lib/up-next";
 
 const CSS = `
-.svb{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(24,26,77,0.16);background:#fff;color:#181A4D;border-radius:999px;padding:4px 10px;font-family:'Poppins',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.2;}
-.svb:hover{border-color:#181A4D;}
-.svb.on{background:#DCE07A;border-color:#DCE07A;}
+.svb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:999px;padding:4px 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.2;}
+.svb:hover{border-color:var(--foreground);}
+.svb.on{background:var(--tint);border-color:var(--accent);}
 .svb svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .svb.on svg{fill:currentColor;}
 .svb.dark{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.28);color:#fff;}
-.svb.dark.on{background:#DCE07A;color:#181A4D;border-color:#DCE07A;}
+.svb.dark.on{background:var(--tint);color:var(--foreground);border-color:var(--accent);}
 `;
 
 /** Small "Save" bookmark that adds a content item to Up next. Safe to place inside a card link. */

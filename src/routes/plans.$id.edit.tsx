@@ -1,3 +1,4 @@
+import { isPickableColor } from "@/lib/brand-palette";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,10 +20,10 @@ export const Route = createFileRoute("/plans/$id/edit")({
     ],
   }),
   errorComponent: () => (
-    <AppShell><div style={{ padding: 32, fontFamily: "'Poppins',sans-serif" }}>We couldn't load this devotional.</div></AppShell>
+    <AppShell><div style={{ padding: 32, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>We couldn't load this devotional.</div></AppShell>
   ),
   notFoundComponent: () => (
-    <AppShell><div style={{ padding: 32, fontFamily: "'Poppins',sans-serif" }}>Devotional not found.</div></AppShell>
+    <AppShell><div style={{ padding: 32, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>Devotional not found.</div></AppShell>
   ),
   component: PlanEditor,
 });
@@ -147,29 +148,29 @@ function PlanEditor() {
 
   return (
     <AppShell>
-      <div style={{ background: "#FBF8ED", minHeight: "100vh", width: "100%" }}>
+      <div style={{ background: "var(--background)", minHeight: "100vh", width: "100%" }}>
         <style>{`
-          .pb-wrap{max-width:820px;margin:0 auto;padding:28px 24px 96px;font-family:'Poppins',sans-serif;color:#20201C;}
-          .pb-eyebrow{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#0F4A42;margin-bottom:12px;}
-          .pb-h1{font-family:'Archivo Black','Poppins',sans-serif;font-weight:900;font-size:44px;line-height:1;margin:0 0 8px;}
-          .pb-sub{font-size:13px;color:#8a8879;margin:0 0 20px;}
-          .pb-label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a8879;display:block;margin:22px 0 8px;}
-          .pb-input,.pb-text{width:100%;border:1.5px solid #ECE4CE;border-radius:10px;padding:12px 14px;font-family:inherit;font-size:15px;color:#20201C;background:#fff;}
+          .pb-wrap{max-width:820px;margin:0 auto;padding:28px 24px 96px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+          .pb-eyebrow{font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:12px;}
+          .pb-h1{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-weight:900;font-size:44px;line-height:1;margin:0 0 8px;}
+          .pb-sub{font-size:13px;color:var(--muted-foreground);margin:0 0 20px;}
+          .pb-label{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);display:block;margin:22px 0 8px;}
+          .pb-input,.pb-text{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:inherit;font-size:15px;color:var(--foreground);background:var(--card);}
           .pb-text{resize:vertical;line-height:1.5;}
           .pb-swatches{display:flex;gap:10px;flex-wrap:wrap;}
           .pb-sw{width:34px;height:34px;border-radius:999px;border:2px solid transparent;cursor:pointer;padding:0;}
           .pb-sw[aria-pressed="true"]{box-shadow:0 0 0 2px #FBF8ED,0 0 0 4px #181A4D;}
           .pb-lenrow{display:flex;gap:8px;flex-wrap:wrap;}
-          .pb-lenbtn{flex:1;min-width:72px;border:1.5px solid #ECE4CE;background:#fff;border-radius:10px;padding:12px 0;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;color:#20201C;}
+          .pb-lenbtn{flex:1;min-width:72px;border:1.5px solid var(--border);background:var(--card);border-radius:10px;padding:12px 0;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;color:var(--foreground);}
           .pb-tabs{display:flex;gap:8px;overflow-x:auto;margin:26px 0 16px;padding-bottom:4px;}
-          .pb-tab{flex-shrink:0;border:1.5px solid #ECE4CE;background:#fff;border-radius:999px;padding:8px 16px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;color:#20201C;}
+          .pb-tab{flex-shrink:0;border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:8px 16px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;color:var(--foreground);}
           .pb-box{border-radius:14px;padding:16px;margin-bottom:14px;border:1.5px solid;border-left-width:6px;}
-          .pb-boxlabel{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;}
+          .pb-boxlabel{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;}
           .pb-boxicon{width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;}
           .pb-save{width:100%;border:none;border-radius:12px;padding:16px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px;}
           .pb-save:disabled{opacity:.55;cursor:not-allowed;}
-          .pb-delete{width:100%;margin-top:12px;background:transparent;border:1.5px solid #E4D9C4;border-radius:12px;padding:13px;font-family:inherit;font-weight:800;font-size:13px;color:#8a3b25;cursor:pointer;}
-          .pb-warn{font-size:12px;color:#8a3b25;margin-top:8px;}
+          .pb-delete{width:100%;margin-top:12px;background:transparent;border:1.5px solid #E4D9C4;border-radius:12px;padding:13px;font-family:inherit;font-weight:800;font-size:13px;color:var(--danger);cursor:pointer;}
+          .pb-warn{font-size:12px;color:var(--danger);margin-top:8px;}
         `}</style>
 
         <div className="pb-wrap">
@@ -188,7 +189,7 @@ function PlanEditor() {
 
           <span className="pb-label">Attribute a color</span>
           <div className="pb-swatches" role="radiogroup" aria-label="Devotional color">
-            {PLAN_PALETTE.map((p) => (
+            {PLAN_PALETTE.filter((p) => isPickableColor(p) || p.key === color).map((p) => (
               <button
                 key={p.key}
                 type="button"

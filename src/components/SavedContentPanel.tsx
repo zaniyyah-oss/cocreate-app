@@ -153,20 +153,20 @@ export function SavedContentPanel() {
       <style>{`
         .sc-wrap{margin-top:8px}
         .sc-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-        .sc-sort{display:inline-flex;border:1px solid #e2ddcd;border-radius:999px;overflow:hidden;background:#fff}
-        .sc-sort button{appearance:none;border:0;background:transparent;padding:7px 14px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#8a8879;cursor:pointer}
-        .sc-sort button.on{background:#181A4D;color:#fff}
+        .sc-sort{display:inline-flex;border:1px solid #e2ddcd;border-radius:999px;overflow:hidden;background:var(--card)}
+        .sc-sort button{appearance:none;border:0;background:transparent;padding:7px 14px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);cursor:pointer}
+        .sc-sort button.on{background:var(--primary);color:#fff}
         .sc-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-        .sc-pill{appearance:none;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:1px solid}
+        .sc-pill{appearance:none;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;border:1px solid}
         .sc-list{display:flex;flex-direction:column;gap:10px}
-        .sc-row{display:flex;align-items:center;gap:14px;background:#FBF8ED;border:1px solid #E7E0D0;border-radius:14px;padding:14px 16px}
-        .sc-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#fff;border:1px solid #E7E0D0;color:#181A4D;flex:0 0 auto}
+        .sc-row{display:flex;align-items:center;gap:14px;background:var(--background);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+        .sc-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--border);color:var(--foreground);flex:0 0 auto}
         .sc-main{min-width:0;flex:1}
-        .sc-title{font-size:15px;font-weight:600;color:#181A4D;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .sc-meta{margin-top:3px;font-size:12px;color:#8a8879;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-        .sc-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
-        .sc-act{appearance:none;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#181A4D;color:#fff;cursor:pointer;flex:0 0 auto}
-        .sc-empty{background:#FBF8ED;border:1px solid #E7E0D0;border-radius:16px;padding:40px 24px;text-align:center;color:#8a8879;font-size:14px}
+        .sc-title{font-size:15px;font-weight:600;color:var(--foreground);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .sc-meta{margin-top:3px;font-size:12px;color:var(--muted-foreground);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+        .sc-tag{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
+        .sc-act{appearance:none;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;background:var(--primary);color:#fff;cursor:pointer;flex:0 0 auto}
+        .sc-empty{background:var(--background);border:1px solid var(--border);border-radius:16px;padding:40px 24px;text-align:center;color:var(--muted-foreground);font-size:14px}
         @media (max-width:640px){.sc-row{flex-wrap:wrap}.sc-act{width:100%;text-align:center}}
       `}</style>
 
@@ -186,7 +186,7 @@ export function SavedContentPanel() {
               <button
                 key={t.id}
                 className="sc-pill"
-                style={{ background: on ? bc.hex : "#fff", color: on ? bc.onHex : "#4a4a44", borderColor: bc.hex }}
+                style={{ background: on ? bc.hex : "var(--card)", color: on ? bc.onHex : "var(--foreground)", borderColor: bc.hex }}
                 onClick={() =>
                   setTopicIds((cur) => (cur.includes(t.id) ? cur.filter((x) => x !== t.id) : [...cur, t.id]))
                 }

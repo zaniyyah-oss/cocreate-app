@@ -1,3 +1,4 @@
+import { isPickableColor } from "@/lib/brand-palette";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { Annotation, type AnnoKind } from "./annotation-mark";
@@ -447,9 +448,9 @@ function TableDeleteButton({ editor }: { editor: Editor }) {
         width: 22,
         height: 22,
         borderRadius: 999,
-        border: "1px solid rgba(24,26,77,0.15)",
-        background: "#fff",
-        color: "#181A4D",
+        border: "1px solid var(--border)",
+        background: "var(--card)",
+        color: "var(--foreground)",
         fontSize: 13,
         lineHeight: "20px",
         cursor: "pointer",
@@ -480,7 +481,7 @@ function MobileBubble({ editor, onAnnotate }: { editor: Editor; onAnnotate?: (k:
       {onAnnotate && (
         <>
           <span className="ws-bb-sep" />
-          {b("ws-bb-anno", false, () => onAnnotate("note"), <>{dot("#DCE07A")}Note</>, "Add a margin note")}
+          {b("ws-bb-anno", false, () => onAnnotate("note"), <>{dot("#C9D18A")}Note</>, "Add a margin note")}
           {b("ws-bb-anno", false, () => onAnnotate("question"), <>{dot("#F4C2CD")}<span className="lg">Question</span><span className="sm">Ask</span></>, "Ask a question")}
           {b("ws-bb-anno", false, () => onAnnotate("word"), <>{dot("#FFD27A")}<span className="lg">Study this word</span><span className="sm">Word</span></>, "Study this word")}
         </>
@@ -667,7 +668,7 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
                 className="ws-popbtn"
                 onClick={() => { editor.chain().focus().setHeading({ level: lvl }).run(); setMenu(null); }}
               >
-                <span style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 900, fontSize: lvl === 1 ? 16 : lvl === 2 ? 14 : 12 }}>Heading {lvl}</span>
+                <span style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 900, fontSize: lvl === 1 ? 16 : lvl === 2 ? 14 : 12 }}>Heading {lvl}</span>
                 <span className="ws-poptag">H{lvl}</span>
               </button>
             ))}
@@ -712,12 +713,12 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
         {menu === "hl" && (
           <div className="ws-popover" onMouseDown={(e) => e.preventDefault()}>
             <p className="ws-popover-label">Highlight</p>
-            {HIGHLIGHT_COLORS.map((c) => (
+            {HIGHLIGHT_COLORS.filter(isPickableColor).map((c) => (
               <button
                 key={c.name}
                 className="ws-swatch"
                 title={c.name}
-                style={{ background: c.value || "#fff", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed" }}
+                style={{ background: c.value || "var(--card)", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed" }}
                 onClick={() => {
                   const { empty, $from } = editor.state.selection;
                   let chain = editor.chain().focus();
@@ -746,12 +747,12 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
         {menu === "color" && (
           <div className="ws-popover" onMouseDown={(e) => e.preventDefault()}>
             <p className="ws-popover-label">Text color</p>
-            {TEXT_COLORS.map((c) => (
+            {TEXT_COLORS.filter(isPickableColor).map((c) => (
               <button
                 key={c.name}
                 className="ws-swatch"
                 title={c.name}
-                style={{ background: c.value || "#fff", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed", color: "#20201C" }}
+                style={{ background: c.value || "var(--card)", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed", color: "var(--foreground)" }}
                 onClick={() => {
                   if (!c.value) editor.chain().focus().unsetColor().run();
                   else editor.chain().focus().setColor(c.value).run();
@@ -797,7 +798,7 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
                   className="ws-popbtn"
                   onClick={() => { editor.chain().focus().updateAttributes("callout", { tone: t.tone }).run(); setMenu(null); }}
                 >
-                  <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 3, background: t.swatch, border: "1px solid rgba(0,0,0,0.1)" }} />
+                  <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 3, background: t.swatch, border: "1px solid var(--border)" }} />
                   {t.label}
                 </button>
               ))}
@@ -844,14 +845,14 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
                   <div key={w}>
                     <p className="ws-popover-label" style={{ margin: "4px 8px 2px" }}>{w === "row" ? "Row color" : "Column color"}</p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "2px 8px 6px", maxWidth: 200 }}>
-                      {CELL_COLORS.map((c) => (
+                      {CELL_COLORS.filter(isPickableColor).map((c) => (
                         <button
                           key={c.name}
                           type="button"
                           title={c.name}
                           aria-label={`${w === "row" ? "Row" : "Column"} ${c.name}`}
                           onClick={() => colorTableLine(editor, w, c.value)}
-                          style={{ width: 22, height: 22, borderRadius: 5, border: "1px solid rgba(0,0,0,.15)", background: c.value || "linear-gradient(135deg,#fff 45%,#d33 47%,#d33 53%,#fff 55%)", cursor: "pointer" }}
+                          style={{ width: 22, height: 22, borderRadius: 5, border: "1px solid var(--border)", background: c.value || "linear-gradient(135deg,var(--card) 45%,var(--danger-bg) 47%,var(--danger-bg) 53%,var(--card) 55%)", cursor: "pointer" }}
                         />
                       ))}
                     </div>

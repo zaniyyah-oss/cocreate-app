@@ -160,8 +160,8 @@ function PlanFocusPage() {
   } as const;
   const labelStyle = {
     display: "flex", alignItems: "center", gap: 7,
-    fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 12,
-    textTransform: "uppercase" as const, letterSpacing: "0.05em", color: c.hex, marginBottom: 10,
+    fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 12,
+    textTransform: "uppercase" as const, letterSpacing: "0.12em", color: c.hex, marginBottom: 10,
   };
   const icon = (letter: string) => (
     <span style={{
@@ -181,7 +181,7 @@ function PlanFocusPage() {
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "#FBF8ED", overflowY: "auto", zIndex: 60 }}>
+    <div style={{ position: "fixed", inset: 0, background: "var(--background)", overflowY: "auto", zIndex: 60 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 18, background: c.hex, color: c.onHex }}>
         <button type="button" onClick={() => navigate({ to: "/devotionals" })}
           aria-label="Back"
@@ -190,20 +190,20 @@ function PlanFocusPage() {
             width: 32, height: 32, color: c.onHex, fontSize: 16, cursor: "pointer", flex: "none",
           }}>←</button>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", opacity: 0.8, fontFamily: "'Poppins',sans-serif" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.8, fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
             Devotional Focus
           </div>
-          <div style={{ fontFamily: "'Poppins',sans-serif", fontWeight: 800, fontSize: 19 }}>
+          <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 800, fontSize: 19 }}>
             {active ? `${active.plan.name} · Day ${active.day_number} of ${active.plan.length_days}` : "…"}
           </div>
         </div>
       </div>
 
       <div style={{ padding: 18, maxWidth: 760, margin: "0 auto" }}>
-        {activeQ.isLoading && <div style={{ color: "#68655C" }}>Loading…</div>}
+        {activeQ.isLoading && <div style={{ color: "var(--muted-foreground)" }}>Loading…</div>}
 
         {!activeQ.isLoading && !active && (
-          <div style={{ color: "#68655C" }}>
+          <div style={{ color: "var(--muted-foreground)" }}>
             No devotional is scheduled for {formatLong(date)}.
           </div>
         )}
@@ -213,7 +213,7 @@ function PlanFocusPage() {
             <div style={box}>
               <div style={labelStyle}>{icon("R")}Read</div>
               {dayRead.trim() && <div style={guided}>{dayRead}</div>}
-              <p style={{ margin: "0 0 8px", fontSize: 13, color: "#68655C" }}>Also want to jot something down?</p>
+              <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--muted-foreground)" }}>Also want to jot something down?</p>
               <textarea
                 style={{ ...field, minHeight: 180 }}
                 placeholder="What did you notice? What is God saying?"
@@ -226,7 +226,7 @@ function PlanFocusPage() {
             <div style={box}>
               <div style={labelStyle}>{icon("P")}Pray</div>
               {dayPray.trim() && <div style={guided}>{dayPray}</div>}
-              <p style={{ margin: "0 0 8px", fontSize: 13, color: "#68655C" }}>Anything else on your heart?</p>
+              <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--muted-foreground)" }}>Anything else on your heart?</p>
               <textarea
                 style={{ ...field, minHeight: 180 }}
                 placeholder="Speak plainly to God..."
@@ -238,18 +238,18 @@ function PlanFocusPage() {
 
             <div style={box}>
               <div style={labelStyle}>{icon("T")}To-do</div>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 10, background: "#fff", borderRadius: 8, padding: "10px 12px" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10, background: "var(--card)", borderRadius: 8, padding: "10px 12px" }}>
                 <button
                   type="button"
                   aria-label="Toggle task"
                     onClick={() => { const next = !taskDone; setTaskDone(next); persist({ task_done: next }); }}
                   style={{
                     width: 20, height: 20, borderRadius: 6, border: `2px solid ${c.hex}`,
-                    background: taskDone ? c.hex : "#fff", flex: "none", cursor: "pointer", marginTop: 1,
+                    background: taskDone ? c.hex : "var(--card)", flex: "none", cursor: "pointer", marginTop: 1,
                   }}
                 />
                 <span style={{
-                  flex: 1, fontFamily: "inherit", fontSize: 14, color: "#20201C",
+                  flex: 1, fontFamily: "inherit", fontSize: 14, color: "var(--foreground)",
                   whiteSpace: "pre-wrap", lineHeight: 1.5,
                   textDecoration: taskDone ? "line-through" : "none",
                 }}>
@@ -263,30 +263,30 @@ function PlanFocusPage() {
               {(notesQ.data ?? []).map((n: any) => (
                 <button key={n.id} type="button" onClick={() => setOpenNoteId(n.id === openNoteId ? null : n.id)}
                   style={{
-                    display: "block", width: "100%", textAlign: "left", background: "#fff",
-                    border: "1px solid #E4DFCF", borderRadius: 10, padding: "12px 14px", marginBottom: 8, cursor: "pointer",
+                    display: "block", width: "100%", textAlign: "left", background: "var(--card)",
+                    border: "1px solid var(--border)", borderRadius: 10, padding: "12px 14px", marginBottom: 8, cursor: "pointer",
                   }}>
-                  <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12.5, fontWeight: 700, color: "#181A4D" }}>{n.title}</span>
-                  <small style={{ display: "block", fontSize: 11, color: "#68655C", marginTop: 2 }}>
+                  <span style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700, color: "var(--foreground)" }}>{n.title}</span>
+                  <small style={{ display: "block", fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>
                     {(n.body_text ?? "").slice(0, 90) || "Empty note"}
                   </small>
                 </button>
               ))}
 
               {openNote && (
-                <div style={{ background: "#fff", border: `1.5px solid ${c.hex}`, borderRadius: 10, padding: 14, marginBottom: 10 }}>
+                <div style={{ background: "var(--card)", border: `1.5px solid ${c.hex}`, borderRadius: 10, padding: 14, marginBottom: 10 }}>
                   <input
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     onBlur={saveNote}
-                    style={{ width: "100%", border: "none", outline: "none", fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 15, color: "#181A4D", marginBottom: 8 }}
+                    style={{ width: "100%", border: "none", outline: "none", fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 15, color: "var(--foreground)", marginBottom: 8 }}
                   />
                   <textarea
                     value={noteBody}
                     onChange={(e) => setNoteBody(e.target.value)}
                     onBlur={saveNote}
                     placeholder="Write your note…"
-                    style={{ ...field, minHeight: 140, border: "1px solid #E4DFCF" }}
+                    style={{ ...field, minHeight: 140, border: "1px solid var(--border)" }}
                   />
                 </div>
               )}
@@ -294,13 +294,13 @@ function PlanFocusPage() {
               <button type="button" onClick={handleAddNote}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%",
-                  background: "#fff", border: "1px dashed #E4DFCF", borderRadius: 10, padding: "12px 14px", cursor: "pointer",
+                  background: "var(--card)", border: "1px dashed var(--border)", borderRadius: 10, padding: "12px 14px", cursor: "pointer",
                 }}>
                 <span style={{ textAlign: "left" }}>
-                  <span style={{ fontFamily: "'Poppins',sans-serif", fontSize: 12.5, fontWeight: 700, color: "#181A4D" }}>
+                  <span style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700, color: "var(--foreground)" }}>
                     + Add a note for this day
                   </span>
-                  <small style={{ display: "block", fontSize: 11, color: "#68655C", marginTop: 2 }}>
+                  <small style={{ display: "block", fontSize: 11, color: "var(--muted-foreground)", marginTop: 2 }}>
                     Tagged “{active.plan.name} · Day {active.day_number}”
                   </small>
                 </span>
@@ -310,8 +310,8 @@ function PlanFocusPage() {
 
             {completed ? (
               <div style={{
-                display: "flex", alignItems: "center", gap: 8, background: "#fff", borderRadius: 10,
-                padding: "12px 14px", fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 13, color: c.hex,
+                display: "flex", alignItems: "center", gap: 8, background: "var(--card)", borderRadius: 10,
+                padding: "12px 14px", fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 13, color: c.hex,
               }}>
                 ✓ Completed {formatLong(date)} — you’re reviewing this day
               </div>
@@ -319,7 +319,7 @@ function PlanFocusPage() {
               <button type="button" onClick={markComplete} disabled={completing}
                 style={{
                   width: "100%", background: c.hex, color: c.onHex, border: "none", borderRadius: 10,
-                  padding: 14, fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 14,
+                  padding: 14, fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 14,
                   cursor: completing ? "wait" : "pointer",
                 }}>
                 {completing ? "Saving…" : "Mark today complete"}
@@ -327,7 +327,7 @@ function PlanFocusPage() {
             )}
 
             <div style={{ height: 24 }} />
-            {saving && <div style={{ fontSize: 11, color: "#68655C" }}>Saving…</div>}
+            {saving && <div style={{ fontSize: 11, color: "var(--muted-foreground)" }}>Saving…</div>}
           </>
         )}
       </div>

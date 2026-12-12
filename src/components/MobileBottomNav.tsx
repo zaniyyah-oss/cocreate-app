@@ -23,9 +23,9 @@ const ICON = {
 function buildMobileNav(labels: Record<string, string>) {
   return [
     { key: "devotionals" as const, label: labels.devotionals_label || "Workspace", to: "/devotionals" },
-    { key: "read" as const,        label: labels.read_label        || "Read",       to: "/read" },
-    { key: "explore" as const,     label: labels.home_label        || "Explore",   to: "/" },
     { key: "calendar" as const,    label: labels.calendar_label    || "Calendar",  to: "/calendar" },
+    { key: "explore" as const,     label: labels.home_label        || "Explore",   to: "/" },
+    { key: "read" as const,        label: labels.read_label        || "Read",       to: "/read" },
     { key: "notes" as const,       label: labels.notes_label       || "Notes",     to: "/notes" },
   ];
 }
@@ -44,7 +44,7 @@ export function MobileBottomNav() {
   return (
     <nav className="app-bottomnav" aria-label="Primary mobile">
       {nav.map((n) => (
-        <Link key={n.key} to={n.to} search={n.to === "/" ? { feed: 1 } : undefined} className={isActive(n) ? "active" : ""} aria-label={n.label} title={n.label}>
+        <Link key={n.key} to={n.to} search={n.to === "/" ? { feed: 1 } : undefined} className={isActive(n) ? "active" : ""} aria-current={isActive(n) ? "page" : undefined} aria-label={n.label} title={n.label}>
           {ICON[n.key]}
         </Link>
       ))}

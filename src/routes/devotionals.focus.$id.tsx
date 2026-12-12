@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,57 +24,52 @@ const TOPIC_COLORS: Record<string, string> = {
   coral: "#FF340C", navy: "#181A4D", cream: "#FBF8ED", brown: "#441B07",
 };
 const topicColor = (k?: string | null) => (k && TOPIC_COLORS[k]) || "#0F4A42";
-const hexToRgba = (hex: string, a: number) => {
-  const h = hex.replace("#", "");
-  const n = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
-  const r = parseInt(n.slice(0, 2), 16), g = parseInt(n.slice(2, 4), 16), b = parseInt(n.slice(4, 6), 16);
-  return `rgba(${r},${g},${b},${a})`;
-};
-
 const CSS = `
 .fp-root *{box-sizing:border-box;}
-.fp-root{min-height:100vh;background:#eee9d9;font-family:'Poppins',sans-serif;color:#20201c;}
-.fp-nav{background:#fff;border-bottom:1px solid rgba(20,20,20,0.08);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:50;}
-.fp-brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
-.fp-brand .mark{width:28px;height:28px;background:#DCE07A;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#181A4D;font-weight:900;}
-.fp-brand .word{font-weight:900;font-size:19px;color:#181A4D;letter-spacing:-0.02em;}
-.fp-back{color:#8a8678;font-weight:700;font-size:12.5px;text-decoration:none;}
-.fp-back:hover{color:#181A4D;}
-.fp-shell{max-width:1360px;margin:0 auto;padding:28px 36px 120px;}
-.fp-chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 2px;}
-.fp-chiprow-label{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8a8678;margin-right:4px;}
-.fp-grid > .fp-chiprow{grid-column:1 / -1;}
-.fp-chip{border:1px solid rgba(24,26,77,0.15);background:#fff;color:#181A4D;font-family:'Poppins',sans-serif;font-weight:600;font-size:12px;padding:6px 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background .15s ease;}
-.fp-chip:hover{background:#FBF8ED;}
-.fp-chip.active{background:#181A4D;color:#fff;border-color:#181A4D;}
-.fp-chip .dot{width:8px;height:8px;border-radius:99px;background:currentColor;opacity:0.65;}
-.fp-headtop{font-size:13px;color:rgba(24,26,77,0.55);margin-bottom:6px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.fp-headtop .arrow{color:rgba(24,26,77,0.55);}
-.fp-title{font-size:32px;font-weight:800;color:#181A4D;letter-spacing:-0.01em;line-height:1.15;margin:2px 0 8px;}
-.fp-sub{font-size:14px;color:#20201C;opacity:0.75;margin:0 0 6px;max-width:720px;line-height:1.55;}
-.fp-pacing{font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#8a8678;margin:0 0 24px;}
-.fp-grid{display:grid;grid-template-columns:1fr;gap:14px;}
-@media (min-width:900px){ .fp-grid{grid-template-columns:1fr 1fr 1fr;} }
-.fp-card{background:#fff;border-radius:14px;padding:22px 24px;border:1px solid rgba(24,26,77,0.12);}
-.fp-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.03em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:#FBF8ED;margin-bottom:14px;}
-.fp-badge.read{background:#FFAE00;color:#181A4D;margin-bottom:6px;} .fp-badge.pray{background:#E990A2;color:#181A4D;margin-bottom:6px;} .fp-badge.todo{background:#8A96E0;color:#181A4D;margin-bottom:6px;}
-.fp-sublabel{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8a8678;margin:14px 0 6px;}
-.fp-scr-ref{font-size:15px;font-weight:700;color:#0F4A42;margin:0 0 4px;}
-.fp-body{font-size:13.5px;color:#20201C;line-height:1.55;margin:0;white-space:pre-wrap;}
-.fp-list{margin:6px 0 0;padding-left:18px;}
-.fp-list li{font-size:13px;color:#20201C;line-height:1.5;margin-bottom:4px;}
-.fp-cta{display:inline-block;margin-top:22px;background:#181A4D;color:#fff;font-weight:800;font-size:12.5px;padding:10px 20px;border-radius:22px;text-decoration:none;font-family:'Poppins',sans-serif;}
-.fp-textarea{width:100%;border:none;border-bottom:1px solid rgba(24,26,77,0.12);background:transparent;font-family:'Poppins',sans-serif;font-size:14px;color:#20201C;line-height:1.5;min-height:96px;resize:vertical;outline:none;padding:6px 0 9px;margin-top:6px;}
-.fp-textarea:focus{border-bottom-color:#181A4D;}
-.fp-textarea::placeholder{color:#20201C;opacity:0.35;}
-.fp-status{margin-top:8px;font-size:11px;color:#8a8678;font-weight:600;text-align:right;min-height:14px;}
-.fp-status.on{color:#0F4A42;}
-.fp-response-label{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#181A4D;margin:18px 0 0;opacity:0.7;}
+.fp-root{min-height:100vh;background:var(--background);font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);-webkit-font-smoothing:antialiased;}
+.fp-shell{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 72px;}
+.fp-home{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:13.5px;font-weight:700;text-decoration:none;}
+.fp-home:hover{background:var(--muted);}
+.fp-home:focus-visible,.fp-chip:focus-visible,.fp-daybtn:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.fp-eyebrow{display:flex;align-items:center;gap:8px;margin:28px 0 10px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
+.fp-eyebrow .dot{width:8px;height:8px;border-radius:99px;flex-shrink:0;}
+.fp-title{font-size:32px;font-weight:800;color:var(--foreground);letter-spacing:-0.02em;line-height:1.15;margin:0;}
+.fp-stroke{display:block;width:120px;height:10px;margin:10px 0 0;color:var(--underline);}
+.fp-sub{font-size:16px;color:var(--muted-foreground);margin:16px 0 0;line-height:1.6;}
+.fp-section{margin-top:40px;}
+.fp-label{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:0 0 12px;}
+.fp-sublabel{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:22px 0 8px;}
+.fp-scr-ref{font-size:22px;font-weight:800;line-height:1.4;margin:0 0 14px;color:var(--foreground);}
+.fp-scr-ref span{background:linear-gradient(var(--highlight),var(--highlight)) no-repeat 0 88%/100% 46%;padding:0 3px;margin:0 -3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.fp-body{font-size:18px;color:var(--foreground);line-height:1.7;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
+.fp-list{margin:0;padding-left:20px;}
+.fp-list li{font-size:16.5px;color:var(--foreground);line-height:1.65;margin-bottom:8px;overflow-wrap:anywhere;}
+.fp-response{margin-top:20px;background:var(--card);border-radius:12px;border:1px solid var(--border);border-left:3px solid var(--note-line);padding:16px 18px 10px;}
+.fp-response.prompt{border-left-color:var(--prompt-line);}
+.fp-response-label{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:0;}
+.fp-textarea{width:100%;border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;color:var(--foreground);line-height:1.6;min-height:96px;resize:vertical;outline:none;padding:8px 0;margin-top:4px;}
+.fp-textarea::placeholder{color:var(--muted-foreground);opacity:1;}
+.fp-status{font-size:11.5px;color:var(--muted-foreground);font-weight:600;text-align:right;min-height:16px;}
+.fp-status.on{color:var(--teal-ink);}
+.fp-others{margin-top:44px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.fp-others .fp-label{margin:0 4px 0 0;}
+.fp-chip{border:1px solid var(--border);background:var(--card);color:var(--foreground);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12.5px;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px;}
+.fp-chip:hover{background:var(--muted);}
+.fp-chip .dot{width:8px;height:8px;border-radius:99px;}
+.fp-daynav{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;}
+.fp-daybtn{min-height:44px;padding:0 6px;border:none;background:none;font-family:inherit;font-size:14px;font-weight:700;color:var(--foreground);cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.fp-daybtn.next{justify-self:end;}
+.fp-daybtn:disabled{visibility:hidden;}
+.fp-daydots{display:flex;gap:6px;align-items:center;}
+.fp-daydots i{width:6px;height:6px;border-radius:99px;background:var(--border);display:block;}
+.fp-daydots i.on{width:18px;background:var(--foreground);}
+@media (max-width:520px){.fp-title{font-size:28px;}.fp-body{font-size:17px;}}
 `;
+
+const isoLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 function FocusPage() {
   const { id } = Route.useParams();
-  const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -85,7 +80,7 @@ function FocusPage() {
   }, []);
 
   useEffect(() => {
-    document.body.style.background = "#eee9d9";
+    document.body.style.background = "var(--background)";
     return () => { document.body.style.background = ""; };
   }, []);
 
@@ -120,12 +115,12 @@ function FocusPage() {
       const dates: Date[] = [];
       if (saved && saved[0]?.saved_at) dates.push(new Date(saved[0].saved_at as string));
       if (entries && entries[0]?.entry_date) dates.push(new Date((entries[0].entry_date as string) + "T00:00:00"));
-      if (dates.length === 0) return { day: 1 };
+      if (dates.length === 0) return { day: 1, startISO: null as string | null };
       const start = new Date(Math.min(...dates.map(d => d.getTime())));
       const today = new Date();
       const ms = today.setHours(0,0,0,0) - start.setHours(0,0,0,0);
       const day = Math.max(1, Math.floor(ms / 86400000) + 1);
-      return { day };
+      return { day, startISO: isoLocal(start) as string | null };
     },
   });
 
@@ -155,20 +150,19 @@ function FocusPage() {
     },
   });
 
-  // Default (Abide) template id, for the "All of today" chip target.
-  const defaultQ = useQuery({
-    queryKey: ["focus-default-template"],
-    queryFn: async () => {
-      const { data } = await supabase.from("devotional_templates").select("id").eq("is_default", true).eq("status", "published").maybeSingle();
-      return (data?.id as string | undefined) ?? null;
-    },
-  });
-
-  // Today's entry for this topical template — the same row backs autosave here
-  // and shows up in History via the (user, template_id, entry_date) unique key.
+  // The day on screen. Each day of the devotional is its own dated entry — the
+  // same row backs autosave here and shows up in History via the
+  // (user, template_id, entry_date) unique key. Day N is start date + N-1.
+  const currentDay = pacingQ.data?.day ?? 1;
+  const lastDay = Math.max(1, templateQ.data?.duration_days && templateQ.data.duration_days > 0 ? Math.min(currentDay, templateQ.data.duration_days) : currentDay);
+  const [pickedDay, setPickedDay] = useState<number | null>(null);
+  const viewDay = Math.min(pickedDay ?? lastDay, lastDay);
   const todayISO = (() => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const realToday = isoLocal(new Date());
+    const startISO = pacingQ.data?.startISO;
+    if (!startISO || viewDay === currentDay) return realToday;
+    const d = new Date(`${startISO}T00:00:00`); d.setDate(d.getDate() + viewDay - 1);
+    return isoLocal(d);
   })();
 
   const qc = useQueryClient();
@@ -225,11 +219,23 @@ function FocusPage() {
   });
 
   const debouncers = useRef<Record<string, ReturnType<typeof setTimeout> | null>>({});
+  const pending = useRef<Record<string, unknown>>({});
   const scheduleSave = (field: string, value: unknown) => {
     if (!userId || !ready) return;
     setSavingField(field);
+    pending.current[field] = value;
     if (debouncers.current[field]) clearTimeout(debouncers.current[field]!);
-    debouncers.current[field] = setTimeout(() => { upsert.mutate({ [field]: value }); }, 800);
+    debouncers.current[field] = setTimeout(() => { delete pending.current[field]; upsert.mutate({ [field]: value }); }, 800);
+  };
+  /** Move to another day; anything still waiting to save goes to the day it was written on first. */
+  const goToDay = (n: number) => {
+    for (const [field, value] of Object.entries(pending.current)) {
+      if (debouncers.current[field]) clearTimeout(debouncers.current[field]!);
+      upsert.mutate({ [field]: value });
+    }
+    pending.current = {};
+    setPickedDay(Math.max(1, Math.min(lastDay, n)));
+    window.scrollTo({ top: 0 });
   };
   const statusRow = (field: string) => (
     <div className={`fp-status ${savedField === field ? "on" : ""}`}>
@@ -240,12 +246,12 @@ function FocusPage() {
   const t = templateQ.data;
   const topic = topicQ.data;
   const color = topicColor(topic?.color_key);
-  const day = pacingQ.data?.day ?? 1;
-  const pacingLabel = t
-    ? (t.duration_days && t.duration_days > 0
-        ? `Day ${day} of ${t.duration_days}`
-        : `Week ${Math.ceil(day / 7)} of an open season`)
+  const eyebrow = t
+    ? [topic?.name ?? "Devotional", t.duration_days && t.duration_days > 0 ? `Day ${viewDay} of ${t.duration_days}` : `Day ${viewDay}`].join(" · ")
     : "";
+  const dotCount = Math.min(5, lastDay);
+  const dotStart = Math.max(1, Math.min(viewDay - 2, lastDay - dotCount + 1));
+  const others = (siblingsQ.data ?? []).filter((s) => s.id !== id);
 
   const scriptureItems = (t && Array.isArray((t as any).scripture_items) ? (t as any).scripture_items : []) as Array<{ reference?: string; note?: string }>;
   const prayItems = (t && Array.isArray((t as any).pray_items) ? (t as any).pray_items : []) as string[];
@@ -254,159 +260,134 @@ function FocusPage() {
   return (
     <div className="fp-root">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <nav className="fp-nav">
-        <Link to="/" className="fp-brand"><div className="mark">C</div><div className="word">CoCreate</div></Link>
-        <Link to="/devotionals" className="fp-back">← Back to Devotionals</Link>
-        <div style={{ width: 60 }} />
-      </nav>
-
       <div className="fp-shell">
+        <Link to="/devotionals" className="fp-home"><span aria-hidden="true">←</span> Home</Link>
+
         {templateQ.isLoading ? (
-          <div style={{ height: 200, background: "#fff", borderRadius: 14 }} />
+          <div style={{ height: 200, marginTop: 28, background: "var(--card)", borderRadius: 14 }} />
         ) : !t ? (
           <div style={{ textAlign: "center", padding: 40 }}>Devotional not found.</div>
         ) : (
           <>
-            <div className="fp-headtop">
-              <span style={{ color: "#181A4D", fontWeight: 600 }}>Devotionals</span>
-              <span className="arrow">→</span>
-              <span style={{ color, fontWeight: 700 }}>{topic?.name ?? t.title}</span>
-            </div>
+            <div className="fp-eyebrow"><span className="dot" style={{ background: color }} aria-hidden="true" />{eyebrow}</div>
             <h1 className="fp-title">{t.title}</h1>
+            <svg className="fp-stroke" viewBox="0 0 120 10" fill="none" aria-hidden="true"><path d="M2 6.5C20 2.5 34 8.5 54 5.2S92 2 118 6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>
             {t.description && <p className="fp-sub">{t.description}</p>}
-            <p className="fp-pacing" style={{ color }}>{pacingLabel}</p>
 
-            <div className="fp-grid">
-              {/* Focus-on chip row */}
-              <div className="fp-chiprow">
-                <span className="fp-chiprow-label">Focus on</span>
-                <button
-                  type="button"
-                  className="fp-chip"
-                  onClick={() => {
-                    if (defaultQ.data) navigate({ to: "/devotionals/$id", params: { id: defaultQ.data }, search: {} as any });
-                    else navigate({ to: "/devotionals" });
-                  }}
-                >
-                  All of today
-                </button>
-                {(siblingsQ.data ?? []).map(s => {
-                  const c = topicColor(s.topic?.color_key);
-                  const active = s.id === id;
-                  return (
-                    <Link
-                      key={s.id}
-                      to="/devotionals/focus/$id"
-                      params={{ id: s.id }}
-                      className={`fp-chip${active ? " active" : ""}`}
-                    >
-                      <span className="dot" style={{ background: c }} />
-                      {s.topic?.name ?? s.title}
-                    </Link>
-                  );
-                })}
-              </div>
-              {/* READ */}
-              <div className="fp-card" style={{ borderTop: `4px solid ${color}` }}>
-                <span className="fp-badge read">read</span>
-                {t.scripture_focus && (
-                  <>
-                    <div className="fp-sublabel">Scripture</div>
-                    <div className="fp-scr-ref">{t.scripture_focus}</div>
-                  </>
-                )}
-                {t.reflect_prompt && (
-                  <>
-                    <div className="fp-sublabel">Reflection</div>
-                    <p className="fp-body">{t.reflect_prompt}</p>
-                  </>
-                )}
-                {scriptureItems.length > 0 && (
-                  <>
-                    <div className="fp-sublabel">Supplemental material</div>
-                    <ul className="fp-list">
-                      {scriptureItems.map((it, i) => (
-                        <li key={i}>
-                          {it.reference ? <strong>{it.reference}</strong> : null}
-                          {it.reference && it.note ? " — " : null}
-                          {it.note ?? ""}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {userId && (
-                  <>
-                    <div className="fp-response-label">Your response</div>
-                    <RichTextField
-                      className="fp-textarea"
-                      placeholder="What did you notice? What is God saying?"
-                      value={scriptureText}
-                      onChange={(html) => { setScriptureText(html); scheduleSave("scripture_text", html); }}
-                    />
-                    {statusRow("scripture_text")}
-                  </>
-                )}
-              </div>
+            {/* READ */}
+            <section className="fp-section" aria-label="Read">
+              <div className="fp-label">Read</div>
+              {t.scripture_focus && <p className="fp-scr-ref"><span>{t.scripture_focus}</span></p>}
+              {t.reflect_prompt && <p className="fp-body">{t.reflect_prompt}</p>}
+              {scriptureItems.length > 0 && (
+                <>
+                  <div className="fp-sublabel">Supplemental material</div>
+                  <ul className="fp-list">
+                    {scriptureItems.map((it, i) => (
+                      <li key={i}>
+                        {it.reference ? <strong>{it.reference}</strong> : null}
+                        {it.reference && it.note ? " — " : null}
+                        {it.note ?? ""}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {userId && (
+                <div className="fp-response">
+                  <div className="fp-response-label">Your notes</div>
+                  <RichTextField
+                    key={`read-${todayISO}`}
+                    className="fp-textarea"
+                    disabled={entryQ.isLoading}
+                    placeholder="What did you notice? What is God saying?"
+                    value={scriptureText}
+                    onChange={(html) => { setScriptureText(html); scheduleSave("scripture_text", html); }}
+                  />
+                  {statusRow("scripture_text")}
+                </div>
+              )}
+            </section>
 
-              {/* PRAY */}
-              <div className="fp-card" style={{ borderTop: `4px solid ${hexToRgba(color, 0.6)}` }}>
-                <span className="fp-badge pray">pray</span>
-                {t.pray_prompt && <p className="fp-body">{t.pray_prompt}</p>}
-                {prayItems.length > 0 && (
-                  <>
-                    <div className="fp-sublabel">Prayer prompts</div>
-                    <ul className="fp-list">
-                      {prayItems.map((p, i) => <li key={i}>{p}</li>)}
-                    </ul>
-                  </>
-                )}
-                {userId && (
-                  <>
-                    <div className="fp-response-label">Your response</div>
-                    <RichTextField
-                      className="fp-textarea"
-                      placeholder="Speak plainly to God…"
-                      value={prayText}
-                      onChange={(html) => { setPrayText(html); scheduleSave("pray_text", html); }}
-                    />
-                    {statusRow("pray_text")}
-                  </>
-                )}
-              </div>
+            {/* PRAY */}
+            <section className="fp-section" aria-label="Pray">
+              <div className="fp-label">Pray</div>
+              {t.pray_prompt && <p className="fp-body">{t.pray_prompt}</p>}
+              {prayItems.length > 0 && (
+                <>
+                  <div className="fp-sublabel">Prayer prompts</div>
+                  <ul className="fp-list">
+                    {prayItems.map((p, i) => <li key={i}>{p}</li>)}
+                  </ul>
+                </>
+              )}
+              {userId && (
+                <div className="fp-response prompt">
+                  <div className="fp-response-label">Your prayer</div>
+                  <RichTextField
+                    key={`pray-${todayISO}`}
+                    className="fp-textarea"
+                    disabled={entryQ.isLoading}
+                    placeholder="Speak plainly to God…"
+                    value={prayText}
+                    onChange={(html) => { setPrayText(html); scheduleSave("pray_text", html); }}
+                  />
+                  {statusRow("pray_text")}
+                </div>
+              )}
+            </section>
 
-              {/* TO-DO / ACTION */}
-              <div className="fp-card" style={{ borderTop: `4px solid #FFAE00` }}>
-                <span className="fp-badge todo">to-do</span>
-                {t.apply_prompt && <p className="fp-body">{t.apply_prompt}</p>}
-                {todoItems.length > 0 && (
-                  <>
-                    <div className="fp-sublabel">Action prompts</div>
-                    <ul className="fp-list">
-                      {todoItems.map((p, i) => <li key={i}>{p}</li>)}
-                    </ul>
-                  </>
-                )}
-                {userId && (
-                  <>
-                    <div className="fp-response-label">Your response</div>
-                    <RichTextField
-                      className="fp-textarea"
-                      placeholder="What is God asking you to do today?"
-                      value={todoText}
-                      onChange={(html) => { setTodoText(html); scheduleSave("todo_text", html); }}
-                    />
-                    {statusRow("todo_text")}
-                  </>
-                )}
-              </div>
-            </div>
+            {/* TO-DO / ACTION */}
+            <section className="fp-section" aria-label="To-do">
+              <div className="fp-label">To-do</div>
+              {t.apply_prompt && <p className="fp-body">{t.apply_prompt}</p>}
+              {todoItems.length > 0 && (
+                <>
+                  <div className="fp-sublabel">Action prompts</div>
+                  <ul className="fp-list">
+                    {todoItems.map((p, i) => <li key={i}>{p}</li>)}
+                  </ul>
+                </>
+              )}
+              {userId && (
+                <div className="fp-response prompt">
+                  <div className="fp-response-label">What is God asking you to do today?</div>
+                  <RichTextField
+                    key={`todo-${todayISO}`}
+                    className="fp-textarea"
+                    disabled={entryQ.isLoading}
+                    placeholder="What is God asking you to do today?"
+                    value={todoText}
+                    onChange={(html) => { setTodoText(html); scheduleSave("todo_text", html); }}
+                  />
+                  {statusRow("todo_text")}
+                </div>
+              )}
+            </section>
 
-            {defaultQ.data && (
-              <Link to="/devotionals/$id" params={{ id: defaultQ.data }} search={{} as any} className="fp-cta">
-                ← Back to today's entry
-              </Link>
+            {others.length > 0 && (
+              <div className="fp-others">
+                <span className="fp-label">Your other devotionals</span>
+                {others.map((s) => (
+                  <Link key={s.id} to="/devotionals/focus/$id" params={{ id: s.id }} className="fp-chip">
+                    <span className="dot" style={{ background: topicColor(s.topic?.color_key) }} aria-hidden="true" />
+                    {s.topic?.name ?? s.title}
+                  </Link>
+                ))}
+              </div>
             )}
+
+            <nav className="fp-daynav" aria-label="Devotional days">
+              <button type="button" className="fp-daybtn" disabled={viewDay <= 1} onClick={() => goToDay(viewDay - 1)}>
+                <span aria-hidden="true">‹</span> Day {Math.max(1, viewDay - 1)}
+              </button>
+              <div className="fp-daydots" aria-label={`Day ${viewDay} of ${lastDay} so far`}>
+                {Array.from({ length: dotCount }, (_, i) => dotStart + i).map((n) => <i key={n} className={n === viewDay ? "on" : ""} />)}
+              </div>
+              <button type="button" className="fp-daybtn next" disabled={viewDay >= lastDay} onClick={() => goToDay(viewDay + 1)}>
+                Day {viewDay + 1} <span aria-hidden="true">›</span>
+              </button>
+            </nav>
           </>
         )}
       </div>

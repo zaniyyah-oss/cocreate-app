@@ -113,28 +113,28 @@ export function BookTagger({ values, suggestion, disabled, onToggle, onConfirmSu
   return (
     <div className={`book-tagger bt-${state}${iconOnly || propertyRow ? " bt-iconmode" : ""}`}>
       <style>{`
-        .book-tagger{margin-bottom:12px;font-family:'Poppins',sans-serif;}
+        .book-tagger{margin-bottom:12px;font-family:'Plus Jakarta Sans',sans-serif;}
         .book-tagger.bt-iconmode{margin-bottom:0;display:inline-flex;}
-        .bt-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:none;background:transparent;border-radius:8px;color:rgba(24,26,77,0.45);cursor:pointer;padding:0;}
+        .bt-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:none;background:transparent;border-radius:8px;color:color-mix(in srgb, var(--foreground) 45%, transparent);cursor:pointer;padding:0;}
         .bt-icon svg{width:17px;height:17px;}
-        .bt-icon:hover{background:rgba(24,26,77,0.06);color:#181A4D;}
-        .bt-icon.on{color:#181A4D;}
+        .bt-icon:hover{background:color-mix(in srgb, var(--foreground) 6%, transparent);color:var(--foreground);}
+        .bt-icon.on{color:var(--foreground);}
         .bt-icon:disabled{opacity:.4;cursor:not-allowed;}
 
         .bt-select{
           width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
-          background:#fff;border:1.5px dashed #cfc9b4;border-radius:10px;
-          padding:9px 12px;cursor:pointer;font-family:inherit;color:#a39d87;
+          background:var(--card);border:1.5px dashed #cfc9b4;border-radius:10px;
+          padding:9px 12px;cursor:pointer;font-family:inherit;color:var(--muted-foreground);
           font-size:12.5px;font-weight:600;text-align:left;
         }
         .bt-select:disabled{cursor:not-allowed;opacity:.7;}
-        .bt-chev{width:13px;height:13px;flex-shrink:0;color:#a39d87;}
-        .bt-suggested .bt-select{border:1.5px solid #FFAE00;background:rgba(255,174,0,.10);}
-        .bt-suggested .bt-select .bt-label{color:#20201C;font-weight:700;}
-        .bt-suggested .bt-chev{color:#8a7a4a;}
-        .bt-confirmed .bt-select{border:1.5px solid #ECE4CE;background:#fff;}
-        .bt-confirmed .bt-select .bt-label{color:#20201C;font-weight:700;}
-        .bt-confirmed .bt-chev{color:#8a8879;}
+        .bt-chev{width:13px;height:13px;flex-shrink:0;color:var(--muted-foreground);}
+        .bt-suggested .bt-select{border:1.5px solid var(--accent);background:rgba(255,174,0,.10);}
+        .bt-suggested .bt-select .bt-label{color:var(--foreground);font-weight:700;}
+        .bt-suggested .bt-chev{color:var(--muted-foreground);}
+        .bt-confirmed .bt-select{border:1.5px solid var(--border);background:var(--card);}
+        .bt-confirmed .bt-select .bt-label{color:var(--foreground);font-weight:700;}
+        .bt-confirmed .bt-chev{color:var(--muted-foreground);}
         .bt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
         .bt-chip{
           display:inline-flex;align-items:center;gap:6px;background:#0F4A42;color:#fff;
@@ -147,48 +147,48 @@ export function BookTagger({ values, suggestion, disabled, onToggle, onConfirmSu
         .bt-chip button:hover{opacity:1;}
         .bt-suggest-row{
           display:flex;align-items:center;justify-content:space-between;gap:8px;
-          margin-top:7px;font-size:10.5px;color:#8a7a4a;flex-wrap:wrap;
+          margin-top:7px;font-size:10.5px;color:var(--muted-foreground);flex-wrap:wrap;
         }
         .bt-suggest-row .txt{display:inline-flex;align-items:center;gap:5px;}
         .bt-suggest-row svg{width:11px;height:11px;}
         .bt-actions{display:flex;gap:6px;}
         .bt-actions button{
           border:none;border-radius:7px;padding:4px 9px;font-size:10px;font-weight:700;
-          cursor:pointer;font-family:'Poppins',sans-serif;
+          cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
         }
         .bt-confirm{background:#0F4A42;color:#fff;}
-        .bt-change{background:#fff;border:1.5px solid #E4DCC4;color:#6b6a60;}
+        .bt-change{background:var(--card);border:1.5px solid #E4DCC4;color:var(--muted-foreground);}
         .bt-pop{
-          width:300px;padding:10px;font-family:'Poppins',sans-serif;
-          background:#fff !important;border:1.5px solid #ECE4CE;border-radius:12px;
+          width:300px;padding:10px;font-family:'Plus Jakarta Sans',sans-serif;
+          background:var(--card) !important;border:1.5px solid var(--border);border-radius:12px;
           box-shadow:0 12px 32px rgba(20,20,20,.12);opacity:1;
         }
         .bt-pop input{
-          width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #ECE4CE;
-          font-family:inherit;font-size:12.5px;margin-bottom:10px;outline:none;background:#fff;
+          width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);
+          font-family:inherit;font-size:12.5px;margin-bottom:10px;outline:none;background:var(--card);
         }
-        .bt-pop input:focus{border-color:#0F4A42;}
-        .bt-pop .bt-hint{font-size:10.5px;color:#8a8879;padding:0 4px 8px;}
+        .bt-pop input:focus{border-color:var(--teal-ink);}
+        .bt-pop .bt-hint{font-size:10.5px;color:var(--muted-foreground);padding:0 4px 8px;}
         .bt-pop .bt-group{margin-bottom:8px;}
         .bt-pop .bt-group h4{
-          font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-          color:#8a8879;margin:8px 4px 4px;
+          font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+          color:var(--muted-foreground);margin:8px 4px 4px;
         }
         .bt-pop .bt-list{max-height:220px;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
         .bt-pop .bt-list button{
-          border:1px solid #ECE4CE;background:#fff;border-radius:7px;padding:6px 4px;
-          font-family:inherit;font-size:11.5px;font-weight:600;color:#20201C;cursor:pointer;
+          border:1px solid var(--border);background:var(--card);border-radius:7px;padding:6px 4px;
+          font-family:inherit;font-size:11.5px;font-weight:600;color:var(--foreground);cursor:pointer;
           display:inline-flex;align-items:center;justify-content:center;gap:4px;
         }
-        .bt-pop .bt-list button:hover{background:#F5EFD9;border-color:#FFAE00;}
-        .bt-pop .bt-list button[aria-pressed="true"]{background:#0F4A42;border-color:#0F4A42;color:#fff;}
+        .bt-pop .bt-list button:hover{background:color-mix(in srgb, #F5EFD9 var(--pastel-mix), var(--card));border-color:var(--accent);}
+        .bt-pop .bt-list button[aria-pressed="true"]{background:#0F4A42;border-color:var(--teal-ink);color:#fff;}
         .bt-pop .bt-list button[aria-pressed="true"]:hover{background:#0a332d;}
-        .bt-pop .bt-empty{padding:12px;text-align:center;font-size:12px;color:#8a8879;}
-        .bt-pop .bt-done{margin-top:8px;width:100%;background:#181A4D;color:#fff;border:none;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+        .bt-pop .bt-empty{padding:12px;text-align:center;font-size:12px;color:var(--muted-foreground);}
+        .bt-pop .bt-done{margin-top:8px;width:100%;background:var(--primary);color:#fff;border:none;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
         .bt-pop .bt-done:hover{background:#0F4A42;}
         .bt-confirmed-row{
           display:flex;align-items:center;gap:5px;margin-top:7px;
-          font-size:10.5px;color:#0F4A42;font-weight:600;
+          font-size:10.5px;color:var(--teal-ink);font-weight:600;
         }
         .bt-confirmed-row svg{width:11px;height:11px;}
       `}</style>

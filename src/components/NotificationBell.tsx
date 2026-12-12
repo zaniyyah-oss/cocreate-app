@@ -4,11 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 const BELL_CSS = `
-.nb-wrap{position:relative;font-family:'Poppins',sans-serif;}
-.nb-btn{position:relative;background:transparent;border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#181A4D;transition:background .18s ease;}
-.nb-btn:hover{background:#FBF8ED;}
+.nb-wrap{position:relative;font-family:'Plus Jakarta Sans',sans-serif;}
+.nb-btn{position:relative;background:transparent;border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--foreground);transition:background .18s ease;}
+.nb-btn:hover{background:var(--background);}
 .nb-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.nb-badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#FF340C;color:#fff;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 2px #fff;}
+.nb-badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--danger-bg);color:#fff;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 0 0 2px #fff;}
 `;
 
 const todayISO = () => {

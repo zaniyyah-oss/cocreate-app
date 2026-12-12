@@ -1,3 +1,4 @@
+import { isPickableColor } from "@/lib/brand-palette";
 import { BRAND_PALETTE, type BrandColorKey } from "@/lib/brand-palette";
 
 const CSS = `
@@ -35,7 +36,7 @@ export function ColorSwatches({
             onClick={() => onChange(null)}
           />
         )}
-        {BRAND_PALETTE.map((c) => {
+        {BRAND_PALETTE.filter((c) => isPickableColor(c) || c.key === value).map((c) => {
           const isSel = value === c.key;
           return (
             <button

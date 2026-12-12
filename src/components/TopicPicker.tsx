@@ -175,23 +175,23 @@ export function TopicPicker({
     <div className={`tp-wrap${iconOnly ? " icon" : ""}`} ref={wrapRef}>
       <style>{`
         .tp-wrap{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-        .tp-chip{display:inline-flex;align-items:center;gap:4px;background:#0F4A42;color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase;}
+        .tp-chip{display:inline-flex;align-items:center;gap:4px;background:#0F4A42;color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;letter-spacing:0.12em;text-transform:uppercase;}
         .tp-chip button{background:transparent;border:none;color:inherit;font-size:14px;line-height:1;cursor:pointer;padding:0 0 0 2px;}
-        .tp-add{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1.5px dashed #ECE4CE;background:transparent;color:#8a8879;cursor:pointer;font-family:inherit;}
-        .tp-add:hover{border-color:#FFAE00;color:#20201C;}
+        .tp-add{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1.5px dashed var(--border);background:transparent;color:var(--muted-foreground);cursor:pointer;font-family:inherit;}
+        .tp-add:hover{border-color:var(--accent);color:var(--foreground);}
         .tp-add[disabled]{opacity:.5;cursor:not-allowed;}
-        .tp-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:200;background:#fff;border:1.5px solid #ECE4CE;border-radius:12px;padding:8px;min-width:240px;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.08);}
-        .tp-menu input{width:100%;border:1px solid #ECE4CE;border-radius:8px;padding:6px 8px;font-size:13px;margin-bottom:6px;font-family:inherit;}
-        .tp-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:13px;color:#20201C;text-align:left;}
-        .tp-opt:hover{background:#FBF8ED;}
-        .tp-opt.on{background:#FFF4D6;font-weight:700;}
-        .tp-create{display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;border-radius:8px;border:none;background:#F2FBF4;color:#0F4A42;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;margin-top:4px;}
-        .tp-create:hover{background:#E1F5E7;}
-        .tp-empty{padding:8px 10px;color:#8a8879;font-size:12px;}
-        .tp-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:none;background:transparent;border-radius:8px;color:rgba(24,26,77,0.45);cursor:pointer;padding:0;}
+        .tp-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:200;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:8px;min-width:240px;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.08);}
+        .tp-menu input{width:100%;border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:13px;margin-bottom:6px;font-family:inherit;}
+        .tp-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:13px;color:var(--foreground);text-align:left;}
+        .tp-opt:hover{background:var(--background);}
+        .tp-opt.on{background:color-mix(in srgb, #FFF4D6 var(--pastel-mix), var(--card));font-weight:700;}
+        .tp-create{display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;border-radius:8px;border:none;background:color-mix(in srgb, #F2FBF4 var(--pastel-mix), var(--card));color:var(--teal-ink);cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;margin-top:4px;}
+        .tp-create:hover{background:color-mix(in srgb, #E1F5E7 var(--pastel-mix), var(--card));}
+        .tp-empty{padding:8px 10px;color:var(--muted-foreground);font-size:12px;}
+        .tp-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:none;background:transparent;border-radius:8px;color:color-mix(in srgb, var(--foreground) 45%, transparent);cursor:pointer;padding:0;}
         .tp-icon svg{width:17px;height:17px;}
-        .tp-icon:hover{background:rgba(24,26,77,0.06);color:#181A4D;}
-        .tp-icon.on{color:#181A4D;}
+        .tp-icon:hover{background:color-mix(in srgb, var(--foreground) 6%, transparent);color:var(--foreground);}
+        .tp-icon.on{color:var(--foreground);}
         .tp-icon[disabled]{opacity:.4;cursor:not-allowed;}
         .tp-wrap.icon .tp-menu{right:0;left:auto;}
       `}</style>
@@ -270,7 +270,7 @@ export function TopicPicker({
                 onClick={() => toggle(t.id)}
               >
                 <span>{t.display_name ?? t.name}</span>
-                {on && <span style={{ color: "#0F4A42" }}>✓</span>}
+                {on && <span style={{ color: "var(--teal-ink)" }}>✓</span>}
               </button>
             );
           })}

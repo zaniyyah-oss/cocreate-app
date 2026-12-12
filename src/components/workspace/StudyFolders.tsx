@@ -38,15 +38,15 @@ export async function createFolder(userId: string, name: string, sortOrder: numb
 
 const CSS = `
 .mtf-wrap{position:relative;display:inline-block;}
-.mtf-pop{position:absolute;bottom:calc(100% + 8px);left:0;min-width:240px;max-width:300px;background:#fff;border:1px solid rgba(24,26,77,0.15);border-radius:12px;box-shadow:0 12px 32px rgba(24,26,77,0.18);padding:6px;z-index:90;font-family:'Poppins',sans-serif;}
-.mtf-head{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6f6b5e;padding:6px 8px 4px;}
-.mtf-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:none;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;color:#181A4D;cursor:pointer;text-align:left;}
-.mtf-opt:hover{background:#FBF8ED;}
+.mtf-pop{position:absolute;bottom:calc(100% + 8px);left:0;min-width:240px;max-width:300px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(24,26,77,0.18);padding:6px;z-index:90;font-family:'Plus Jakarta Sans',sans-serif;}
+.mtf-head{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);padding:6px 8px 4px;}
+.mtf-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:none;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;color:var(--foreground);cursor:pointer;text-align:left;}
+.mtf-opt:hover{background:var(--background);}
 .mtf-opt.on{font-weight:700;}
-.mtf-sep{height:1px;background:rgba(24,26,77,0.08);margin:4px 0;}
+.mtf-sep{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:4px 0;}
 .mtf-new{display:flex;gap:6px;padding:4px;}
-.mtf-new input{flex:1;min-width:0;border:1px solid rgba(24,26,77,0.18);border-radius:8px;padding:7px 9px;font-family:inherit;font-size:13px;outline:none;}
-.mtf-new button{background:#181A4D;color:#DCE07A;border:none;border-radius:8px;padding:0 10px;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer;}
+.mtf-new input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-family:inherit;font-size:13px;outline:none;}
+.mtf-new button{background:var(--primary);color:var(--accent);border:none;border-radius:8px;padding:0 10px;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer;}
 `;
 
 /** "Move to folder…" action: pick a folder, choose "No folder", or create one inline. */

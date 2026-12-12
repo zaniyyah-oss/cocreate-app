@@ -1,3 +1,4 @@
+import { isPickableColor } from "@/lib/brand-palette";
 import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -26,7 +27,9 @@ import { TodoChecklist } from "@/components/workspace/TodoChecklist";
 import { syncFocusTodo, removeFocusTodo } from "@/lib/focus-tasks";
 import { resolveDayEntry } from "@/lib/day-entry";
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, studioHref } from "@/components/AppShell";
+import { MobileWorkspaceTop, EditedTodayRow } from "@/components/workspace/MobileWorkspaceTop";
+import type { EditedItem } from "@/lib/edited-today";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CalendarDayView } from "@/components/CalendarDayView";
 import { BookTagger, useBibleBooks } from "@/components/BookTagger";
@@ -116,16 +119,16 @@ export const Route = createFileRoute("/devotionals/$id")({
   }),
 
   errorComponent: ({ error }) => (
-    <div style={{ minHeight: "100vh", background: "#eee9d9", fontFamily: "Poppins,sans-serif", padding: 80, textAlign: "center" }}>
-      <h1 style={{ color: "#181A4D", fontWeight: 900 }}>This devotional didn't load</h1>
-      <p style={{ color: "#8a8678" }}>{error instanceof Error ? error.message : String(error)}</p>
-      <Link to="/devotionals" style={{ color: "#181A4D", fontWeight: 700 }}>Back to Devotionals</Link>
+    <div style={{ minHeight: "100vh", background: "var(--background)", fontFamily: "'Plus Jakarta Sans',sans-serif", padding: 80, textAlign: "center" }}>
+      <h1 style={{ color: "var(--foreground)", fontWeight: 900 }}>This devotional didn't load</h1>
+      <p style={{ color: "var(--muted-foreground)" }}>{error instanceof Error ? error.message : String(error)}</p>
+      <Link to="/devotionals" style={{ color: "var(--foreground)", fontWeight: 700 }}>Back to Devotionals</Link>
     </div>
   ),
   notFoundComponent: () => (
-    <div style={{ minHeight: "100vh", background: "#eee9d9", fontFamily: "Poppins,sans-serif", padding: 80, textAlign: "center" }}>
-      <h1 style={{ color: "#181A4D", fontWeight: 900 }}>Template not found</h1>
-      <Link to="/devotionals" style={{ color: "#181A4D", fontWeight: 700 }}>Back to Devotionals</Link>
+    <div style={{ minHeight: "100vh", background: "var(--background)", fontFamily: "'Plus Jakarta Sans',sans-serif", padding: 80, textAlign: "center" }}>
+      <h1 style={{ color: "var(--foreground)", fontWeight: 900 }}>Template not found</h1>
+      <Link to="/devotionals" style={{ color: "var(--foreground)", fontWeight: 700 }}>Back to Devotionals</Link>
     </div>
   ),
   head: () => ({
@@ -155,21 +158,21 @@ const hexToRgba = (hex: string, alpha: number) => {
 
 const CSS = `
 .de-root *{box-sizing:border-box;}
-.de-root{min-height:100vh;background:#eee9d9;font-family:'Poppins',sans-serif;color:#20201c;}
-.de-nav{background:#fff;border-bottom:1px solid rgba(20,20,20,0.08);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:50;}
+.de-root{min-height:100vh;background:var(--background);font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.de-nav{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:50;}
 .de-brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
-.de-brand .mark{width:28px;height:28px;background:#DCE07A;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#181A4D;font-weight:900;}
-.de-brand .word{font-weight:900;font-size:19px;color:#181A4D;letter-spacing:-0.02em;}
-.de-back{color:#8a8678;font-weight:700;font-size:12.5px;text-decoration:none;}
-.de-back:hover{color:#181A4D;}
-.de-signin{background:#181A4D;color:#fff;font-weight:800;font-size:12.5px;padding:9px 18px;border-radius:20px;text-decoration:none;border:none;cursor:pointer;font-family:'Poppins';}
+.de-brand .mark{width:28px;height:28px;background:var(--tint);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--foreground);font-weight:900;}
+.de-brand .word{font-weight:900;font-size:19px;color:var(--foreground);letter-spacing:-0.02em;}
+.de-back{color:var(--muted-foreground);font-weight:700;font-size:12.5px;text-decoration:none;}
+.de-back:hover{color:var(--foreground);}
+.de-signin{background:var(--primary);color:#fff;font-weight:800;font-size:12.5px;padding:9px 18px;border-radius:20px;text-decoration:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans';}
 .de-navmenu{display:none;align-items:center;gap:2px;}
-.de-navmenu a{color:#8a8678;text-decoration:none;font-weight:700;font-size:13px;padding:8px 14px;border-radius:20px;transition:background .15s,color .15s;}
-.de-navmenu a:hover{color:#181A4D;background:#FBF8ED;}
-.de-navmenu a.active{background:#DCE07A;color:#181A4D;}
+.de-navmenu a{color:var(--muted-foreground);text-decoration:none;font-weight:700;font-size:13px;padding:8px 14px;border-radius:20px;transition:background .15s,color .15s;}
+.de-navmenu a:hover{color:var(--foreground);background:var(--background);}
+.de-navmenu a.active{background:var(--tint);color:var(--foreground);}
 .de-navright{display:flex;align-items:center;gap:10px;}
-.de-navavatar{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#FBF8ED;color:#181A4D;text-decoration:none;border:1px solid rgba(20,20,20,0.08);transition:background .15s;}
-.de-navavatar:hover{background:#DCE07A;}
+.de-navavatar{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--background);color:var(--foreground);text-decoration:none;border:1px solid var(--border);transition:background .15s;}
+.de-navavatar:hover{background:var(--tint);}
 .de-navavatar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 @media (min-width:820px){.de-navmenu{display:flex;}}
 .de-shell{max-width:1360px;margin:0 auto;padding:28px 36px 120px;}
@@ -178,27 +181,27 @@ const CSS = `
 .de-headcard-inner{padding:0;}
 
 /* Breadcrumb */
-.de-headtop{font-size:13px;color:rgba(24,26,77,0.55);margin-bottom:6px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.de-headtitle-brand{color:#181A4D;font-weight:600;opacity:1;}
-.de-headarrow{color:rgba(24,26,77,0.55);}
-.de-headdate{color:rgba(24,26,77,0.55);font-weight:600;}
+.de-headtop{font-size:13px;color:color-mix(in srgb, var(--foreground) 55%, transparent);margin-bottom:6px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.de-headtitle-brand{color:var(--foreground);font-weight:600;opacity:1;}
+.de-headarrow{color:color-mix(in srgb, var(--foreground) 55%, transparent);}
+.de-headdate{color:color-mix(in srgb, var(--foreground) 55%, transparent);font-weight:600;}
 
 /* Title / subtitle */
-.de-title-input{width:100%;border:none;border-bottom:1.5px dashed rgba(24,26,77,0.12);background:transparent;font-family:'Poppins',sans-serif;font-size:27px;font-weight:700;color:#181A4D;letter-spacing:-0.01em;line-height:1.2;padding:0 0 6px;outline:none;margin:2px 0 8px;}
-.de-title-input:focus{border-bottom-color:#181A4D;}
-.de-title-input::placeholder{color:#181A4D;opacity:0.35;}
-.de-subtitle-input{display:block;width:100%;border:none;border-bottom:1.5px dashed rgba(24,26,77,0.12);background:transparent;font-family:'Poppins',sans-serif;font-size:14px;font-weight:400;color:#20201C;padding:0 0 6px;outline:none;margin:0 0 22px;max-width:640px;opacity:1;}
-.de-subtitle-input:focus{border-bottom-color:#181A4D;}
-.de-subtitle-input::placeholder{color:#20201C;opacity:0.4;}
+.de-title-input{width:100%;border:none;border-bottom:1.5px dashed var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:27px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;line-height:1.2;padding:0 0 6px;outline:none;margin:2px 0 8px;}
+.de-title-input:focus{border-bottom-color:var(--foreground);}
+.de-title-input::placeholder{color:var(--foreground);opacity:0.35;}
+.de-subtitle-input{display:block;width:100%;border:none;border-bottom:1.5px dashed var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:400;color:var(--foreground);padding:0 0 6px;outline:none;margin:0 0 22px;max-width:640px;opacity:1;}
+.de-subtitle-input:focus{border-bottom-color:var(--foreground);}
+.de-subtitle-input::placeholder{color:var(--foreground);opacity:0.4;}
 .de-headrule{display:none;}
 
 /* Study switcher + start-of-day chooser */
 .de-studyline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto;}
-.de-studybtn{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;background:transparent;border:1px solid rgba(24,26,77,0.14);border-radius:999px;padding:5px 12px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:#181A4D;cursor:pointer;width:216px;max-width:100%;flex:0 0 auto;}
-.de-studybtn:hover{border-color:#181A4D;}
+.de-studybtn{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:var(--foreground);cursor:pointer;width:216px;max-width:100%;flex:0 0 auto;}
+.de-studybtn:hover{border-color:var(--foreground);}
 .de-studybtn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.de-studyadd{background:transparent;border:1px dashed rgba(24,26,77,0.22);border-radius:999px;padding:5px 12px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:700;color:rgba(24,26,77,0.7);cursor:pointer;}
-.de-studyadd:hover{border-color:#181A4D;color:#181A4D;}
+.de-studyadd{background:transparent;border:1px dashed color-mix(in srgb, var(--foreground) 22%, transparent);border-radius:999px;padding:5px 12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;color:color-mix(in srgb, var(--foreground) 70%, transparent);cursor:pointer;}
+.de-studyadd:hover{border-color:var(--foreground);color:var(--foreground);}
 .de-studywrap{position:relative;display:inline-flex;flex:0 0 auto;}
 /* Read box toolbar: study switcher + add study + quiet tag icons */
 .de-readbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 8px;}
@@ -206,30 +209,30 @@ const CSS = `
 .de-readbar-right{display:flex;align-items:center;gap:2px;margin-left:auto;}
 .de-readbar .de-studymenu{left:0;right:auto;}
 .de-readchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;}
-.de-readchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(24,26,77,0.05);color:#181A4D;}
+.de-readchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:color-mix(in srgb, var(--foreground) 5%, transparent);color:var(--foreground);}
 .de-readchip.topic{background:#0F4A42;color:#fff;}
-.de-readchip.suggest{background:transparent;border:1px dashed rgba(24,26,77,0.25);color:rgba(24,26,77,0.7);cursor:pointer;}
-.de-readchip.suggest:hover{border-color:#181A4D;color:#181A4D;}
+.de-readchip.suggest{background:transparent;border:1px dashed color-mix(in srgb, var(--foreground) 25%, transparent);color:color-mix(in srgb, var(--foreground) 70%, transparent);cursor:pointer;}
+.de-readchip.suggest:hover{border-color:var(--foreground);color:var(--foreground);}
 .de-readchip button{background:transparent;border:none;color:inherit;font-size:13px;line-height:1;cursor:pointer;padding:0;}
 
-.de-studymenu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;background:#fff;border:1px solid rgba(24,26,77,0.12);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);width:320px;max-width:calc(100vw - 48px);padding:6px;max-height:340px;overflow:auto;}
-.de-studymenu .grp{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(24,26,77,0.4);padding:8px 10px 4px;}
-.de-studyopt{display:block;width:100%;text-align:left;border:none;background:transparent;border-radius:10px;padding:8px 10px;font-family:'Poppins',sans-serif;font-size:13px;color:#20201C;cursor:pointer;}
-.de-studyopt:hover{background:#FBF8ED;}
-.de-studyopt.on{background:#FBF8ED;font-weight:700;}
-.de-studyopt .sub{display:block;font-size:11px;color:rgba(24,26,77,0.5);font-weight:400;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.de-studyopt.danger{color:#B3220C;}
+.de-studymenu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);width:320px;max-width:calc(100vw - 48px);padding:6px;max-height:340px;overflow:auto;}
+.de-studymenu .grp{font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:color-mix(in srgb, var(--foreground) 40%, transparent);padding:8px 10px 4px;}
+.de-studyopt{display:block;width:100%;text-align:left;border:none;background:transparent;border-radius:10px;padding:8px 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--foreground);cursor:pointer;}
+.de-studyopt:hover{background:var(--background);}
+.de-studyopt.on{background:var(--background);font-weight:700;}
+.de-studyopt .sub{display:block;font-size:11px;color:color-mix(in srgb, var(--foreground) 50%, transparent);font-weight:400;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.de-studyopt.danger{color:var(--danger);}
 .de-studyopt.danger:hover{background:rgba(255,52,12,0.08);}
 .de-studyopt.danger .sub{color:rgba(179,34,12,0.6);}
-.de-studysep{height:1px;background:rgba(24,26,77,0.08);margin:6px 4px;}
-.de-studyicon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:transparent;border:none;border-radius:8px;color:rgba(24,26,77,0.6);cursor:pointer;flex:0 0 auto;}
-.de-studyicon:hover{background:rgba(24,26,77,0.06);color:#181A4D;}
-.de-studysearch{width:100%;border:1px solid rgba(24,26,77,0.12);border-radius:10px;padding:8px 10px;font-family:'Poppins',sans-serif;font-size:13px;margin:4px 0 6px;outline:none;}
-.de-studysearch:focus{border-color:#181A4D;}
+.de-studysep{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:6px 4px;}
+.de-studyicon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:transparent;border:none;border-radius:8px;color:color-mix(in srgb, var(--foreground) 60%, transparent);cursor:pointer;flex:0 0 auto;}
+.de-studyicon:hover{background:color-mix(in srgb, var(--foreground) 6%, transparent);color:var(--foreground);}
+.de-studysearch{width:100%;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;margin:4px 0 6px;outline:none;}
+.de-studysearch:focus{border-color:var(--foreground);}
 .de-headquote,.de-headref{display:none;}
 
 /* Card + badge */
-.de-block{background:#fff;border-radius:14px;padding:20px 22px;margin-bottom:14px;border:1px solid rgba(24,26,77,0.12);min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box;}
+.de-block{background:var(--card);border-radius:14px;padding:20px 22px;margin-bottom:14px;border:1px solid var(--border);min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box;}
 .de-block *{min-width:0;max-width:100%;}
 .de-textarea{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
 .de-shell{min-width:0;}
@@ -237,14 +240,14 @@ const CSS = `
   .de-shell{padding-left:16px;padding-right:16px;overflow-x:hidden;}
   .de-block{padding:16px 14px;}
 }
-.de-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.03em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:#FBF8ED;margin-bottom:12px;font-family:'Poppins',sans-serif;}
-.de-badge.where{background:#181A4D;}
-.de-badge.read{background:#FFAE00;color:#181A4D;margin-bottom:6px;}
-.de-badge.pray{background:#E990A2;color:#181A4D;margin-bottom:6px;}
-.de-badge.todo{background:#8A96E0;color:#181A4D;margin-bottom:6px;}
+.de-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:var(--primary-foreground);margin-bottom:12px;font-family:'Plus Jakarta Sans',sans-serif;}
+.de-badge.where{background:var(--primary);}
+.de-badge.read{background:var(--accent);color:var(--accent-foreground);margin-bottom:6px;}
+.de-badge.pray{background:#E990A2;color:var(--accent-foreground);margin-bottom:6px;}
+.de-badge.todo{background:#8A96E0;color:var(--accent-foreground);margin-bottom:6px;}
 
-.de-prompt{font-size:14px;line-height:1.5;color:#20201C;opacity:0.7;margin:0 0 10px;font-weight:400;max-width:520px;}
-.de-textarea{width:100%;border:none;border-bottom:1px solid rgba(24,26,77,0.12);background:transparent;font-family:'Poppins',sans-serif;font-size:14px;color:#20201C;line-height:1.5;min-height:38px;resize:vertical;outline:none;padding:0 0 9px;transition:border-color .15s ease;}
+.de-prompt{font-size:14px;line-height:1.5;color:var(--foreground);opacity:0.7;margin:0 0 10px;font-weight:400;max-width:520px;}
+.de-textarea{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--foreground);line-height:1.5;min-height:38px;resize:vertical;outline:none;padding:0 0 9px;transition:border-color .15s ease;}
 .de-textarea.tall{min-height:120px;}
 .de-textarea.short{min-height:38px;}
 @media (max-width:899px){
@@ -257,55 +260,55 @@ const CSS = `
 @media (max-width:899px){
   .de-jump{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 2px 12px;margin:0 0 6px;scrollbar-width:none;}
   .de-jump::-webkit-scrollbar{display:none;}
-  .de-jump a{flex:0 0 auto;font-family:'Poppins',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:0.03em;text-transform:uppercase;color:#181A4D;text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid rgba(24,26,77,0.14);background:#fff;display:inline-flex;align-items:center;gap:7px;line-height:1;}
+  .de-jump a{flex:0 0 auto;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);display:inline-flex;align-items:center;gap:7px;line-height:1;}
   .de-jump a .dot{width:9px;height:9px;min-width:9px;min-height:9px;border-radius:99px;flex-shrink:0;}
-  .de-jump a.read .dot{background:#FFAE00;}
-  .de-jump a.read .dot{background:#FFAE00;}
+  .de-jump a.read .dot{background:var(--accent);}
+  .de-jump a.read .dot{background:var(--accent);}
   .de-jump a.pray .dot{background:#E990A2;}
   .de-jump a.todo .dot{background:#8A96E0;}
   .de-jump a.workspace .dot{background:#0F4A42;}
 }
 .de-anchor{scroll-margin-top:72px;}
-.de-textarea:focus{border-bottom-color:#181A4D;}
-.de-textarea::placeholder{color:#20201C;opacity:0.35;}
-.de-status{margin-top:8px;font-size:11px;color:#8a8678;font-weight:600;text-align:right;min-height:14px;}
-.de-status.on{color:#0F4A42;}
+.de-textarea:focus{border-bottom-color:var(--foreground);}
+.de-textarea::placeholder{color:var(--foreground);opacity:0.35;}
+.de-status{margin-top:8px;font-size:11px;color:var(--muted-foreground);font-weight:600;text-align:right;min-height:14px;}
+.de-status.on{color:var(--teal-ink);}
 
 /* Read card internal parts (scripture ref + further reading) */
 .de-block.read{padding:20px 22px;}
 .de-read-head{padding:0;}
 .de-read-part{padding:12px 0 0;border-top:none;margin-top:10px;}
 .de-read-part:first-of-type{margin-top:0;}
-.de-sublabel{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8a8678;margin:0 0 8px;}
-.de-scr-ref{width:100%;border:none;border-bottom:1px solid rgba(24,26,77,0.12);background:transparent;font-family:'Poppins',sans-serif;font-size:13px;color:#0F4A42;font-weight:600;outline:none;padding:0 0 8px;margin-bottom:10px;}
-.de-scr-ref:focus{border-bottom-color:#0F4A42;}
+.de-sublabel{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin:0 0 8px;}
+.de-scr-ref{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--teal-ink);font-weight:600;outline:none;padding:0 0 8px;margin-bottom:10px;}
+.de-scr-ref:focus{border-bottom-color:var(--teal-ink);}
 .de-invite{display:none;}
 
 /* To-do */
-.de-prompt{font-size:14px;color:#6f6b5e;font-weight:400;line-height:1.5;margin:0 0 10px;}
+.de-prompt{font-size:14px;color:var(--muted-foreground);font-weight:400;line-height:1.5;margin:0 0 10px;}
 .de-todos{margin-top:10px;padding:0;background:transparent;}
-.de-todos-head{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#181A4D;margin:0 0 6px;padding-top:2px;border-top:none;}
-.de-todo{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:start;column-gap:10px;row-gap:4px;padding:8px 0;border-bottom:1px solid rgba(24,26,77,0.08);}
+.de-todos-head{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);margin:0 0 6px;padding-top:2px;border-top:none;}
+.de-todo{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:start;column-gap:10px;row-gap:4px;padding:8px 0;border-bottom:1px solid var(--border);}
 .de-todo:last-of-type{border-bottom:none;}
-.de-todo-select{grid-column:1;appearance:none;-webkit-appearance:none;font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;border:1px solid rgba(24,26,77,0.14);border-radius:999px;padding:4px 10px;margin-top:3px;cursor:pointer;background:rgba(24,26,77,0.06);color:#181A4D;outline:none;}
-.de-todo-select[data-s="in_progress"]{background:#FFE9A8;color:#7a5b00;border-color:rgba(122,91,0,0.25);}
-.de-todo-select[data-s="done"]{background:#CDEBD8;color:#0F4A42;border-color:rgba(15,74,66,0.25);}
+.de-todo-select{grid-column:1;appearance:none;-webkit-appearance:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border:1px solid var(--border);border-radius:999px;padding:4px 10px;margin-top:3px;cursor:pointer;background:color-mix(in srgb, var(--foreground) 6%, transparent);color:var(--foreground);outline:none;}
+.de-todo-select[data-s="in_progress"]{background:color-mix(in srgb, #FFE9A8 var(--pastel-mix), var(--card));color:var(--accent-ink);border-color:rgba(122,91,0,0.25);}
+.de-todo-select[data-s="done"]{background:color-mix(in srgb, #CDEBD8 var(--pastel-mix), var(--card));color:var(--teal-ink);border-color:rgba(15,74,66,0.25);}
 ${TodoStatusSelectStyles}
-.de-todo-text{grid-column:2;width:100%;border:none;background:transparent;font-family:'Poppins',sans-serif;font-size:13px;line-height:1.45;color:#20201c;outline:none;padding:2px 0;resize:none;overflow:hidden;min-height:20px;white-space:pre-wrap;word-break:break-word;}
-.de-todo-text.done{color:#8a8678;text-decoration:line-through;}
-.de-todo[data-status="in_progress"] .de-todo-text{color:#7a5b00;}
-.de-todo-x{background:none;border:none;color:#8a8678;cursor:pointer;font-size:15px;padding:2px 6px;line-height:1;}
-.de-todo-x:hover{color:#FF340C;}
-.de-todo-date{border:none;background:transparent;font-family:'Poppins',sans-serif;font-size:11px;color:#8A96E0;outline:none;padding:2px 4px;cursor:pointer;flex-shrink:0;width:110px;}
-.de-todo-date:hover{color:#181A4D;}
-.de-todo-add{background:none;border:1px dashed rgba(15,74,66,0.25);color:#0F4A42;font-family:'Poppins',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:0.03em;padding:7px 12px;border-radius:6px;cursor:pointer;margin-top:8px;width:100%;transition:background .15s ease;}
+.de-todo-text{grid-column:2;width:100%;border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;line-height:1.45;color:var(--foreground);outline:none;padding:2px 0;resize:none;overflow:hidden;min-height:20px;white-space:pre-wrap;word-break:break-word;}
+.de-todo-text.done{color:var(--muted-foreground);text-decoration:line-through;}
+.de-todo[data-status="in_progress"] .de-todo-text{color:var(--accent-ink);}
+.de-todo-x{background:none;border:none;color:var(--muted-foreground);cursor:pointer;font-size:15px;padding:2px 6px;line-height:1;}
+.de-todo-x:hover{color:var(--danger);}
+.de-todo-date{border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:var(--peri-ink);outline:none;padding:2px 4px;cursor:pointer;flex-shrink:0;width:110px;}
+.de-todo-date:hover{color:var(--foreground);}
+.de-todo-add{background:none;border:1px dashed rgba(15,74,66,0.25);color:var(--teal-ink);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:0.03em;padding:7px 12px;border-radius:6px;cursor:pointer;margin-top:8px;width:100%;transition:background .15s ease;}
 .de-todo-add:hover{background:rgba(15,74,66,0.06);}
 /* Second row inside a task: details, focus mode only */
 .de-todo-more{grid-column:2 / -1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:2px 0 2px;}
-.de-todo-details-btn{background:none;border:none;font-family:'Poppins',sans-serif;font-size:11px;font-weight:600;color:#8A96E0;cursor:pointer;padding:4px 2px;}
-.de-todo-details-btn:hover{color:#181A4D;}
+.de-todo-details-btn{background:none;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:600;color:var(--peri-ink);cursor:pointer;padding:4px 2px;}
+.de-todo-details-btn:hover{color:var(--foreground);}
 .de-todo-details{grid-column:2 / -1;margin:2px 0 6px;}
-.de-todo-details .rtf-editor{min-height:90px;border:1px solid rgba(24,26,77,0.12);border-radius:10px;padding:10px 12px;background:#FBF8ED;}
+.de-todo-details .rtf-editor{min-height:90px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--background);}
 /* Compact (non-focus) view: status + task name + details; due date is implied by the day */
 .de-block:not(.is-full) .de-todo{grid-template-columns:auto minmax(0,1fr) auto;}
 .de-block:not(.is-full) .de-todo-date{display:none;}
@@ -320,31 +323,31 @@ ${TodoStatusSelectStyles}
 
 /* Past entries */
 .de-past{margin-top:40px;}
-.de-past h3{font-size:12px;font-weight:700;color:#8a8678;letter-spacing:0.12em;text-transform:uppercase;margin:0 0 12px;}
-.de-past ul{list-style:none;margin:0;padding:0;background:#fff;border-radius:12px;border:1px solid rgba(24,26,77,0.12);overflow:hidden;}
-.de-past li{padding:14px 20px;border-bottom:1px solid rgba(24,26,77,0.08);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.de-past h3{font-size:12px;font-weight:700;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 12px;}
+.de-past ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden;}
+.de-past li{padding:14px 20px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;}
 .de-past li:last-child{border-bottom:none;}
-.de-past li:hover{background:#FBF8ED;}
-.de-past li.active{background:#FBF8ED;}
-.de-past .d{font-size:13px;font-weight:600;color:#181A4D;}
-.de-past .preview{font-size:12px;color:#8a8678;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;}
-.de-past .empty{padding:20px;text-align:center;color:#8a8678;font-size:13px;}
-.de-skel{height:180px;background:#fff;border-radius:14px;animation:dep 1.4s infinite;}
+.de-past li:hover{background:var(--background);}
+.de-past li.active{background:var(--background);}
+.de-past .d{font-size:13px;font-weight:600;color:var(--foreground);}
+.de-past .preview{font-size:12px;color:var(--muted-foreground);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;}
+.de-past .empty{padding:20px;text-align:center;color:var(--muted-foreground);font-size:13px;}
+.de-skel{height:180px;background:var(--card);border-radius:14px;animation:dep 1.4s infinite;}
 @keyframes dep{0%,100%{opacity:1}50%{opacity:.55}}
-.de-signgate{background:#fff;border:1px solid rgba(24,26,77,0.12);border-left:4px solid #FF340C;border-radius:14px;padding:22px;}
-.de-signgate h3{font-size:16px;font-weight:700;color:#181A4D;margin:0 0 6px;}
-.de-signgate p{font-size:13.5px;color:#8a8678;margin:0 0 14px;line-height:1.55;}
+.de-signgate{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--danger);border-radius:14px;padding:22px;}
+.de-signgate h3{font-size:16px;font-weight:700;color:var(--foreground);margin:0 0 6px;}
+.de-signgate p{font-size:13.5px;color:var(--muted-foreground);margin:0 0 14px;line-height:1.55;}
 
 /* Stack: Read/Pray/To-Do share ONE white card with connected column dividers */
-.de-stack{border-radius:14px;overflow:hidden;border:1px solid rgba(24,26,77,0.12);background:#fff;margin-bottom:14px;position:relative;}
+.de-stack{border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--card);margin-bottom:14px;position:relative;}
 @media (min-width:900px){
-  .de-stack::before,.de-stack::after{content:'';position:absolute;top:0;bottom:0;width:1px;background:rgba(24,26,77,0.12);z-index:2;pointer-events:none;}
+  .de-stack::before,.de-stack::after{content:'';position:absolute;top:0;bottom:0;width:1px;background:color-mix(in srgb, var(--foreground) 12%, transparent);z-index:2;pointer-events:none;}
   .de-stack::before{left:33.3333%;}
   .de-stack::after{left:66.6666%;}
 }
 .de-cols{display:grid;grid-template-columns:1fr;gap:0;}
 .de-cols .de-block{margin-bottom:0;border:none;border-radius:0;background:transparent;height:100%;display:flex;flex-direction:column;padding:20px 22px;}
-.de-cols .de-block + .de-block{border-top:1px solid rgba(24,26,77,0.12);}
+.de-cols .de-block + .de-block{border-top:1px solid var(--border);}
 .de-pray-card .de-pray-textarea{flex:1;}
 @media (min-width:720px){
   .de-pray-card .de-pray-textarea{min-height:220px;}
@@ -374,20 +377,20 @@ ${TodoStatusSelectStyles}
 
 
 /* Topical devotional bands (aligned to same 3-col grid inside .de-stack) */
-.de-band{display:grid;grid-template-columns:1fr;border-top:1px solid rgba(24,26,77,0.12);position:relative;}
+.de-band{display:grid;grid-template-columns:1fr;border-top:1px solid var(--border);position:relative;}
 @media (min-width:900px){ .de-band{grid-template-columns:1fr 1fr 1fr;} }
 .de-band-cell{padding:14px 18px;display:flex;align-items:flex-start;gap:9px;cursor:pointer;min-width:0;}
 .de-band-cell:hover .de-band-line{opacity:1;}
-.de-band-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.02em;border-radius:999px;padding:3px 10px;flex-shrink:0;line-height:1.4;color:#20201C;}
-.de-band-line{font-size:12.5px;color:#20201C;opacity:0.75;line-height:1.4;min-width:0;}
+.de-band-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;border-radius:999px;padding:3px 10px;flex-shrink:0;line-height:1.4;color:var(--foreground);}
+.de-band-line{font-size:12.5px;color:var(--foreground);opacity:0.75;line-height:1.4;min-width:0;}
 
 /* Focus / fullscreen for a section */
 .de-block, .ws-root { position: relative; }
-.de-focus-btn{background:transparent;border:1px solid rgba(24,26,77,0.15);color:#181A4D;font-family:'Poppins',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;padding:4px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
-.de-focus-btn:hover{background:#181A4D;color:#fff;border-color:#181A4D;}
+.de-focus-btn{background:transparent;border:1px solid var(--border);color:var(--foreground);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.de-focus-btn:hover{background:var(--primary);color:#fff;border-color:var(--foreground);}
 .de-block-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
 .de-block-header .de-badge{margin-bottom:0;}
-.de-block.is-full, .ws-root.is-full{position:fixed;inset:0;z-index:300;margin:0;border-radius:0;overflow-y:auto;padding:14px 16px 24px;background:#fff;border:none;max-width:100vw;display:flex;flex-direction:column;}
+.de-block.is-full, .ws-root.is-full{position:fixed;inset:0;z-index:300;margin:0;border-radius:0;overflow-y:auto;padding:14px 16px 24px;background:var(--card);border:none;max-width:100vw;display:flex;flex-direction:column;}
 @media (min-width:768px){
   .de-block.is-full, .ws-root.is-full{padding:72px 48px 80px;}
   .de-block.is-full > *, .ws-root.is-full > *{max-width:980px;margin-left:auto;margin-right:auto;width:100%;}
@@ -416,30 +419,30 @@ ${TodoStatusSelectStyles}
 
 
 /* View switcher */
-.de-viewtabs{display:flex;gap:4px;background:#fff;border:1px solid rgba(24,26,77,0.12);border-radius:999px;padding:4px;}
-.de-viewtabs button{border:none;background:none;font-family:'Poppins',sans-serif;font-weight:600;font-size:12.5px;color:#181A4D;opacity:0.55;cursor:pointer;padding:7px 15px;border-radius:999px;}
-.de-viewtabs button.active{opacity:1;background:#181A4D;color:#DCE07A;}
+.de-viewtabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;}
+.de-viewtabs button{border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12.5px;color:var(--foreground);opacity:0.55;cursor:pointer;padding:7px 15px;border-radius:999px;}
+.de-viewtabs button.active{opacity:1;background:var(--primary);color:var(--accent);}
 .de-viewtabs button:hover:not(.active){opacity:0.85;}
 
 /* History table */
-.de-hist-header{background:#fff;border:1px solid rgba(24,26,77,0.12);border-radius:12px 12px 0 0;display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;padding:11px 18px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em;color:#181A4D;opacity:0.55;font-family:'Poppins',sans-serif;}
-.de-hist-row{display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;align-items:flex-start;padding:14px 18px;background:#fff;border:1px solid rgba(24,26,77,0.12);border-top:none;font-size:13px;font-family:'Poppins',sans-serif;color:#20201C;gap:8px;cursor:pointer;transition:background .12s;}
-.de-hist-row:hover{background:#FBF8ED;}
+.de-hist-header{background:var(--card);border:1px solid var(--border);border-radius:12px 12px 0 0;display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;padding:11px 18px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--foreground);opacity:0.55;font-family:'Plus Jakarta Sans',sans-serif;}
+.de-hist-row{display:grid;grid-template-columns:45px 55px 1fr 220px 100px 250px 50px;align-items:flex-start;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-top:none;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);gap:8px;cursor:pointer;transition:background .12s;}
+.de-hist-row:hover{background:var(--background);}
 .de-hist-row:last-child{border-radius:0 0 12px 12px;}
 .de-hist-row.empty{opacity:0.55;}
 .de-hist-row > div{min-width:0;}
 .de-hist-mood{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;flex-shrink:0;vertical-align:middle;margin-top:5px;}
-.de-hist-name{font-weight:600;color:#181A4D;overflow-wrap:anywhere;}
-.de-hist-subtitle{font-size:11.5px;color:#20201C;opacity:0.7;line-height:1.45;overflow-wrap:anywhere;word-break:break-word;display:block;}
+.de-hist-name{font-weight:600;color:var(--foreground);overflow-wrap:anywhere;}
+.de-hist-subtitle{font-size:11.5px;color:var(--foreground);opacity:0.7;line-height:1.45;overflow-wrap:anywhere;word-break:break-word;display:block;}
 .de-hist-tags{display:flex;gap:6px;flex-wrap:wrap;}
-.de-hist-tag{border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:'Poppins',sans-serif;}
-.de-hist-tag.daily{background:rgba(24,26,77,0.08);color:#181A4D;}
-.de-hist-wstag{background:rgba(15,74,66,0.08);color:#0F4A42;border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:'Poppins',sans-serif;border:none;cursor:pointer;text-decoration:none;display:inline-block;}
+.de-hist-tag{border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;}
+.de-hist-tag.daily{background:color-mix(in srgb, var(--foreground) 8%, transparent);color:var(--foreground);}
+.de-hist-wstag{background:rgba(15,74,66,0.08);color:var(--teal-ink);border-radius:999px;padding:3px 10px;font-size:10px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;border:none;cursor:pointer;text-decoration:none;display:inline-block;}
 .de-hist-wstag:hover{background:rgba(15,74,66,0.18);}
-.de-hist-none{font-size:11.5px;color:#20201C;opacity:0.35;}
-.de-hist-open{color:#181A4D;font-size:11.5px;font-weight:600;text-align:right;text-decoration:none;font-family:'Poppins',sans-serif;}
+.de-hist-none{font-size:11.5px;color:var(--foreground);opacity:0.35;}
+.de-hist-open{color:var(--foreground);font-size:11.5px;font-weight:600;text-align:right;text-decoration:none;font-family:'Plus Jakarta Sans',sans-serif;}
 .de-hist-open:hover{text-decoration:underline;}
-.de-streaknote{font-size:13px;color:#181A4D;margin:16px 4px 0;font-style:italic;opacity:0.9;font-family:'Poppins',sans-serif;}
+.de-streaknote{font-size:13px;color:var(--foreground);margin:16px 4px 0;font-style:italic;opacity:0.9;font-family:'Plus Jakarta Sans',sans-serif;}
 @media (max-width: 720px){
   .de-hist-header{display:none;}
   .de-hist-row{
@@ -454,13 +457,13 @@ ${TodoStatusSelectStyles}
     column-gap:8px;
     padding:14px 14px;
     border-radius:12px;
-    border-top:1px solid rgba(24,26,77,0.12);
+    border-top:1px solid var(--border);
     margin-bottom:10px;
     font-size:13px;
   }
   .de-hist-row:last-child{border-radius:12px;}
-  .de-hist-row > div:nth-child(1){grid-area:day;font-weight:600;color:#181A4D;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;padding-top:2px;}
-  .de-hist-row > div:nth-child(2){grid-area:date;font-weight:600;color:#181A4D;font-size:12px;padding-top:2px;}
+  .de-hist-row > div:nth-child(1){grid-area:day;font-weight:600;color:var(--foreground);font-size:12px;text-transform:uppercase;letter-spacing:0.12em;padding-top:2px;}
+  .de-hist-row > div:nth-child(2){grid-area:date;font-weight:600;color:var(--foreground);font-size:12px;padding-top:2px;}
   .de-hist-row > div:nth-child(3){grid-area:entry;}
   .de-hist-row > div:nth-child(4){grid-area:notes;}
   .de-hist-row > div:nth-child(5){grid-area:focus;}
@@ -509,8 +512,8 @@ const shortDateLabel = (iso: string) => {
 };
 
 const stepBtnStyle: CSSProperties = {
-  width: 30, height: 30, borderRadius: 999, border: "1px solid #E4DFCF",
-  background: "#fff", color: "#181A4D", fontSize: 17, lineHeight: 1,
+  width: 30, height: 30, borderRadius: 999, border: "1px solid var(--border)",
+  background: "var(--card)", color: "var(--foreground)", fontSize: 17, lineHeight: 1,
   cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center",
 };
 
@@ -610,7 +613,7 @@ function EntryPage() {
   }, [focusSection]);
 
   useEffect(() => {
-    document.body.style.background = "#eee9d9";
+    document.body.style.background = "var(--background)";
     return () => { document.body.style.background = ""; };
   }, []);
 
@@ -1371,6 +1374,27 @@ function EntryPage() {
   const statusRow = (field: string) => (
     <div className={`de-status ${savedField === field ? "on" : ""}`}>{statusText(field)}</div>
   );
+  const isAdminQ = useQuery({
+    queryKey: ["is-admin", userId],
+    enabled: !!userId,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("has_role", { _user_id: userId!, _role: "admin" });
+      return !!data;
+    },
+  });
+  // "Resume in focus": open that exact item straight in focus, skipping the section and the focus toggle.
+  const resumeReqRef = useRef(0);
+  const resumeInFocus = (item: EditedItem) => {
+    if (item.kind === "devotional") {
+      navigate({ to: "/devotionals/focus/$id", params: { id: item.id } });
+      return;
+    }
+    setWorkspaceMode("entry");
+    resumeReqRef.current += 1;
+    setWsOpenReq({ id: item.id, n: Date.now() + resumeReqRef.current });
+    setFocusSection("workspace");
+  };
   const focusBtn = (key: string) => (
     <button
       type="button"
@@ -1384,7 +1408,7 @@ function EntryPage() {
 
 
   return (
-    <AppShell current="devotionals">
+    <AppShell current="devotionals" hideTopbar={!!userId}>
     <div className="de-root">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
@@ -1402,9 +1426,9 @@ function EntryPage() {
               return (
                 <div
                   style={{
-                    background: "#FFAE00",
-                    color: "#181A4D",
-                    fontFamily: "'Poppins',sans-serif",
+                    background: "var(--accent)",
+                    color: "var(--accent-foreground)",
+                    fontFamily: "'Plus Jakarta Sans',sans-serif",
                     fontWeight: 700,
                     fontSize: 13,
                     padding: "12px 18px",
@@ -1425,12 +1449,12 @@ function EntryPage() {
                     type="button"
                     onClick={() => goToDate(todayISO())}
                     style={{
-                      background: "#181A4D",
+                      background: "var(--primary)",
                       color: "#fff",
                       border: "none",
                       borderRadius: 999,
                       padding: "6px 14px",
-                      fontFamily: "'Poppins',sans-serif",
+                      fontFamily: "'Plus Jakarta Sans',sans-serif",
                       fontWeight: 700,
                       fontSize: 12,
                       cursor: "pointer",
@@ -1441,6 +1465,22 @@ function EntryPage() {
                 </div>
               );
             })()}
+            {/* Mobile-only top: day header, today's events, edited today. Desktop is unchanged. */}
+            <MobileWorkspaceTop
+              userId={userId}
+              dateISO={selectedDate}
+              title={entryTitle}
+              subtitle={entrySubtitle}
+              onTitleChange={(v) => { setEntryTitle(v); scheduleSave("entry_title", v); }}
+              onSubtitleChange={(v) => { setEntrySubtitle(v); scheduleSave("entry_subtitle", v); }}
+              studioHref={isAdminQ.data ? studioHref() : null}
+            >
+              <TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" />
+              {userId && selectedDate === todayISO() && (
+                <EditedTodayRow userId={userId} workspaceTemplateId={id} onResume={resumeInFocus} />
+              )}
+            </MobileWorkspaceTop>
+
             {/* View switcher */}
             {/* View switcher: Entry vs Day + Full week link */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, gap: 12, flexWrap: "wrap" }}>
@@ -1484,8 +1524,8 @@ function EntryPage() {
                       onClick={() => goToDate(todayISO())}
                       style={{
                         background: "none", border: "none", cursor: "pointer", padding: "0 6px",
-                        fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 12.5,
-                        color: selectedDate === todayISO() ? "#181A4D" : "#0F4A42",
+                        fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 12.5,
+                        color: selectedDate === todayISO() ? "var(--foreground)" : "var(--teal-ink)",
                         minWidth: 64, textAlign: "center",
                       }}
                     >
@@ -1505,8 +1545,8 @@ function EntryPage() {
                   to="/calendar"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 6,
-                    color: "#0F4A42", fontWeight: 700, fontSize: 12.5,
-                    textDecoration: "none", fontFamily: "'Poppins',sans-serif",
+                    color: "var(--teal-ink)", fontWeight: 700, fontSize: 12.5,
+                    textDecoration: "none", fontFamily: "'Plus Jakarta Sans',sans-serif",
                   }}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1552,7 +1592,7 @@ function EntryPage() {
 
             <PlanDayBanner userId={userId} dateISO={selectedDate} />
 
-            <TodayEventsBanner userId={userId} dateISO={selectedDate} />
+            <div className="de-evdesk"><TodayEventsBanner userId={userId} dateISO={selectedDate} /></div>
 
             <div className="de-shell-inner">
               {/* Mobile-only quick jump to each section */}
@@ -1720,14 +1760,14 @@ function EntryPage() {
       {isGuest && guestTyped && guestGate !== "save" && (
         <div style={{
           position: "fixed", left: "50%", transform: "translateX(-50%)",
-          bottom: 88, zIndex: 500, background: "#181A4D", color: "#DCE07A",
+          bottom: 88, zIndex: 500, background: "var(--primary)", color: "var(--accent)",
           borderRadius: 999, padding: "10px 18px", boxShadow: "0 10px 30px rgba(24,26,77,0.25)",
-          fontFamily: "'Poppins',sans-serif", fontWeight: 600, fontSize: 12.5,
+          fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 600, fontSize: 12.5,
           display: "flex", alignItems: "center", gap: 12, maxWidth: "calc(100vw - 32px)",
         }}>
           <span>Sign in to save this as you go.</span>
-          <Link to="/auth" style={{ background: "#DCE07A", color: "#181A4D", padding: "6px 14px", borderRadius: 999, textDecoration: "none", fontWeight: 700 }}>Sign in</Link>
-          <button aria-label="Dismiss" onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "none", color: "#DCE07A", cursor: "pointer", fontSize: 16, padding: 0, lineHeight: 1 }}>×</button>
+          <Link to="/auth" style={{ background: "var(--tint)", color: "var(--foreground)", padding: "6px 14px", borderRadius: 999, textDecoration: "none", fontWeight: 700 }}>Sign in</Link>
+          <button aria-label="Dismiss" onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: 16, padding: 0, lineHeight: 1 }}>×</button>
         </div>
       )}
       {isGuest && guestGate === "save" && (
@@ -1743,19 +1783,19 @@ function EntryPage() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: "#fff", borderRadius: 16, padding: "28px 26px",
-              maxWidth: 400, width: "100%", fontFamily: "'Poppins',sans-serif",
+              background: "var(--card)", borderRadius: 16, padding: "28px 26px",
+              maxWidth: 400, width: "100%", fontFamily: "'Plus Jakarta Sans',sans-serif",
               boxShadow: "0 20px 60px rgba(24,26,77,0.35)", textAlign: "center",
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8a8678", marginBottom: 8 }}>Preview mode</div>
-            <h3 style={{ fontSize: 20, fontWeight: 800, color: "#181A4D", margin: "0 0 10px" }}>Create an account to save your notes</h3>
-            <p style={{ fontSize: 13.5, color: "#5c5847", lineHeight: 1.55, margin: "0 0 20px" }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted-foreground)", marginBottom: 8 }}>Preview mode</div>
+            <h3 style={{ fontSize: 20, fontWeight: 800, color: "var(--foreground)", margin: "0 0 10px" }}>Create an account to save your notes</h3>
+            <p style={{ fontSize: 13.5, color: "var(--muted-foreground)", lineHeight: 1.55, margin: "0 0 20px" }}>
               You're previewing the workspace — anything you've typed lives only on this device and will be lost when you refresh.
             </p>
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
               <Link to="/auth" className="de-signin" style={{ padding: "10px 22px" }}>Create account</Link>
-              <button onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "1px solid rgba(24,26,77,0.2)", color: "#181A4D", padding: "10px 22px", borderRadius: 20, fontFamily: "'Poppins',sans-serif", fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>Keep previewing</button>
+              <button onClick={() => setGuestGate(null)} style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--foreground)", padding: "10px 22px", borderRadius: 20, fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}>Keep previewing</button>
             </div>
           </div>
         </div>
@@ -1907,15 +1947,15 @@ function HistoryView({ userId, templateId, range }: { userId: string; templateId
         <span className="de-headarrow">→</span>
         <span className="de-headdate">{range === "week" ? "This week" : "Month"}</span>
       </div>
-      <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 27, fontWeight: 700, color: "#181A4D", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
+      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
         {titleText}
       </div>
-      <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 14, color: "#20201C", opacity: 0.65, margin: "0 0 22px", maxWidth: 640 }}>
+      <p style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 22px", maxWidth: 640 }}>
         {subtitleText}
       </p>
 
       {histQ.isLoading ? (
-        <div style={{ padding: 40, textAlign: "center", color: "#8a8678" }}>Loading…</div>
+        <div style={{ padding: 40, textAlign: "center", color: "var(--muted-foreground)" }}>Loading…</div>
       ) : (
         <>
           <div className="de-hist-header">
@@ -1949,8 +1989,8 @@ function HistoryView({ userId, templateId, range }: { userId: string; templateId
                     </>
                   ) : (
                     <>
-                      <span className="de-hist-mood" style={{ background: "transparent", border: "1px solid rgba(24,26,77,0.12)" }} />
-                      <span style={{ color: "#8a8678" }}>— no entry —</span>
+                      <span className="de-hist-mood" style={{ background: "transparent", border: "1px solid var(--border)" }} />
+                      <span style={{ color: "var(--muted-foreground)" }}>— no entry —</span>
                     </>
                   )}
                 </div>
@@ -2024,31 +2064,31 @@ function HistoryView({ userId, templateId, range }: { userId: string; templateId
 // ============================================================================
 
 const MONTH_CAL_CSS = `
-.mcal-wrap{font-family:'Poppins',sans-serif;color:#20201C;}
+.mcal-wrap{font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
 .mcal-nav{display:flex;align-items:center;gap:14px;margin:2px 0 16px;}
-.mcal-nav .title{font-family:'Poppins',sans-serif;font-size:24px;font-weight:700;color:#181A4D;letter-spacing:-0.01em;}
-.mcal-nav button{width:30px;height:30px;border-radius:50%;border:1px solid #E4DFCF;background:#fff;color:#181A4D;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
-.mcal-nav button:hover{border-color:#181A4D;}
+.mcal-nav .title{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;}
+.mcal-nav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.mcal-nav button:hover{border-color:var(--foreground);}
 .mcal-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-.mcal-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:#181A4D;background:#fff;border:1px solid #E4DFCF;border-radius:999px;padding:6px 12px;}
+.mcal-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;}
 .mcal-legend .dot{width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
 .mcal-add-btn{white-space:nowrap;min-width:max-content;flex-shrink:0;}
 .mcal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:6px;}
-.mcal-dow div{text-align:center;font-family:'Poppins',sans-serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#68655C;font-weight:600;min-width:0;}
+.mcal-dow div{text-align:center;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600;min-width:0;}
 .mcal-weeks{display:grid;gap:6px;width:100%;}
 .mcal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%;}
-.mcal-cell{background:#fff;border:1px solid #E4DFCF;border-radius:14px;min-height:96px;padding:10px;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s;font-family:'Poppins',sans-serif;text-align:left;min-width:0;overflow:hidden;}
+.mcal-cell{background:var(--card);border:1px solid var(--border);border-radius:14px;min-height:96px;padding:10px;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s;font-family:'Plus Jakarta Sans',sans-serif;text-align:left;min-width:0;overflow:hidden;}
 .mcal-cell > div{max-width:100%;min-width:0;}
-.mcal-cell:hover{border-color:#181A4D;}
+.mcal-cell:hover{border-color:var(--foreground);}
 .mcal-cell.other{opacity:0.35;}
-.mcal-cell.today{box-shadow:inset 0 0 0 2px #181A4D;}
-.mcal-cell.devo{border-left:4px solid #DCE07A;}
-.mcal-cell.topical{border-right:4px solid #0F4A42;}
-.mcal-num{font-family:'Poppins',sans-serif;font-size:13.5px;font-weight:700;color:#20201C;}
-.mcal-cell.other .mcal-num{color:#68655C;}
+.mcal-cell.today{box-shadow:inset 0 0 0 2px var(--foreground);}
+.mcal-cell.devo{border-left:4px solid var(--accent);}
+.mcal-cell.topical{border-right:4px solid var(--teal-ink);}
+.mcal-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:700;color:var(--foreground);}
+.mcal-cell.other .mcal-num{color:var(--muted-foreground);}
 .mcal-dots{display:flex;gap:4px;flex-wrap:wrap;}
 .mcal-dots .d{width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;flex-shrink:0;}
-.mcal-note{font-family:'Poppins',sans-serif;font-size:11.5px;color:#68655C;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.mcal-note{font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;color:var(--muted-foreground);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 @media(max-width:640px){
   .mcal-cell{min-height:64px;padding:6px;border-radius:10px;gap:4px;}
   .mcal-num{font-size:12px;}
@@ -2394,13 +2434,13 @@ export function AddEventDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "'Poppins',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
+      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
         <DialogHeader>
-          <DialogTitle style={{ color: "#181A4D", fontWeight: 700 }}>{isEdit ? (isFocus ? "Edit focus item" : "Edit event") : (isFocus ? "Add focus item" : "Add new event")}</DialogTitle>
+          <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>{isEdit ? (isFocus ? "Edit focus item" : "Edit event") : (isFocus ? "Add focus item" : "Add new event")}</DialogTitle>
         </DialogHeader>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: "#181A4D" }}>Item type</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>Item type</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               {(["event", "focus"] as const).map((v) => {
                 const active = itemType === v;
@@ -2408,8 +2448,8 @@ export function AddEventDialog({
                   <button key={v} type="button" onClick={() => setItemType(v)}
                     style={{
                       padding: "10px 12px", borderRadius: 10,
-                      border: active ? `2px solid #181A4D` : "1px solid #E4DFCF",
-                      background: active ? "#181A4D" : "#fff", color: active ? "#DCE07A" : "#181A4D",
+                      border: active ? `2px solid var(--foreground)` : "1px solid var(--border)",
+                      background: active ? "var(--primary)" : "var(--card)", color: active ? "var(--accent)" : "var(--foreground)",
                       cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700, textAlign: "center",
                     }}>
                     {v === "event" ? "Event" : "Focus item"}
@@ -2418,31 +2458,31 @@ export function AddEventDialog({
               })}
             </div>
           </div>
-          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "#181A4D" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
             Date
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
-              style={{ padding: "10px 12px", border: "1px solid #E4DFCF", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
+              style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
           </label>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "#181A4D" }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
               Start time <span style={{ fontWeight: 400, opacity: 0.6 }}>(optional)</span>
               <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)}
-                style={{ padding: "10px 12px", border: "1px solid #E4DFCF", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
+                style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
             </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "#181A4D" }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
               End time <span style={{ fontWeight: 400, opacity: 0.6 }}>(optional)</span>
               <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)}
-                style={{ padding: "10px 12px", border: "1px solid #E4DFCF", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
+                style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
             </label>
           </div>
 
           {!isFocus && (
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "#181A4D" }}>Event type</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>Event type</div>
                 <button type="button" onClick={() => setManageCats(v => !v)}
-                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", fontSize: 11.5, fontWeight: 700, color: "#181A4D", textDecoration: "underline" }}>
+                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", fontSize: 11.5, fontWeight: 700, color: "var(--foreground)", textDecoration: "underline" }}>
                   {manageCats ? "Done" : "Edit categories"}
                 </button>
               </div>
@@ -2459,9 +2499,9 @@ export function AddEventDialog({
                       style={{
                         display: "flex", alignItems: "center", gap: 8,
                         padding: "10px 12px", borderRadius: 10,
-                        border: active ? `2px solid #181A4D` : "1px solid #E4DFCF",
-                        background: "#fff", cursor: "pointer",
-                        fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "#181A4D",
+                        border: active ? `2px solid var(--foreground)` : "1px solid var(--border)",
+                        background: "var(--card)", cursor: "pointer",
+                        fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "var(--foreground)",
                         textAlign: "left",
                       }}>
                       <span style={{ width: 12, height: 12, borderRadius: 999, background: sw, flex: "none" }} />
@@ -2473,9 +2513,9 @@ export function AddEventDialog({
                   style={{
                     display: "flex", alignItems: "center", gap: 8,
                     padding: "10px 12px", borderRadius: 10,
-                    border: (type === "other" && !catId) ? `2px solid #181A4D` : "1px solid #E4DFCF",
-                    background: "#fff", cursor: "pointer",
-                    fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "#181A4D",
+                    border: (type === "other" && !catId) ? `2px solid var(--foreground)` : "1px solid var(--border)",
+                    background: "var(--card)", cursor: "pointer",
+                    fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "var(--foreground)",
                     textAlign: "left",
                   }}>
                   <span style={{ width: 12, height: 12, borderRadius: 999, background: "#9B9B93", flex: "none" }} />
@@ -2485,13 +2525,13 @@ export function AddEventDialog({
 
               {/* Your own categories — editable, marked with a dotted outline */}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
-                <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#8A8570", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--muted-foreground)", whiteSpace: "nowrap" }}>
                   Your categories
                 </span>
-                <span style={{ flex: 1, borderTop: "1px dashed #C9C2AB" }} />
+                <span style={{ flex: 1, borderTop: "1px dashed var(--border)" }} />
               </div>
               {categories.length === 0 ? (
-                <div style={{ fontSize: 12, color: "#8A8570" }}>
+                <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>
                   None yet — use “Edit categories” to add your own (e.g. Girls night).
                 </div>
               ) : (
@@ -2504,9 +2544,9 @@ export function AddEventDialog({
                         style={{
                           display: "flex", alignItems: "center", gap: 8,
                           padding: "10px 12px", borderRadius: 10,
-                          border: active ? `2px dashed #181A4D` : "1px dashed #C9C2AB",
-                          background: "#FBF8ED", cursor: "pointer",
-                          fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "#181A4D",
+                          border: active ? `2px dashed var(--foreground)` : "1px dashed var(--border)",
+                          background: "var(--background)", cursor: "pointer",
+                          fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "var(--foreground)",
                           textAlign: "left",
                         }}>
                         <span style={{ width: 12, height: 12, borderRadius: 999, background: c.color, flex: "none" }} />
@@ -2519,7 +2559,7 @@ export function AddEventDialog({
 
 
               {manageCats && (
-                <div style={{ border: "1px solid #E4DFCF", borderRadius: 12, padding: 12, display: "flex", flexDirection: "column", gap: 10, background: "#FBF8ED" }}>
+                <div style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 12, display: "flex", flexDirection: "column", gap: 10, background: "var(--background)" }}>
                   {categories.map((c) => (
                     <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <input
@@ -2529,18 +2569,18 @@ export function AddEventDialog({
                           const v = e.target.value.trim();
                           if (v && v !== c.label) updateEventCategory(c.id, { label: v }).then(refreshCats);
                         }}
-                        style={{ flex: 1, minWidth: 0, padding: "8px 10px", border: "1px solid #E4DFCF", borderRadius: 8, fontFamily: "inherit", fontSize: 13 }}
+                        style={{ flex: 1, minWidth: 0, padding: "8px 10px", border: "1px solid var(--border)", borderRadius: 8, fontFamily: "inherit", fontSize: 13 }}
                       />
                       <select
                         value={c.color}
                         onChange={(e) => updateEventCategory(c.id, { color: e.target.value }).then(refreshCats)}
-                        style={{ padding: "8px 6px", border: "1px solid #E4DFCF", borderRadius: 8, fontFamily: "inherit", fontSize: 12, background: "#fff" }}
+                        style={{ padding: "8px 6px", border: "1px solid var(--border)", borderRadius: 8, fontFamily: "inherit", fontSize: 12, background: "var(--card)" }}
                       >
-                        {CATEGORY_COLORS.map(s => <option key={s.value} value={s.value}>{s.name}</option>)}
+                        {CATEGORY_COLORS.filter(isPickableColor).map(s => <option key={s.value} value={s.value}>{s.name}</option>)}
                       </select>
                       <button type="button" aria-label={`Delete ${c.label}`}
                         onClick={() => { if (confirmCatDelete === c.id) { deleteEventCategory(c.id).then(() => { setConfirmCatDelete(null); if (catId === c.id) setCatId(null); refreshCats(); }); } else setConfirmCatDelete(c.id); }}
-                        style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 11.5, fontWeight: 700, color: "#FF3B30" }}>
+                        style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 11.5, fontWeight: 700, color: "var(--danger)" }}>
                         {confirmCatDelete === c.id ? "Sure?" : "Delete"}
                       </button>
                     </div>
@@ -2551,11 +2591,11 @@ export function AddEventDialog({
                       value={newCatLabel}
                       onChange={(e) => setNewCatLabel(e.target.value)}
                       placeholder="New category (e.g. Girls night)"
-                      style={{ flex: 1, minWidth: 0, padding: "8px 10px", border: "1px solid #E4DFCF", borderRadius: 8, fontFamily: "inherit", fontSize: 13 }}
+                      style={{ flex: 1, minWidth: 0, padding: "8px 10px", border: "1px solid var(--border)", borderRadius: 8, fontFamily: "inherit", fontSize: 13 }}
                     />
                     <select value={newCatColor} onChange={(e) => setNewCatColor(e.target.value)}
-                      style={{ padding: "8px 6px", border: "1px solid #E4DFCF", borderRadius: 8, fontFamily: "inherit", fontSize: 12, background: "#fff" }}>
-                      {CATEGORY_COLORS.map(s => <option key={s.value} value={s.value}>{s.name}</option>)}
+                      style={{ padding: "8px 6px", border: "1px solid var(--border)", borderRadius: 8, fontFamily: "inherit", fontSize: 12, background: "var(--card)" }}>
+                      {CATEGORY_COLORS.filter(isPickableColor).map(s => <option key={s.value} value={s.value}>{s.name}</option>)}
                     </select>
                     <button type="button"
                       onClick={() => {
@@ -2565,7 +2605,7 @@ export function AddEventDialog({
                           .then((c) => { setNewCatLabel(""); refreshCats(); setType("other"); setCatId(c.id); setTitle(c.label); setColor(c.color); })
                           .catch((e) => setErr(e?.message ?? "Could not add that category."));
                       }}
-                      style={{ padding: "8px 12px", borderRadius: 999, border: "none", background: "#181A4D", color: "#DCE07A", cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700 }}>
+                      style={{ padding: "8px 12px", borderRadius: 999, border: "none", background: "var(--primary)", color: "var(--accent)", cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700 }}>
                       Add
                     </button>
                   </div>
@@ -2577,16 +2617,16 @@ export function AddEventDialog({
 
           {isOther && (
             <>
-              <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "#181A4D" }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
                 Name
                 <input type="text" value={title} onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Concert, Retreat"
-                  style={{ padding: "10px 12px", border: "1px solid #E4DFCF", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
+                  style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
               </label>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "#181A4D", marginBottom: 6 }}>Color</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--foreground)", marginBottom: 6 }}>Color</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {OTHER_COLOR_SWATCHES.map(sw => {
+                  {OTHER_COLOR_SWATCHES.filter(isPickableColor).map(sw => {
                     const active = color === sw.value;
                     return (
                       <button key={sw.value} type="button" aria-label={sw.name}
@@ -2594,7 +2634,7 @@ export function AddEventDialog({
                         style={{
                           width: 28, height: 28, borderRadius: 999,
                           background: sw.value, cursor: "pointer",
-                          border: active ? "2px solid #181A4D" : "1px solid #E4DFCF",
+                          border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
                           boxShadow: active ? "0 0 0 2px #fff inset" : "none",
                         }} />
                     );
@@ -2604,38 +2644,38 @@ export function AddEventDialog({
             </>
           )}
 
-          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "#181A4D" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
             Details <span style={{ fontWeight: 400, opacity: 0.6 }}>(optional)</span>
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              style={{ padding: "10px 12px", border: "1px solid #E4DFCF", borderRadius: 10, fontFamily: "inherit", fontSize: 14, resize: "vertical" }} />
+              style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, fontFamily: "inherit", fontSize: 14, resize: "vertical" }} />
           </label>
 
           {!isFocus && (
-            <label style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 13, fontWeight: 600, color: "#181A4D", cursor: "pointer" }}>
+            <label style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 13, fontWeight: 600, color: "var(--foreground)", cursor: "pointer" }}>
               <input type="checkbox" checked={hideWs} onChange={(e) => setHideWs(e.target.checked)} style={{ marginTop: 3 }} />
-              <span>Hide from workspace<span style={{ display: "block", fontSize: 11.5, fontWeight: 400, color: "#68655C" }}>Shows on the calendar only — not in the “things today” row.</span></span>
+              <span>Hide from workspace<span style={{ display: "block", fontSize: 11.5, fontWeight: 400, color: "var(--muted-foreground)" }}>Shows on the calendar only — not in the “things today” row.</span></span>
             </label>
           )}
 
-          {err && <div style={{ color: "#FF3B30", fontSize: 13 }}>{err}</div>}
+          {err && <div style={{ color: "var(--danger)", fontSize: 13 }}>{err}</div>}
 
           <div style={{ display: "flex", gap: 8, justifyContent: "space-between", alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>
             <div>
               {isEdit && (
                 <button type="button" onClick={remove} disabled={deleting || saving}
-                  style={{ padding: "7px 14px", borderRadius: 999, border: "1.5px solid #FF3B30", background: "#fff", color: "#FF3B30", cursor: deleting ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
+                  style={{ padding: "7px 14px", borderRadius: 999, border: "1.5px solid var(--danger)", background: "var(--card)", color: "var(--danger)", cursor: deleting ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
                   {deleting ? "Deleting…" : "Delete"}
                 </button>
               )}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" onClick={() => onOpenChange(false)}
-                style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid #E4DFCF", background: "#fff", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "#181A4D" }}>
+                style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid var(--border)", background: "var(--card)", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>
                 Cancel
               </button>
               <button type="button" onClick={save} disabled={saving || deleting}
-                style={{ padding: "7px 16px", borderRadius: 999, border: "none", background: "#181A4D", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
+                style={{ padding: "7px 16px", borderRadius: 999, border: "none", background: "var(--primary)", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
                 {saving ? "Saving…" : isEdit ? "Save changes" : "Add event"}
               </button>
             </div>
@@ -2660,7 +2700,15 @@ export function AddEventDialog({
 // ============================================================================
 
 
-function TodayEventsBanner({ userId, dateISO }: { userId: string | null; dateISO: string }) {
+const eventTimeLabel = (t?: string | null) => {
+  if (!t) return "All day";
+  const [h, m] = t.split(":").map(Number);
+  if (h === undefined || Number.isNaN(h)) return "All day";
+  const d = new Date(); d.setHours(h, m ?? 0, 0, 0);
+  return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+};
+
+function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: string | null; dateISO: string; variant?: "pills" | "card" }) {
   const qc = useQueryClient();
   const { map: evMap, tasksById } = useEventsWithRecurring(userId, dateISO, dateISO);
   const events = (evMap.get(dateISO) ?? []).filter(e => (e.item_type ?? "event") === "event" && !e.hide_from_workspace);
@@ -2675,6 +2723,33 @@ function TodayEventsBanner({ userId, dateISO }: { userId: string | null; dateISO
   const onSaved = () => qc.invalidateQueries({ queryKey: ["user-events"] });
 
   if (!userId) return null;
+  if (variant === "card") {
+    // Mobile Workspace top: one soft card, a row per event. Nothing when the day is empty.
+    if (events.length === 0) return null;
+    return (
+      <>
+        <section className="mw-card mw-events" aria-label="Today's events">
+          {events.map((ev) => {
+            const place = (ev.notes ?? "").split("\n").map((l) => l.trim()).find((l) => l.length > 0);
+            return (
+              <button key={ev.id} type="button" className="mw-ev" onClick={() => setEditEvent(ev)}>
+                <span className="mw-ev-time">{eventTimeLabel(ev.start_time)}</span>
+                <span className="mw-ev-line" aria-hidden="true" />
+                <span>
+                  <span className="mw-ev-title">{eventDisplayLabel(ev)}</span>
+                  {place && <span className="mw-ev-loc">{place}</span>}
+                </span>
+              </button>
+            );
+          })}
+        </section>
+        <AddEventDialog open={!!editEvent} onOpenChange={(v) => { if (!v) setEditEvent(null); }} userId={userId}
+          defaultDate={editEvent?.event_date ?? dateISO} event={editEvent} onSaved={onSaved} />
+        <RecurringTaskDialog open={!!recurEdit} onOpenChange={(v) => { if (!v) setRecurEdit(null); }} userId={userId}
+          task={recurEdit} onSaved={() => { qc.invalidateQueries({ queryKey: ["recurring-tasks"] }); qc.invalidateQueries({ queryKey: ["recurring-task-completions"] }); }} />
+      </>
+    );
+  }
   if (events.length === 0) {
     // Still show a compact "+ Add" affordance so users can add from Today.
     return (
@@ -2683,9 +2758,9 @@ function TodayEventsBanner({ userId, dateISO }: { userId: string | null; dateISO
           <button type="button" onClick={() => setAddOpen(true)}
             style={{
               display: "inline-flex", alignItems: "center", gap: 6,
-              padding: "7px 14px", borderRadius: 999, background: "#fff",
-              border: "1.5px dashed #E4DFCF", color: "#68655C",
-              fontFamily: "'Poppins',sans-serif", fontSize: 12.5, fontWeight: 700, cursor: "pointer",
+              padding: "7px 14px", borderRadius: 999, background: "var(--card)",
+              border: "1.5px dashed var(--border)", color: "var(--muted-foreground)",
+              fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700, cursor: "pointer",
             }}>
             + Add event today
           </button>
@@ -2697,7 +2772,7 @@ function TodayEventsBanner({ userId, dateISO }: { userId: string | null; dateISO
 
   return (
     <div style={{ margin: "0 0 20px" }}>
-      <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", color: "#68655C", marginBottom: 8 }}>
+      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--muted-foreground)", marginBottom: 8 }}>
         {events.length} thing{events.length === 1 ? "" : "s"} today
       </div>
       <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2, scrollbarWidth: "none" }}>
@@ -2708,8 +2783,8 @@ function TodayEventsBanner({ userId, dateISO }: { userId: string | null; dateISO
               padding: "7px 14px", borderRadius: 999,
               background: hexToRgba(ev.color, 0.2),
               border: `2px solid ${ev.color}`,
-              color: "#181A4D",
-              fontFamily: "'Poppins',sans-serif", fontSize: 12.5, fontWeight: 700,
+              color: "var(--foreground)",
+              fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700,
               whiteSpace: "nowrap", flex: "none", cursor: "pointer",
             }}>
             <span style={{ width: 8, height: 8, borderRadius: 999, background: ev.color, flex: "none" }} />
@@ -2719,9 +2794,9 @@ function TodayEventsBanner({ userId, dateISO }: { userId: string | null; dateISO
         <button type="button" onClick={() => setAddOpen(true)}
           style={{
             display: "inline-flex", alignItems: "center", gap: 6,
-            padding: "8px 14px", borderRadius: 999, background: "#fff",
-            border: "1.5px dashed #E4DFCF", color: "#68655C",
-            fontFamily: "'Poppins',sans-serif", fontSize: 12.5, fontWeight: 700,
+            padding: "8px 14px", borderRadius: 999, background: "var(--card)",
+            border: "1.5px dashed var(--border)", color: "var(--muted-foreground)",
+            fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12.5, fontWeight: 700,
             flex: "none", cursor: "pointer",
           }}>
           + Add
@@ -2819,18 +2894,18 @@ function PlanDayDialog({
   };
 
   const dateLabel = new Date(defaultDate + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-  const fieldLabel: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#181A4D" };
+  const fieldLabel: React.CSSProperties = { fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--foreground)" };
   const input: React.CSSProperties = { padding: "10px 12px", border: "1px solid #E4DFCF", borderRadius: 10, fontFamily: "inherit", fontSize: 14, width: "100%" };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[560px]" style={{ fontFamily: "'Poppins',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
+      <DialogContent className="sm:max-w-[560px]" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
         <DialogHeader>
-          <DialogTitle style={{ color: "#181A4D", fontWeight: 700 }}>Plan this day</DialogTitle>
-          <div style={{ fontSize: 13, color: "#68655C", marginTop: 2 }}>{dateLabel}</div>
+          <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>Plan this day</DialogTitle>
+          <div style={{ fontSize: 13, color: "var(--muted-foreground)", marginTop: 2 }}>{dateLabel}</div>
         </DialogHeader>
         {loading ? (
-          <div style={{ padding: 20, color: "#68655C", fontSize: 14 }}>Loading…</div>
+          <div style={{ padding: 20, color: "var(--muted-foreground)", fontSize: 14 }}>Loading…</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -2863,25 +2938,25 @@ function PlanDayDialog({
                       value={it.text} onChange={(e) => updateItem(idx, { text: e.target.value })}
                       style={{ ...input, flex: 1 }} />
                     <button type="button" onClick={() => removeItem(idx)} aria-label="Remove"
-                      style={{ border: "none", background: "transparent", color: "#8a8678", fontSize: 20, cursor: "pointer", padding: "0 6px" }}>×</button>
+                      style={{ border: "none", background: "transparent", color: "var(--muted-foreground)", fontSize: 20, cursor: "pointer", padding: "0 6px" }}>×</button>
                   </div>
                 ))}
                 <button type="button" onClick={addItem}
-                  style={{ alignSelf: "flex-start", background: "transparent", border: "1px dashed #8A96E0", color: "#8A96E0", padding: "6px 12px", borderRadius: 999, fontFamily: "inherit", fontWeight: 600, fontSize: 12, cursor: "pointer" }}>
+                  style={{ alignSelf: "flex-start", background: "transparent", border: "1px dashed #8A96E0", color: "var(--peri-ink)", padding: "6px 12px", borderRadius: 999, fontFamily: "inherit", fontWeight: 600, fontSize: 12, cursor: "pointer" }}>
                   + Add a check-off step
                 </button>
               </div>
             </div>
 
-            {err && <div style={{ color: "#FF3B30", fontSize: 13 }}>{err}</div>}
+            {err && <div style={{ color: "var(--danger)", fontSize: 13 }}>{err}</div>}
 
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 4 }}>
               <button type="button" onClick={() => onOpenChange(false)}
-                style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid #E4DFCF", background: "#fff", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "#181A4D" }}>
+                style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid var(--border)", background: "var(--card)", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>
                 Cancel
               </button>
               <button type="button" onClick={save} disabled={saving}
-                style={{ padding: "7px 16px", borderRadius: 999, border: "none", background: "#181A4D", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
+                style={{ padding: "7px 16px", borderRadius: 999, border: "none", background: "var(--primary)", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
                 {saving ? "Saving…" : "Save plan"}
               </button>
             </div>
@@ -2945,28 +3020,28 @@ function NewTodoDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "'Poppins',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
+      <DialogContent className="sm:max-w-[440px]" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", maxHeight: "90vh", overflowY: "auto" }}>
         <DialogHeader>
-          <DialogTitle style={{ color: "#181A4D", fontWeight: 700 }}>New to-do</DialogTitle>
+          <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>New to-do</DialogTitle>
         </DialogHeader>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "#181A4D" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
             What are you going to do?
             <input type="text" value={text} onChange={(e) => setText(e.target.value)}
               placeholder="e.g. Text mom, Reach out to Sarah" style={input} autoFocus />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "#181A4D" }}>
+          <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
             Due date
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={input} />
           </label>
-          {err && <div style={{ color: "#FF3B30", fontSize: 13 }}>{err}</div>}
+          {err && <div style={{ color: "var(--danger)", fontSize: 13 }}>{err}</div>}
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 4 }}>
             <button type="button" onClick={() => onOpenChange(false)}
-              style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid #E4DFCF", background: "#fff", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "#181A4D" }}>
+              style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid var(--border)", background: "var(--card)", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "var(--foreground)" }}>
               Cancel
             </button>
             <button type="button" onClick={save} disabled={saving}
-              style={{ padding: "7px 16px", borderRadius: 999, border: "none", background: "#181A4D", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
+              style={{ padding: "7px 16px", borderRadius: 999, border: "none", background: "var(--primary)", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700 }}>
               {saving ? "Saving…" : "Add to-do"}
             </button>
           </div>
@@ -3058,10 +3133,10 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
         <span className="de-headarrow">→</span>
         <span className="de-headdate">Month</span>
       </div>
-      <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 27, fontWeight: 700, color: "#181A4D", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
+      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
         Covered This Month
       </div>
-      <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 14, color: "#20201C", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
+      <p style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
         An overview of what came up continually over the month. Use this recap to help plan a few of your studies and workspaces.
       </p>
 
@@ -3073,18 +3148,18 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
         </div>
         <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <button type="button" className="mcal-add-btn" onClick={() => { setTodoDate(isoDate(todayD)); setTodoOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid #181A4D", background: "#fff", color: "#181A4D", fontFamily: "'Poppins',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--card)", color: "var(--foreground)", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New To-Do
           </button>
           <button type="button" className="mcal-add-btn" onClick={() => { setAddDate(isoDate(todayD)); setAddOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid #181A4D", background: "#181A4D", color: "#fff", fontFamily: "'Poppins',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--primary)", color: "#fff", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New Event
           </button>
         </div>
       </div>
 
       <div className="mcal-legend">
-        <span><span className="dot" style={{ background: "#DCE07A" }} /> Daily devotional</span>
+        <span><span className="dot" style={{ background: "var(--tint)" }} /> Daily devotional</span>
         <span><span className="dot" style={{ background: "#0F4A42" }} /> Topical devotional</span>
       </div>
 
@@ -3117,7 +3192,7 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
                   <div className="mcal-num">{c.dayNum}</div>
                   {(hasDevo || hasTopical) && (
                     <div className="mcal-dots">
-                      {hasDevo && <span className="d" style={{ background: "#DCE07A" }} />}
+                      {hasDevo && <span className="d" style={{ background: "var(--tint)" }} />}
                       {hasTopical && <span className="d" style={{ background: "#0F4A42" }} />}
                     </div>
                   )}
@@ -3134,7 +3209,7 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
                           style={{
                             display: "inline-flex", alignItems: "center", gap: 4, maxWidth: "100%", overflow: "hidden", whiteSpace: "nowrap",
                             padding: "2px 8px", borderRadius: light ? 6 : 999, background: ev.color,
-                            color: fg, fontFamily: "'Poppins',sans-serif", fontSize: 10, fontWeight: 700,
+                            color: fg, fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 10, fontWeight: 700,
                             cursor: "pointer",
                           }}>
                           <span style={{ width: 6, height: 6, borderRadius: "50%", background: fg, flexShrink: 0, display: "inline-block" }} />
@@ -3150,7 +3225,7 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
                         style={{
                           display: "inline-block", padding: "2px 8px", borderRadius: 999,
                           background: "#8A96E0", color: "#fff",
-                          fontFamily: "'Poppins',sans-serif", fontSize: 10, fontWeight: 700,
+                          fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 10, fontWeight: 700,
                         }}>
                         {todoDueMap.get(c.iso)} to-do{todoDueMap.get(c.iso)! > 1 ? "s" : ""}
                       </span>
@@ -3184,35 +3259,35 @@ export function MonthCalendarView({ templateId, userId }: { templateId: string; 
 // ============================================================================
 
 const WEEK_LIST_CSS = `
-.wlist-wrap{font-family:'Poppins',sans-serif;color:#20201C;}
+.wlist-wrap{font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
 .wlist-nav{display:flex;align-items:center;gap:14px;margin:2px 0 16px;}
-.wlist-nav .title{font-family:'Poppins',sans-serif;font-size:24px;font-weight:700;color:#181A4D;letter-spacing:-0.01em;}
-.wlist-nav button{width:30px;height:30px;border-radius:50%;border:1px solid #E4DFCF;background:#fff;color:#181A4D;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
-.wlist-nav button:hover{border-color:#181A4D;}
+.wlist-nav .title{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:var(--foreground);letter-spacing:-0.01em;}
+.wlist-nav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.wlist-nav button:hover{border-color:var(--foreground);}
 .wlist-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-.wlist-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:#181A4D;background:#fff;border:1px solid #E4DFCF;border-radius:999px;padding:6px 12px;}
+.wlist-legend > span{display:inline-flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;}
 .wlist-legend .dot{width:8px;height:8px;min-width:8px;min-height:8px;border-radius:50%;display:inline-block;flex-shrink:0;}
 .wlist-add-btn{white-space:nowrap;min-width:max-content;flex-shrink:0;}
 .wlist{display:flex;flex-direction:column;gap:10px;}
-.wl-day{background:#fff;border:1px solid #E4DFCF;border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;font-family:'Poppins',sans-serif;}
-.wl-day.today{box-shadow:inset 0 0 0 2px #181A4D;}
-.wl-day.devo{border-left:4px solid #DCE07A;}
-.wl-day.topical{border-right:4px solid #0F4A42;}
+.wl-day{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;font-family:'Plus Jakarta Sans',sans-serif;}
+.wl-day.today{box-shadow:inset 0 0 0 2px var(--foreground);}
+.wl-day.devo{border-left:4px solid var(--accent);}
+.wl-day.topical{border-right:4px solid var(--teal-ink);}
 .wl-date{text-align:center;}
-.wl-date .dow{font-family:'Poppins',sans-serif;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#68655C;font-weight:700;}
-.wl-date .num{font-family:'Poppins',sans-serif;font-size:24px;font-weight:700;color:#181A4D;}
+.wl-date .dow{font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);font-weight:700;}
+.wl-date .num{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:700;color:var(--foreground);}
 .wl-body{display:flex;flex-direction:column;gap:9px;min-width:0;}
 .wl-tags{display:flex;gap:6px;flex-wrap:wrap;}
-.wl-tag{font-family:'Poppins',sans-serif;font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;line-height:1.4;}
+.wl-tag{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;line-height:1.4;}
 .wl-tag .tdot{width:6px;height:6px;min-width:6px;min-height:6px;border-radius:50%;flex-shrink:0;}
-.wl-tag.devo{background:#DCE07A;color:#181A4D;}
+.wl-tag.devo{background:var(--tint);color:var(--foreground);}
 .wl-tag.topical{background:#0F4A42;color:#fff;}
-.wl-tag.empty{background:rgba(32,32,28,0.05);color:#a8a396;font-weight:600;}
-.wl-note{width:100%;border:1px dashed #E4DFCF;border-radius:10px;padding:9px 11px;font-family:'Poppins',sans-serif;font-size:14px;color:#20201C;background:transparent;min-height:34px;}
-.wl-note::placeholder{color:#a8a396;}
+.wl-tag.empty{background:color-mix(in srgb, var(--foreground) 5%, transparent);color:var(--muted-foreground);font-weight:600;}
+.wl-note{width:100%;border:1px dashed var(--border);border-radius:10px;padding:9px 11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--foreground);background:transparent;min-height:34px;}
+.wl-note::placeholder{color:var(--muted-foreground);}
 .wl-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
-.wl-link{font-family:'Poppins',sans-serif;font-size:11.5px;font-weight:600;color:#181A4D;background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;}
-.wl-chip{font-family:'Poppins',sans-serif;font-size:11px;color:#68655C;border:1px solid #E4DFCF;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;}
+.wl-link{font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;font-weight:600;color:var(--foreground);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;}
+.wl-chip{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:var(--muted-foreground);border:1px solid var(--border);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer;}
 @media(max-width:520px){
   .wl-day{grid-template-columns:48px 1fr;padding:14px;}
   .wl-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-end;align-items:center;}
@@ -3336,10 +3411,10 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
         <span className="de-headarrow">→</span>
         <span className="de-headdate">This week</span>
       </div>
-      <div style={{ fontFamily: "'Poppins',sans-serif", fontSize: 27, fontWeight: 700, color: "#181A4D", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
+      <div style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 27, fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.01em", margin: "2px 0 6px" }}>
         Covered This Week
       </div>
-      <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 14, color: "#20201C", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
+      <p style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 14, color: "var(--foreground)", opacity: 0.65, margin: "0 0 18px", maxWidth: 640 }}>
         An overview of what you've covered, worked on, and worked through with the Lord over the course of this week.
       </p>
 
@@ -3351,18 +3426,18 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
         </div>
         <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           <button type="button" className="wlist-add-btn" onClick={() => { setTodoDate(isoDate(todayD)); setTodoOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid #181A4D", background: "#fff", color: "#181A4D", fontFamily: "'Poppins',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--card)", color: "var(--foreground)", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New To-Do
           </button>
           <button type="button" className="wlist-add-btn" onClick={() => { setAddDate(isoDate(todayD)); setAddOpen(true); }}
-            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid #181A4D", background: "#181A4D", color: "#fff", fontFamily: "'Poppins',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
+            style={{ width: "auto", padding: "6px 14px", borderRadius: 999, border: "1px solid var(--foreground)", background: "var(--primary)", color: "#fff", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", minWidth: "max-content", flexShrink: 0 }}>
             + New Event
           </button>
         </div>
       </div>
 
       <div className="wlist-legend">
-        <span><span className="dot" style={{ background: "#DCE07A" }} /> Daily devotional</span>
+        <span><span className="dot" style={{ background: "var(--tint)" }} /> Daily devotional</span>
         <span><span className="dot" style={{ background: "#0F4A42" }} /> Topical devotional</span>
       </div>
 
@@ -3394,12 +3469,12 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
               <div className="wl-body">
                 <div className="wl-tags">
                   {hasDevo ? (
-                    <span className="wl-tag devo"><span className="tdot" style={{ background: "#181A4D" }} />Devotional</span>
+                    <span className="wl-tag devo"><span className="tdot" style={{ background: "var(--primary)" }} />Devotional</span>
                   ) : isPast ? (
                     <span className="wl-tag empty">— not entered</span>
                   ) : null}
                   {topicalName && (
-                    <span className="wl-tag topical"><span className="tdot" style={{ background: "#fff" }} />{topicalName}</span>
+                    <span className="wl-tag topical"><span className="tdot" style={{ background: "var(--card)" }} />{topicalName}</span>
                   )}
                   {(eventsMap.get(isoDate(d)) ?? []).map(ev => {
                     const light = isLightEventBg(ev.color);
@@ -3409,7 +3484,7 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
                       style={{
                         display: "inline-flex", alignItems: "center", gap: 6,
                         padding: "4px 10px", borderRadius: light ? 6 : 999, background: ev.color,
-                        color: fg, fontFamily: "'Poppins',sans-serif", fontSize: 12, fontWeight: 700,
+                        color: fg, fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700,
                         border: "none", cursor: "pointer",
                       }}>
                       <span style={{ width: 7, height: 7, borderRadius: "50%", background: fg, flexShrink: 0, display: "inline-block" }} />
@@ -3422,7 +3497,7 @@ export function WeekListView({ templateId, userId }: { templateId: string; userI
                       style={{
                         display: "inline-flex", alignItems: "center", gap: 6,
                         padding: "4px 10px", borderRadius: 999, background: "#8A96E0",
-                        color: "#fff", fontFamily: "'Poppins',sans-serif", fontSize: 12, fontWeight: 700,
+                        color: "#fff", fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: 12, fontWeight: 700,
                         border: "none", cursor: "pointer",
                       }}
                       title="Open to see these to-dos">
@@ -3598,9 +3673,9 @@ function SectionRichEditor({
         .de-section-doc.is-inline .ws-editor-content{min-height:120px;max-height:42vh;overflow-y:auto;padding-top:8px;}
         @media (min-width:1200px){.de-section-doc.is-inline .ws-editor-content{max-height:56vh;}}
         .de-section-doc.is-collapsed .ws-editor{display:none;}
-        .de-add-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;padding:6px 2px;cursor:pointer;font-family:'Poppins',sans-serif;font-size:14px;line-height:1.45;color:#8a8678;}
-        .de-add-row:hover{color:#6f6b5e;}
-        .de-add-row .plus{width:18px;text-align:center;color:#8a8678;font-size:16px;flex-shrink:0;}
+        .de-add-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;padding:6px 2px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;line-height:1.45;color:var(--muted-foreground);}
+        .de-add-row:hover{color:var(--muted-foreground);}
+        .de-add-row .plus{width:18px;text-align:center;color:var(--muted-foreground);font-size:16px;flex-shrink:0;}
       `}</style>
       <WorkspaceEditor
         key={entryKey}

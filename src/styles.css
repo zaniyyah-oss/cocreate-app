@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --color-navy: var(--navy);
   --color-fire: var(--fire);
@@ -45,7 +45,7 @@
 }
 
 :root {
-  /* CoCreate brand tokens */
+  /* CoCreate brand tokens (fixed, not themed) */
   --navy: #181A4D;
   --fire: #FF340C;
   --periwinkle: #8A96E0;
@@ -58,41 +58,120 @@
   --cream: #FBF8ED;
   --ink: #20201C;
   --muted-brand: #8A8678;
+}
 
-  /* Semantic mapping — cream surface, ink text */
-  --background: #FBF8ED;
-  --foreground: #20201C;
+/* ───────────────────────── App skins ─────────────────────────
+   A skin is a set of token blocks keyed by data-skin + data-mode on <html>
+   (set by src/lib/theme.ts). Each block only redefines semantic tokens, so a
+   new skin is one more group of blocks below. Only "default" ships today.
+   :root carries Default/White so pages render correctly before the
+   attributes are applied. */
+:root,
+html[data-skin="default"][data-mode="white"] {
+  --background: #F7F8FA;
+  --foreground: #181A4D;
   --card: #FFFFFF;
-  --card-foreground: #20201C;
+  --card-foreground: #181A4D;
   --primary: #181A4D;
-  --primary-foreground: #FBF8ED;
-  --secondary: #FBF8ED;
-  --secondary-foreground: #20201C;
-  --muted: #F1EDDD;
-  --muted-foreground: #8A8678;
-  --accent: #FFAE00;
-  --accent-foreground: #20201C;
-  --border: rgba(32, 32, 28, 0.10);
-  --input: rgba(32, 32, 28, 0.12);
+  --primary-foreground: #F7F8FA;
+  --secondary: #EEF0F5;
+  --secondary-foreground: #181A4D;
+  --muted: #EEF0F5;
+  --muted-foreground: #6B6F85;
+  --accent: #FFD23F;
+  --accent-foreground: #181A4D;
+  --border: #E3E5EC;
+  --input: #D5D8E2;
   --ring: #8A96E0;
-  --destructive: #FF340C;
-  --destructive-foreground: #FBF8ED;
-  --document-study: oklch(0.91 0.10 85);
-  --document-study-foreground: oklch(0.36 0.07 70);
-  --document-folder: color-mix(in oklab, var(--teal) 8%, var(--card));
+  --destructive: #B3261E;
+  --destructive-foreground: #FFFFFF;
+  --highlight: rgba(255, 210, 63, .55);
+  --underline: #F26B2A;
+  /* supporting tokens */
+  --tint: var(--highlight);            /* soft selected / active fill */
+  --nav-active-bg: var(--highlight);
+  --nav-active-fg: var(--foreground);
+  --pastel-mix: 100%;                  /* how strongly pastel fills show */
+  --accent-ink: #855B00;               /* accent used as text */
+  --teal-ink: #0F4A42;
+  --olive: #C9D18A;
+  --olive-ink: #586319;
+  --peri-ink: #4752B3;
+  --blush-ink: #A63D58;
+  --danger: #B3261E;
+  --danger-bg: #B3261E;
+  --note-line: #C9D18A;                /* notes */
+  --prompt-line: #EFA6B2;              /* questions / prompts */
+  color-scheme: light;
+}
+html[data-skin="default"][data-mode="offwhite"] {
+  --background: #F6F4EF;
+  --primary-foreground: #F6F4EF;
+  --secondary: #EEEBE3;
+  --muted: #EEEBE3;
+  --muted-foreground: #6E6C78;
+  --border: #E6E2D8;
+  --input: #D9D4C7;
+}
+html[data-skin="default"][data-mode="night"] {
+  --background: #0D0F2E;
+  --foreground: #EEF0F8;
+  --card: #181A4D;
+  --card-foreground: #EEF0F8;
+  --primary: #23266B;
+  --primary-foreground: #EEF0F8;
+  --secondary: #1F2259;
+  --secondary-foreground: #EEF0F8;
+  --muted: #1F2259;
+  --muted-foreground: #9AA0C6;
+  --border: #262A63;
+  --input: #343979;
+  --ring: #A9B3F0;
+  --destructive: #C73A31;
+  --highlight: rgba(255, 210, 63, .35);
+  --underline: #FF8A4C;
+  --tint: rgba(255, 255, 255, .10);
+  --nav-active-bg: rgba(255, 255, 255, .08);
+  --nav-active-fg: #FFD23F;
+  --pastel-mix: 30%;
+  --accent-ink: #FFD23F;
+  --teal-ink: #7FD1C3;
+  --olive: #5C6340;
+  --olive-ink: #C9D18A;
+  --peri-ink: #AEB7F2;
+  --blush-ink: #EFA6B2;
+  --danger: #FF9B8F;
+  --danger-bg: #B3261E;
+  color-scheme: dark;
+}
+/* Text sitting on a user-picked highlight or cell colour stays dark. */
+html[data-mode="night"] .ws-editor-content mark,
+html[data-mode="night"] .ws-editor-content td[style*="background"],
+html[data-mode="night"] .ws-editor-content th[style*="background"] { color: #181A4D; }
+/* Text the writer coloured navy or ink would vanish on a night card, so it follows the page ink. */
+html[data-mode="night"] .ws-editor-content span[style*="color: #181A4D" i],
+html[data-mode="night"] .ws-editor-content span[style*="color: rgb(24, 26, 77)"],
+html[data-mode="night"] .ws-editor-content span[style*="color: #20201C" i],
+html[data-mode="night"] .ws-editor-content span[style*="color: rgb(32, 32, 28)"] { color: var(--foreground) !important; }
+html[data-mode="night"] .ws-editor-content mark span[style*="color"] { color: #181A4D !important; }
+
+:root {
+  --document-study: color-mix(in srgb, #F3DFA0 var(--pastel-mix), var(--card));
+  --document-study-foreground: var(--accent-ink);
+  --document-folder: color-mix(in oklab, var(--teal-ink) 10%, var(--card));
   --document-book: var(--teal);
-  --document-book-foreground: var(--card);
-  --document-topic: color-mix(in oklab, var(--periwinkle) 20%, var(--card));
-  --document-tag: color-mix(in oklab, var(--blush) 20%, var(--card));
-  --study-log-note: var(--lime);
-  --study-log-question: var(--blush);
-  --study-log-word: var(--amber);
-  --study-log-note-fill: var(--light-green);
+  --document-book-foreground: #FFFFFF;
+  --document-topic: color-mix(in oklab, var(--periwinkle) 22%, var(--card));
+  --document-tag: color-mix(in oklab, var(--blush) 22%, var(--card));
+  --study-log-note: var(--note-line);
+  --study-log-question: var(--prompt-line);
+  --study-log-word: var(--accent);
+  --study-log-note-fill: color-mix(in srgb, #DCE07A var(--pastel-mix), var(--card));
   --study-log-question-fill: var(--document-tag);
   --study-log-word-fill: var(--document-study);
 }
 
-.study-log { margin-top: 40px; border-top: 1px solid var(--border); padding-top: 24px; color: var(--primary); }
+.study-log { margin-top: 40px; border-top: 1px solid var(--border); padding-top: 24px; color: var(--foreground); }
 .study-log-title { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .study-log-title h2 { font-size: 20px; font-weight: 600; margin: 0; }
 .study-log-title > span, .study-log-category h3 > span:last-child { color: var(--muted-foreground); font-size: 12px; }
@@ -113,7 +192,7 @@
 .study-log-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .study-log-expand { flex: 1; min-width: 0; justify-content: flex-start; height: auto; padding: 6px 0; }
 .study-log-quote { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; text-align: left; }
-.study-log-number { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; background: var(--study-log-fill); color: var(--primary); font-size: 10px; font-weight: 700; }
+.study-log-number { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 50%; background: var(--study-log-fill); color: var(--foreground); font-size: 10px; font-weight: 700; }
 .study-log-meta { font-size: 10.5px; color: var(--muted-foreground); margin: 2px 0 6px; }
 .study-log-body { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
 .study-log-body p { margin: 0; }.study-log-body ul { padding-left: 20px; list-style: disc; margin: 4px 0; }
@@ -149,11 +228,11 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
-.ws-props .ws-chip { background: var(--document-folder); color: var(--teal); }
+.ws-props .ws-chip { background: var(--document-folder); color: var(--teal-ink); }
 .ws-props .ws-chip.study { background: var(--document-study); color: var(--document-study-foreground); }
 .ws-props .doc-property-book { background: var(--document-book); color: var(--document-book-foreground); }
-.ws-props .doc-property-topic { background: var(--document-topic); color: var(--primary); }
-.ws-props .ws-tag { background: var(--document-tag); color: var(--primary); }
+.ws-props .doc-property-topic { background: var(--document-topic); color: var(--foreground); }
+.ws-props .ws-tag { background: var(--document-tag); color: var(--foreground); }
 .ws-props .doc-property-add,
 .ws-props .tp-wrap > .doc-property-add,
 .ws-props .ws-tagms-btn { background: var(--card); border-color: var(--border) !important; color: var(--muted-foreground); }
@@ -209,6 +288,12 @@
   --cs-periwinkle: #8A96E0;
   --cs-blush: #E990A2;
   --cs-overlay: rgba(10, 14, 36, 0.32);
+  /* Legacy semantic tokens, pinned so app skins never reach content pages. */
+  --background: #FBF8ED; --foreground: #20201C; --card: #FFFFFF; --card-foreground: #20201C;
+  --primary: #181A4D; --primary-foreground: #FBF8ED; --secondary: #FBF8ED; --secondary-foreground: #20201C;
+  --muted: #F1EDDD; --muted-foreground: #8A8678; --accent: #FFAE00; --accent-foreground: #20201C;
+  --border: rgba(32, 32, 28, 0.10); --input: rgba(32, 32, 28, 0.12); --ring: #8A96E0; --destructive: #FF340C;
+  color-scheme: light;
   --cs-font-head: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --cs-font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   background: var(--cs-bg);
@@ -217,3 +302,6 @@
   font-style: normal;
 }
 .content-site * { font-style: normal; }
+
+/* All-caps labels are always the sans, tracked out. */
+.eyebrow { font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); }

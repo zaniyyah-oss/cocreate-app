@@ -146,89 +146,89 @@ function BookDetail() {
 
   return (
     <AppShell>
-      <div style={{ background: "#FBF8ED", minHeight: "100vh", width: "100%" }}>
+      <div style={{ background: "var(--background)", minHeight: "100vh", width: "100%" }}>
         <style>{`
-          .rb-wrap{max-width:1280px;margin:0 auto;padding:28px 32px 96px;font-family:'Poppins',sans-serif;color:#20201C;}
+          .rb-wrap{max-width:1280px;margin:0 auto;padding:28px 32px 96px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
           .rb-nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
-          .rb-back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#0F4A42;font-weight:800;text-decoration:none;background:#fff;border:1.5px solid #ECE4CE;border-radius:999px;padding:8px 14px;}
-          .rb-back:hover{border-color:#FFAE00;color:#0a332d;}
-          .rb-card.focus{border-color:#FFAE00;box-shadow:0 0 0 3px rgba(255,174,0,.18);}
+          .rb-back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--teal-ink);font-weight:800;text-decoration:none;background:var(--card);border:1.5px solid var(--border);border-radius:999px;padding:8px 14px;}
+          .rb-back:hover{border-color:var(--accent);color:var(--teal-ink);}
+          .rb-card.focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,174,0,.18);}
           .rb-tag{
             display:inline-flex;align-items:center;margin:28px 0 14px;
-            background:#FFAE00;color:#20201C;font-size:12px;font-weight:800;
-            padding:8px 16px;border-radius:12px;letter-spacing:.08em;text-transform:uppercase;
+            background:var(--accent);color:var(--accent-foreground);font-size:12px;font-weight:800;
+            padding:8px 16px;border-radius:12px;letter-spacing:0.12em;text-transform:uppercase;
           }
-          .rb-h1{font-family:'Archivo Black','Poppins',sans-serif;font-size:56px;line-height:1;letter-spacing:-.02em;margin:6px 0 12px;color:#20201C;}
-          .rb-count{font-size:15px;color:#6b6a60;margin-bottom:32px;}
+          .rb-h1{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:56px;line-height:1;letter-spacing:-.02em;margin:6px 0 12px;color:var(--foreground);}
+          .rb-count{font-size:15px;color:var(--muted-foreground);margin-bottom:32px;}
           .rb-empty{
-            background:#fff;border:1.5px dashed #ECE4CE;border-radius:16px;padding:44px 24px;
-            text-align:center;color:#6b6a60;font-size:15px;max-width:640px;
+            background:var(--card);border:1.5px dashed var(--border);border-radius:16px;padding:44px 24px;
+            text-align:center;color:var(--muted-foreground);font-size:15px;max-width:640px;
           }
           .rb-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
           @media (max-width:1024px){.rb-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
           @media (max-width:700px){.rb-list{grid-template-columns:1fr;}}
           .rb-card{
-            background:#fff;border:1.5px solid #ECE4CE;border-radius:16px;padding:20px 22px;
+            background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:20px 22px;
             display:flex;flex-direction:column;gap:10px;
           }
           .rb-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
           .rb-pills{display:flex;flex-wrap:wrap;gap:6px;}
           .rb-pill{
             font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;
-            letter-spacing:.06em;text-transform:uppercase;
+            letter-spacing:0.12em;text-transform:uppercase;
           }
-          .rb-pill.daily{background:#DCE07A;color:#20201C;}
+          .rb-pill.daily{background:var(--tint);color:var(--foreground);}
           .rb-pill.topic{background:#0F4A42;color:#fff;}
           .rb-focus{
-            display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #ECE4CE;
-            color:#4a4a44;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;
+            display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--border);
+            color:var(--foreground);font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;
             text-decoration:none;
           }
-          .rb-focus:hover{border-color:#FFAE00;color:#20201C;}
+          .rb-focus:hover{border-color:var(--accent);color:var(--foreground);}
           .rb-focus svg{width:12px;height:12px;}
-          .rb-title{font-family:'Archivo Black','Poppins',sans-serif;font-size:20px;line-height:1.2;margin:4px 0 0;color:#20201C;}
-          .rb-meta{font-size:13px;color:#8a8879;font-weight:600;}
+          .rb-title{font-family:'Archivo Black','Plus Jakarta Sans',sans-serif;font-size:20px;line-height:1.2;margin:4px 0 0;color:var(--foreground);}
+          .rb-meta{font-size:13px;color:var(--muted-foreground);font-weight:600;}
           .rb-note{
-            width:100%;min-height:96px;resize:vertical;border:1px solid transparent;background:#FBF8ED;
-            border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;line-height:1.55;color:#20201C;
+            width:100%;min-height:96px;resize:vertical;border:1px solid transparent;background:var(--background);
+            border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;line-height:1.55;color:var(--foreground);
             transition:border-color .15s ease;
           }
-          .rb-note:hover{border-color:#ECE4CE;}
-          .rb-note:focus{outline:none;border-color:#FFAE00;background:#fff;}
-          .rb-note-lbl{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8a8879;margin-top:2px;}
-          .rb-note-status{font-size:11px;color:#8a8879;height:14px;}
+          .rb-note:hover{border-color:var(--border);}
+          .rb-note:focus{outline:none;border-color:var(--accent);background:var(--card);}
+          .rb-note-lbl{font-size:10.5px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin-top:2px;}
+          .rb-note-status{font-size:11px;color:var(--muted-foreground);height:14px;}
           .rb-topics{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
           .rb-topic-add{
             font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;
-            border:1.5px dashed #ECE4CE;background:transparent;color:#8a8879;cursor:pointer;
+            border:1.5px dashed var(--border);background:transparent;color:var(--muted-foreground);cursor:pointer;
           }
-          .rb-topic-add:hover{border-color:#FFAE00;color:#20201C;}
+          .rb-topic-add:hover{border-color:var(--accent);color:var(--foreground);}
           .rb-topic-picker{
             position:relative;
           }
           .rb-topic-menu{
-            position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:#fff;
-            border:1.5px solid #ECE4CE;border-radius:12px;padding:8px;min-width:220px;max-height:280px;overflow:auto;
+            position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--card);
+            border:1.5px solid var(--border);border-radius:12px;padding:8px;min-width:220px;max-height:280px;overflow:auto;
             box-shadow:0 8px 24px rgba(0,0,0,.08);
           }
           .rb-topic-opt{
             display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
             padding:8px 10px;border-radius:8px;border:none;background:transparent;cursor:pointer;
-            font-family:inherit;font-size:13px;color:#20201C;text-align:left;
+            font-family:inherit;font-size:13px;color:var(--foreground);text-align:left;
           }
-          .rb-topic-opt:hover{background:#FBF8ED;}
-          .rb-topic-opt.on{background:#FFF4D6;font-weight:700;}
+          .rb-topic-opt:hover{background:var(--background);}
+          .rb-topic-opt.on{background:color-mix(in srgb, #FFF4D6 var(--pastel-mix), var(--card));font-weight:700;}
           .rb-chip-x{
             background:transparent;border:none;color:inherit;font-size:14px;cursor:pointer;
             padding:0 0 0 4px;line-height:1;
           }
           .rb-filter{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 24px;}
-          .rb-filter-lbl{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8a8879;}
+          .rb-filter-lbl{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
           .rb-filter-chips{display:flex;flex-wrap:wrap;gap:6px;}
-          .rb-fchip{font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid #ECE4CE;background:#fff;color:#4a4a44;cursor:pointer;font-family:inherit;}
-          .rb-fchip:hover{border-color:#FFAE00;color:#20201C;}
-          .rb-fchip.on{background:#0F4A42;color:#fff;border-color:#0F4A42;}
-          .rb-fchip.clear{border-style:dashed;color:#8a8879;text-transform:none;letter-spacing:0;}
+          .rb-fchip{font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;letter-spacing:0.12em;text-transform:uppercase;border:1.5px solid var(--border);background:var(--card);color:var(--foreground);cursor:pointer;font-family:inherit;}
+          .rb-fchip:hover{border-color:var(--accent);color:var(--foreground);}
+          .rb-fchip.on{background:#0F4A42;color:#fff;border-color:var(--teal-ink);}
+          .rb-fchip.clear{border-style:dashed;color:var(--muted-foreground);text-transform:none;letter-spacing:0;}
         `}</style>
 
         <div className="rb-wrap">
@@ -380,7 +380,7 @@ function EntryCard({
       </div>
       <h3 className="rb-title">{entry.entry_title || entry.scripture_reference || "Untitled study"}</h3>
       <div className="rb-meta">edited {fmtDate(entry.entry_date)}</div>
-      {preview && <p style={{ fontSize: 14, lineHeight: 1.55, color: "#4a4a44", margin: "8px 0 0" }}>{preview}</p>}
+      {preview && <p style={{ fontSize: 14, lineHeight: 1.55, color: "var(--foreground)", margin: "8px 0 0" }}>{preview}</p>}
     </Link>
   );
 }

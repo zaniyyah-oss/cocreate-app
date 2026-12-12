@@ -1,3 +1,4 @@
+import { isPickableColor } from "@/lib/brand-palette";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -165,9 +166,9 @@ export function RecurringTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px] max-h-[88vh] overflow-y-auto" style={{ fontFamily: "'Poppins',sans-serif" }}>
+      <DialogContent className="sm:max-w-[480px] max-h-[88vh] overflow-y-auto" style={{ fontFamily: "'Plus Jakarta Sans',sans-serif" }}>
         <DialogHeader>
-          <DialogTitle style={{ color: "#181A4D", fontWeight: 700 }}>
+          <DialogTitle style={{ color: "var(--foreground)", fontWeight: 700 }}>
             {isEdit
               ? kind === "event" ? "Edit recurring event" : "Edit recurring task"
               : "New recurring item"}
@@ -176,12 +177,12 @@ export function RecurringTaskDialog({
 
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {occDate && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: 12, borderRadius: 12, background: "#F6F3EA", border: "1px solid #E4DFCF" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: 12, borderRadius: 12, background: "var(--background)", border: "1px solid var(--border)" }}>
               <label style={{ display: "flex", flexDirection: "column", gap: 6, ...LABEL }}>
                 This occurrence's date
                 <input type="date" value={occNewDate} onChange={e => setOccNewDate(e.target.value)} style={FIELD} />
               </label>
-              <div style={{ fontSize: 11.5, color: "#8a8678" }}>
+              <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>
                 Change the date or time below, then choose “Just this one” to move only this occurrence.
               </div>
             </div>
@@ -195,9 +196,9 @@ export function RecurringTaskDialog({
                   <button key={k} type="button" onClick={() => setKind(k)}
                     style={{
                       padding: "10px 12px", borderRadius: 10,
-                      border: active ? "2px solid #181A4D" : "1px solid #E4DFCF",
-                      background: active ? "#181A4D" : "#fff",
-                      color: active ? "#DCE07A" : "#181A4D",
+                      border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
+                      background: active ? "var(--primary)" : "var(--card)",
+                      color: active ? "var(--accent)" : "var(--foreground)",
                       cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700,
                     }}>
                     {lbl}
@@ -205,7 +206,7 @@ export function RecurringTaskDialog({
                 );
               })}
             </div>
-            <div style={{ fontSize: 11.5, color: "#8a8678" }}>
+            <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>
               {kind === "event"
                 ? "Events show on the calendar timeline at their scheduled time."
                 : "Tasks show in your repeating list with a checkbox to tick off."}
@@ -228,8 +229,8 @@ export function RecurringTaskDialog({
                     style={{
                       display: "flex", alignItems: "center", gap: 6,
                       padding: "6px 10px", borderRadius: 999,
-                      border: "1px solid #E4DFCF", background: "#fff", cursor: "pointer",
-                      fontFamily: "inherit", fontSize: 12, fontWeight: 600, color: "#181A4D",
+                      border: "1px solid var(--border)", background: "var(--card)", cursor: "pointer",
+                      fontFamily: "inherit", fontSize: 12, fontWeight: 600, color: "var(--foreground)",
                     }}>
                     <span style={{ width: 10, height: 10, borderRadius: 999, background: c.color }} />
                     {c.label}
@@ -249,9 +250,9 @@ export function RecurringTaskDialog({
                   <button key={f} type="button" onClick={() => setFrequency(f)}
                     style={{
                       padding: "10px 12px", borderRadius: 10,
-                      border: active ? "2px solid #181A4D" : "1px solid #E4DFCF",
-                      background: active ? "#181A4D" : "#fff",
-                      color: active ? "#DCE07A" : "#181A4D",
+                      border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
+                      background: active ? "var(--primary)" : "var(--card)",
+                      color: active ? "var(--accent)" : "var(--foreground)",
                       cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700,
                     }}>
                     {RECURRENCE_LABEL[f]}
@@ -271,9 +272,9 @@ export function RecurringTaskDialog({
                     <button key={i} type="button" onClick={() => setWeekdays(w => toggle(w, i))}
                       style={{
                         minWidth: 46, padding: "8px 6px", borderRadius: 999,
-                        border: active ? "2px solid #181A4D" : "1px solid #E4DFCF",
-                        background: active ? "#181A4D" : "#fff",
-                        color: active ? "#DCE07A" : "#181A4D",
+                        border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
+                        background: active ? "var(--primary)" : "var(--card)",
+                        color: active ? "var(--accent)" : "var(--foreground)",
                         cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700,
                       }}>
                       {lbl}
@@ -282,7 +283,7 @@ export function RecurringTaskDialog({
                 })}
               </div>
               {frequency === "biweekly" && (
-                <div style={{ fontSize: 11.5, color: "#8a8678" }}>
+                <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>
                   Repeats every other week, counting from the start date's week.
                 </div>
               )}
@@ -297,9 +298,9 @@ export function RecurringTaskDialog({
                     <button key={d} type="button" onClick={() => setMonthDays(m => toggle(m, d))}
                       style={{
                         padding: "7px 0", borderRadius: 8,
-                        border: active ? "2px solid #181A4D" : "1px solid #E4DFCF",
-                        background: active ? "#181A4D" : "#fff",
-                        color: active ? "#DCE07A" : "#181A4D",
+                        border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
+                        background: active ? "var(--primary)" : "var(--card)",
+                        color: active ? "var(--accent)" : "var(--foreground)",
                         cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700,
                       }}>
                       {d}
@@ -307,7 +308,7 @@ export function RecurringTaskDialog({
                   );
                 })}
               </div>
-              <div style={{ fontSize: 11.5, color: "#8a8678" }}>
+              <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>
                 {frequency === "quarterly"
                   ? "Repeats every 3 months from the start month. Days past the end of a short month land on its last day."
                   : "Days past the end of a short month land on its last day."}
@@ -340,13 +341,13 @@ export function RecurringTaskDialog({
           <div>
             <div style={{ ...LABEL, marginBottom: 6 }}>Color</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {RECURRING_COLORS.map(sw => {
+              {RECURRING_COLORS.filter(isPickableColor).map(sw => {
                 const active = color === sw.value;
                 return (
                   <button key={sw.value} type="button" aria-label={sw.name} onClick={() => setColor(sw.value)}
                     style={{
                       width: 28, height: 28, borderRadius: 999, background: sw.value, cursor: "pointer",
-                      border: active ? "2px solid #181A4D" : "1px solid #E4DFCF",
+                      border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
                       boxShadow: active ? "0 0 0 2px #fff inset" : "none",
                     }} />
                 );
@@ -376,54 +377,54 @@ export function RecurringTaskDialog({
 
           {ask && (
             <div role="alertdialog" aria-label={ask === "delete" ? "Delete which occurrences?" : "Apply changes to?"}
-              style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, borderRadius: 14, background: ask === "delete" ? "#FFF1EF" : "#F6F3EA", border: `1.5px solid ${ask === "delete" ? "#F3B4AC" : "#E4DFCF"}` }}>
-              <div style={{ fontWeight: 700, color: "#181A4D", fontSize: 14 }}>
+              style={{ display: "flex", flexDirection: "column", gap: 10, padding: 14, borderRadius: 14, background: ask === "delete" ? "color-mix(in srgb, #FFF1EF var(--pastel-mix), var(--card))" : "var(--background)", border: `1.5px solid ${ask === "delete" ? "#F3B4AC" : "var(--border)"}` }}>
+              <div style={{ fontWeight: 700, color: "var(--foreground)", fontSize: 14 }}>
                 {ask === "delete"
                   ? occDate ? `Delete this recurring ${kind}?` : `Delete this recurring ${kind} and all of its occurrences?`
                   : "Save changes to…"}
               </div>
               {ask === "save" && (
-                <div style={{ fontSize: 11.5, color: "#8a8678" }}>“Just this one” moves this occurrence to the date and time above. “All” updates the whole series.</div>
+                <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>“Just this one” moves this occurrence to the date and time above. “All” updates the whole series.</div>
               )}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {occDate && (
                   <button type="button" disabled={saving || deleting}
                     onClick={() => { void (ask === "delete" ? deleteThisOne() : saveThisOne()); }}
-                    style={{ padding: "9px 14px", borderRadius: 999, border: "none", background: ask === "delete" ? "#FF3B30" : "#181A4D", color: "#fff", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 13 }}>
+                    style={{ padding: "9px 14px", borderRadius: 999, border: "none", background: ask === "delete" ? "var(--danger-bg)" : "var(--primary)", color: "#fff", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 13 }}>
                     Just this one
                   </button>
                 )}
                 <button type="button" disabled={saving || deleting}
                   onClick={() => { void (ask === "delete" ? remove() : save()); }}
-                  style={{ padding: "9px 14px", borderRadius: 999, border: `1.5px solid ${ask === "delete" ? "#FF3B30" : "#181A4D"}`, background: "#fff", color: ask === "delete" ? "#FF3B30" : "#181A4D", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 13 }}>
+                  style={{ padding: "9px 14px", borderRadius: 999, border: `1.5px solid ${ask === "delete" ? "var(--danger)" : "var(--foreground)"}`, background: "var(--card)", color: ask === "delete" ? "var(--danger)" : "var(--foreground)", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 13 }}>
                   {occDate ? "All occurrences" : "Delete"}
                 </button>
                 <button type="button" onClick={() => setAsk(null)}
-                  style={{ padding: "9px 14px", borderRadius: 999, border: "1px solid #E4DFCF", background: "#fff", color: "#181A4D", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13 }}>
+                  style={{ padding: "9px 14px", borderRadius: 999, border: "1px solid var(--border)", background: "var(--card)", color: "var(--foreground)", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, fontSize: 13 }}>
                   Cancel
                 </button>
               </div>
             </div>
           )}
 
-          {err && <div style={{ color: "#FF3B30", fontSize: 13 }}>{err}</div>}
+          {err && <div style={{ color: "var(--danger)", fontSize: 13 }}>{err}</div>}
 
           <div style={{ display: "flex", gap: 8, justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
             <div>
               {isEdit && (
                 <button type="button" onClick={() => setAsk("delete")} disabled={deleting || saving}
-                  style={{ padding: "10px 16px", borderRadius: 999, border: "1.5px solid #FF3B30", background: "#fff", color: "#FF3B30", cursor: deleting ? "wait" : "pointer", fontFamily: "inherit", fontWeight: 700 }}>
+                  style={{ padding: "10px 16px", borderRadius: 999, border: "1.5px solid var(--danger)", background: "var(--card)", color: "var(--danger)", cursor: deleting ? "wait" : "pointer", fontFamily: "inherit", fontWeight: 700 }}>
                   {deleting ? "Deleting…" : "Delete"}
                 </button>
               )}
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" onClick={() => onOpenChange(false)}
-                style={{ padding: "10px 16px", borderRadius: 999, border: "1px solid #E4DFCF", background: "#fff", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, color: "#181A4D" }}>
+                style={{ padding: "10px 16px", borderRadius: 999, border: "1px solid var(--border)", background: "var(--card)", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, color: "var(--foreground)" }}>
                 Cancel
               </button>
               <button type="button" onClick={() => (occDate ? setAsk("save") : save())} disabled={saving || deleting}
-                style={{ padding: "10px 18px", borderRadius: 999, border: "none", background: "#181A4D", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontWeight: 700 }}>
+                style={{ padding: "10px 18px", borderRadius: 999, border: "none", background: "var(--primary)", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontWeight: 700 }}>
                 {saving ? "Saving…" : isEdit ? "Save changes" : "Create task"}
               </button>
             </div>

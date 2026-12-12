@@ -411,17 +411,17 @@ export function RichTextField({
         .rtf-wrap{display:flex;flex-direction:column;gap:0;}
         .rtf-toolbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-height:0;opacity:0;overflow:hidden;pointer-events:none;transition:max-height .18s ease, opacity .18s ease, margin-bottom .18s ease;margin-bottom:0;}
         .rtf-toolbar.is-visible{max-height:60px;opacity:1;pointer-events:auto;margin-bottom:6px;}
-        .rtf-btn{font-family:inherit;font-size:12px;line-height:1;padding:5px 9px;border-radius:6px;border:1px solid rgba(24,26,77,0.15);background:#fff;color:#181A4D;cursor:pointer;transition:background .12s ease;}
-        .rtf-btn:hover{background:#FBF8ED;}
-        .rtf-sep{width:1px;height:16px;background:rgba(24,26,77,0.15);margin:0 4px;}
-        .rtf-editor{width:100%;min-height:96px;outline:none;font:inherit;color:inherit;line-height:1.5;padding:6px 0 9px;border-bottom:1px solid rgba(24,26,77,0.12);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;resize:vertical;overflow:auto;}
-        .rtf-editor:focus{border-bottom-color:#181A4D;}
-        .rtf-editor:empty::before{content:attr(data-placeholder);color:#20201C;opacity:0.35;pointer-events:none;}
+        .rtf-btn{font-family:inherit;font-size:12px;line-height:1;padding:5px 9px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--foreground);cursor:pointer;transition:background .12s ease;}
+        .rtf-btn:hover{background:var(--background);}
+        .rtf-sep{width:1px;height:16px;background:color-mix(in srgb, var(--foreground) 15%, transparent);margin:0 4px;}
+        .rtf-editor{width:100%;min-height:96px;outline:none;font:inherit;color:inherit;line-height:1.5;padding:6px 0 9px;border-bottom:1px solid var(--border);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;resize:vertical;overflow:auto;}
+        .rtf-editor:focus{border-bottom-color:var(--foreground);}
+        .rtf-editor:empty::before{content:attr(data-placeholder);color:var(--foreground);opacity:0.35;pointer-events:none;}
         .rtf-editor ul{list-style:disc;padding-left:22px;margin:4px 0;}
         .rtf-editor ol{list-style:decimal;padding-left:22px;margin:4px 0;}
         .rtf-editor p{margin:0 0 4px;}
         .rtf-editor img{max-width:100%;height:auto;border-radius:10px;margin:6px 0;display:block;}
-        .rtf-err{font-size:11px;color:#b3261e;}
+        .rtf-err{font-size:11px;color:var(--danger);}
       ` }} />
 
     </div>

@@ -16,39 +16,39 @@ type StudyRow = { id: string; title: string; updated_at: string; folder_id: stri
 
 const CSS = `
 .rsl-list{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;}
-.rsl-row{display:flex;align-items:center;gap:10px;width:100%;background:#FBF8ED;border:1px solid rgba(24,26,77,0.10);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font-family:'Poppins',sans-serif;}
-.rsl-row:hover{border-color:#181A4D;}
+.rsl-row{display:flex;align-items:center;gap:10px;width:100%;background:var(--background);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font-family:'Plus Jakarta Sans',sans-serif;}
+.rsl-row:hover{border-color:var(--foreground);}
 .rsl-wrap{position:relative;}
 .rsl-wrap .rsl-row{padding-right:64px;}
-.rsl-hide{position:absolute;right:30px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-family:'Poppins',sans-serif;font-size:11.5px;color:#8a8678;padding:4px 6px;border-radius:6px;opacity:0;transition:opacity .15s;}
+.rsl-hide{position:absolute;right:30px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:11.5px;color:var(--muted-foreground);padding:4px 6px;border-radius:6px;opacity:0;transition:opacity .15s;}
 .rsl-wrap:hover .rsl-hide,.rsl-hide:focus-visible{opacity:1;}
-.rsl-hide:hover{color:#181A4D;background:rgba(24,26,77,0.06);}
+.rsl-hide:hover{color:var(--foreground);background:color-mix(in srgb, var(--foreground) 6%, transparent);}
 @media (hover:none){.rsl-hide{opacity:.7;}}
-.rsl-ico{flex-shrink:0;color:#181A4D;display:inline-flex;}
+.rsl-ico{flex-shrink:0;color:var(--foreground);display:inline-flex;}
 .rsl-txt{flex:1;min-width:0;}
-.rsl-title{font-size:14px;font-weight:600;color:#181A4D;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.rsl-sub{font-size:12px;color:#6f6b5e;margin-top:2px;}
-.rsl-chev{flex-shrink:0;color:#181A4D;opacity:0.6;font-size:16px;}
-.rsl-empty{font-size:12.5px;color:#8a8678;margin:0 0 10px;}
-.rsl-lead{display:flex;align-items:center;gap:10px;padding:6px 2px;margin:0 0 6px;background:none;border:none;cursor:pointer;font-family:'Poppins',sans-serif;font-size:14px;line-height:1.45;color:#8a8678;text-align:left;}
-.rsl-lead:hover{color:#6f6b5e;}
-.rsl-lead .plus{width:18px;text-align:center;color:#8a8678;font-size:16px;flex-shrink:0;}
+.rsl-title{font-size:14px;font-weight:600;color:var(--foreground);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rsl-sub{font-size:12px;color:var(--muted-foreground);margin-top:2px;}
+.rsl-chev{flex-shrink:0;color:var(--foreground);opacity:0.6;font-size:16px;}
+.rsl-empty{font-size:12.5px;color:var(--muted-foreground);margin:0 0 10px;}
+.rsl-lead{display:flex;align-items:center;gap:10px;padding:6px 2px;margin:0 0 6px;background:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;line-height:1.45;color:var(--muted-foreground);text-align:left;}
+.rsl-lead:hover{color:var(--muted-foreground);}
+.rsl-lead .plus{width:18px;text-align:center;color:var(--muted-foreground);font-size:16px;flex-shrink:0;}
 .rsl-actions{display:flex;gap:8px;flex-wrap:wrap;}
-.rsl-pill{background:transparent;border:1px dashed rgba(24,26,77,0.35);color:#181A4D;border-radius:999px;padding:7px 14px;font-family:'Poppins',sans-serif;font-weight:600;font-size:12.5px;cursor:pointer;}
-.rsl-pill:hover{border-style:solid;border-color:#181A4D;}
+.rsl-pill{background:transparent;border:1px dashed color-mix(in srgb, var(--foreground) 35%, transparent);color:var(--foreground);border-radius:999px;padding:7px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12.5px;cursor:pointer;}
+.rsl-pill:hover{border-style:solid;border-color:var(--foreground);}
 .rsl-pill:disabled{opacity:0.5;cursor:wait;}
 .rsl-ov{position:fixed;inset:0;background:rgba(24,26,77,0.35);z-index:600;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;}
-.rsl-panel{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:76vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25);font-family:'Poppins',sans-serif;overflow:hidden;}
-.rsl-phead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(24,26,77,0.1);}
-.rsl-phead h3{margin:0;font-size:15px;color:#181A4D;font-weight:700;}
-.rsl-x{width:30px;height:30px;border-radius:50%;border:none;background:#F1EDDD;color:#181A4D;cursor:pointer;font-size:15px;}
-.rsl-search{margin:12px 18px 8px;padding:9px 12px;border:1px solid rgba(24,26,77,0.18);border-radius:10px;font-family:inherit;font-size:14px;outline:none;}
-.rsl-search:focus{border-color:#181A4D;}
+.rsl-panel{background:var(--card);border-radius:16px;width:100%;max-width:520px;max-height:76vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25);font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;}
+.rsl-phead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}
+.rsl-phead h3{margin:0;font-size:15px;color:var(--foreground);font-weight:700;}
+.rsl-x{width:30px;height:30px;border-radius:50%;border:none;background:var(--muted);color:var(--foreground);cursor:pointer;font-size:15px;}
+.rsl-search{margin:12px 18px 8px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;outline:none;}
+.rsl-search:focus{border-color:var(--foreground);}
 .rsl-plist{overflow-y:auto;padding:4px 10px 14px;display:flex;flex-direction:column;gap:4px;}
 .rsl-popt{display:flex;flex-direction:column;align-items:flex-start;background:none;border:none;border-radius:8px;padding:9px 10px;cursor:pointer;text-align:left;font-family:inherit;}
-.rsl-popt:hover{background:#FBF8ED;}
-.rsl-popt b{font-size:14px;font-weight:600;color:#181A4D;}
-.rsl-popt span{font-size:12px;color:#6f6b5e;margin-top:2px;}
+.rsl-popt:hover{background:var(--background);}
+.rsl-popt b{font-size:14px;font-weight:600;color:var(--foreground);}
+.rsl-popt span{font-size:12px;color:var(--muted-foreground);margin-top:2px;}
 `;
 
 const FileIcon = () => (

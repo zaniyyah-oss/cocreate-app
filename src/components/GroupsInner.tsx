@@ -4,40 +4,40 @@ import { supabase } from "@/integrations/supabase/client";
 
 const CSS = `
 .fg-inner *{box-sizing:border-box;}
-.fg-inner{font-family:'Poppins',sans-serif;color:#20201c;}
-.fg-inner-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(20,20,20,0.05);}
-.fg-inner-back{background:transparent;border:none;color:#8a8678;font-weight:800;font-size:12.5px;cursor:pointer;padding:6px 8px;font-family:'Poppins';}
-.fg-inner-back:hover{color:#181A4D;}
-.fg-inner-title{font-size:15px;font-weight:900;color:#181A4D;letter-spacing:-0.01em;margin:0;}
+.fg-inner{font-family:'Plus Jakarta Sans',sans-serif;color:var(--foreground);}
+.fg-inner-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);}
+.fg-inner-back{background:transparent;border:none;color:var(--muted-foreground);font-weight:800;font-size:12.5px;cursor:pointer;padding:6px 8px;font-family:'Plus Jakarta Sans';}
+.fg-inner-back:hover{color:var(--foreground);}
+.fg-inner-title{font-size:15px;font-weight:900;color:var(--foreground);letter-spacing:-0.01em;margin:0;}
 .fg-inner-body{padding:20px 18px 40px;overflow-y:auto;flex:1;}
 .fg-section{margin-bottom:28px;}
 .fg-section:last-child{margin-bottom:0;}
-.fg-section h2{font-size:11.5px;font-weight:800;color:#8a8678;letter-spacing:0.14em;text-transform:uppercase;margin:0 0 10px;}
-.fg-card{background:#fff;border:1px solid rgba(20,20,20,0.06);border-radius:14px;padding:16px;}
+.fg-section h2{font-size:11.5px;font-weight:800;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin:0 0 10px;}
+.fg-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;}
 .fg-form{display:flex;flex-direction:column;gap:11px;}
-.fg-label{font-size:11px;font-weight:800;color:#8a8678;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;}
-.fg-input, .fg-textarea{width:100%;background:#fff;border:1.5px solid rgba(20,20,20,0.10);border-radius:12px;padding:10px 12px;font-family:'Poppins';font-size:13.5px;font-weight:500;color:#181A4D;outline:none;transition:border-color .15s;}
-.fg-input:focus, .fg-textarea:focus{border-color:#181A4D;}
+.fg-label{font-size:11px;font-weight:800;color:var(--muted-foreground);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;}
+.fg-input, .fg-textarea{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-family:'Plus Jakarta Sans';font-size:13.5px;font-weight:500;color:var(--foreground);outline:none;transition:border-color .15s;}
+.fg-input:focus, .fg-textarea:focus{border-color:var(--foreground);}
 .fg-textarea{min-height:64px;resize:vertical;}
-.fg-btn{background:#181A4D;color:#fff;border:none;border-radius:18px;padding:9px 16px;font-family:'Poppins';font-weight:800;font-size:12px;cursor:pointer;letter-spacing:-0.005em;transition:opacity .15s;align-self:flex-start;}
+.fg-btn{background:var(--primary);color:#fff;border:none;border-radius:18px;padding:9px 16px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:12px;cursor:pointer;letter-spacing:-0.005em;transition:opacity .15s;align-self:flex-start;}
 .fg-btn:hover{opacity:0.88;}
 .fg-btn:disabled{opacity:0.45;cursor:not-allowed;}
 .fg-btn.accept{background:#0F4A42;}
-.fg-limit{background:#FBF8ED;border:1px dashed rgba(20,20,20,0.14);border-radius:12px;padding:14px;font-size:12.5px;color:#8a8678;font-weight:600;}
-.fg-limit strong{color:#181A4D;display:block;font-weight:800;margin-bottom:2px;font-size:13px;}
-.fg-list{background:#fff;border:1px solid rgba(20,20,20,0.06);border-radius:14px;overflow:hidden;}
-.fg-name{font-size:14px;font-weight:800;color:#181A4D;letter-spacing:-0.005em;}
-.fg-meta{font-size:11.5px;color:#8a8678;font-weight:600;margin-top:3px;}
-.fg-badge{display:inline-block;background:#DCE07A;color:#181A4D;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:3px 8px;border-radius:10px;margin-left:8px;}
-.fg-badge.member{background:#FBF8ED;color:#8a8678;}
-.fg-full-badge{background:#FF340C;color:#fff;}
-.fg-invite{background:#FBF8ED;border:1px dashed rgba(20,20,20,0.14);border-radius:10px;padding:10px 12px;margin-top:10px;font-family:'Menlo', monospace;font-size:12.5px;color:#181A4D;font-weight:700;letter-spacing:0.02em;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
-.fg-invite button{background:transparent;border:1px solid rgba(20,20,20,0.14);border-radius:12px;padding:5px 10px;font-family:'Poppins';font-size:10.5px;font-weight:800;cursor:pointer;color:#181A4D;}
-.fg-invite button:hover{background:#fff;}
-.fg-empty{padding:20px;text-align:center;color:#8a8678;font-size:12.5px;line-height:1.55;}
-.fg-empty strong{display:block;color:#181A4D;font-weight:800;font-size:13.5px;margin-bottom:4px;}
-.fg-err{color:#FF340C;font-size:12px;font-weight:700;}
-.fg-toast-inner{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:#181A4D;color:#fff;padding:10px 16px;border-radius:18px;font-size:12px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,0.2);z-index:10;}
+.fg-limit{background:var(--background);border:1px dashed var(--border);border-radius:12px;padding:14px;font-size:12.5px;color:var(--muted-foreground);font-weight:600;}
+.fg-limit strong{color:var(--foreground);display:block;font-weight:800;margin-bottom:2px;font-size:13px;}
+.fg-list{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.fg-name{font-size:14px;font-weight:800;color:var(--foreground);letter-spacing:-0.005em;}
+.fg-meta{font-size:11.5px;color:var(--muted-foreground);font-weight:600;margin-top:3px;}
+.fg-badge{display:inline-block;background:var(--tint);color:var(--foreground);font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;padding:3px 8px;border-radius:10px;margin-left:8px;}
+.fg-badge.member{background:var(--background);color:var(--muted-foreground);}
+.fg-full-badge{background:var(--danger-bg);color:#fff;}
+.fg-invite{background:var(--background);border:1px dashed var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;font-family:'Menlo', monospace;font-size:12.5px;color:var(--foreground);font-weight:700;letter-spacing:0.02em;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.fg-invite button{background:transparent;border:1px solid var(--border);border-radius:12px;padding:5px 10px;font-family:'Plus Jakarta Sans';font-size:10.5px;font-weight:800;cursor:pointer;color:var(--foreground);}
+.fg-invite button:hover{background:var(--card);}
+.fg-empty{padding:20px;text-align:center;color:var(--muted-foreground);font-size:12.5px;line-height:1.55;}
+.fg-empty strong{display:block;color:var(--foreground);font-weight:800;font-size:13.5px;margin-bottom:4px;}
+.fg-err{color:var(--danger);font-size:12px;font-weight:700;}
+.fg-toast-inner{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 16px;border-radius:18px;font-size:12px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,0.2);z-index:10;}
 `;
 
 function genInviteCode() {
@@ -273,7 +273,7 @@ export function GroupsInner({ userId, onBack, prefilledCode }: {
                   const isFull = count >= 25;
                   const link = typeof window !== "undefined" ? `${window.location.origin}/messages?view=groups&code=${g.invite_code}` : `/messages?view=groups&code=${g.invite_code}`;
                   return (
-                    <div key={g.id} style={{ padding: "14px 16px", borderBottom: "1px solid rgba(20,20,20,0.05)" }}>
+                    <div key={g.id} style={{ padding: "14px 16px", borderBottom: "1px solid var(--border)" }}>
                       <div style={{ minWidth: 0 }}>
                         <div className="fg-name">
                           {g.name}
@@ -283,7 +283,7 @@ export function GroupsInner({ userId, onBack, prefilledCode }: {
                       </div>
                       <div className="fg-invite">
                         <div>
-                          <div style={{ fontSize: 9.5, fontWeight: 800, color: "#8a8678", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 3 }}>Invite code</div>
+                          <div style={{ fontSize: 9.5, fontWeight: 800, color: "var(--muted-foreground)", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 3 }}>Invite code</div>
                           <div>{g.invite_code}</div>
                         </div>
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -309,7 +309,7 @@ export function GroupsInner({ userId, onBack, prefilledCode }: {
           ) : (
             <div className="fg-list">
               {membershipsQ.data!.map((m: any) => (
-                <div key={m.group_id} style={{ padding: "12px 16px", borderBottom: "1px solid rgba(20,20,20,0.05)" }}>
+                <div key={m.group_id} style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
                   <div className="fg-name">{m.facilitator_groups?.name}<span className="fg-badge member">Member</span></div>
                   {m.facilitator_groups?.description && <div className="fg-meta">{m.facilitator_groups.description}</div>}
                 </div>

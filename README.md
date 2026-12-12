@@ -8,11 +8,29 @@ devotionals. The feel should be bright, warm, and inviting — easy to consume,
 
 not heavy or corporate.
 
-Typography: Poppins only, weights 400–900. Never use a cursive or script
+Typography: Plus Jakarta Sans only, weights 400–800, for everything in the
 
-typeface anywhere, including for the wordmark — the wordmark "CoCreate" is
+signed-in app — headings, body, buttons, navigation and labels. All-caps labels
 
-always set in Poppins 900, both C's capitalized, no period.
+(eyebrows) are always the sans, tracked out about 0.12em. The serif appears only
+
+in the CoCreate logo/wordmark asset: never set a serif in running text, and never
+
+put a serif in all caps. Public content pages and Studio keep their own fixed
+
+type and palette.
+
+Signed-in app theme ("Default" skin): three modes — White (the default),
+
+Off-white and Night — chosen in Profile → Theme and saved to the account, with
+
+an option to match the device. Modes only redefine the semantic tokens in
+
+src/styles.css (plus --highlight for Scripture highlights and --underline for
+
+hand-drawn underlines). Primary buttons use --accent (#FFD23F). Hot pink, fire
+
+red, lime and limelight are retired from the interface.
 
 Color system (use as CSS variables):
 
