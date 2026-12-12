@@ -29,6 +29,7 @@ import { resolveDayEntry } from "@/lib/day-entry";
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { AppShell, studioHref } from "@/components/AppShell";
 import { MobileWorkspaceTop, EditedTodayRow } from "@/components/workspace/MobileWorkspaceTop";
+import { SectionTabs } from "@/components/workspace/SectionTabs";
 import type { EditedItem } from "@/lib/edited-today";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CalendarDayView } from "@/components/CalendarDayView";
@@ -237,7 +238,7 @@ const CSS = `
 .de-textarea{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
 .de-shell{min-width:0;}
 @media (max-width:899px){
-  .de-shell{padding-left:16px;padding-right:16px;overflow-x:hidden;}
+  .de-shell{padding-left:16px;padding-right:16px;overflow-x:clip;}
   .de-block{padding:16px 14px;}
 }
 .de-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:var(--primary-foreground);margin-bottom:12px;font-family:'Plus Jakarta Sans',sans-serif;}
@@ -255,19 +256,6 @@ const CSS = `
   .de-textarea.short{min-height:96px;}
 }
 
-/* Mobile jump nav — color-coded fast-links to each section */
-.de-jump{display:none;}
-@media (max-width:899px){
-  .de-jump{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 2px 12px;margin:0 0 6px;scrollbar-width:none;}
-  .de-jump::-webkit-scrollbar{display:none;}
-  .de-jump a{flex:0 0 auto;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--foreground);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);display:inline-flex;align-items:center;gap:7px;line-height:1;}
-  .de-jump a .dot{width:9px;height:9px;min-width:9px;min-height:9px;border-radius:99px;flex-shrink:0;}
-  .de-jump a.read .dot{background:var(--accent);}
-  .de-jump a.read .dot{background:var(--accent);}
-  .de-jump a.pray .dot{background:#E990A2;}
-  .de-jump a.todo .dot{background:#8A96E0;}
-  .de-jump a.workspace .dot{background:#0F4A42;}
-}
 .de-anchor{scroll-margin-top:72px;}
 .de-textarea:focus{border-bottom-color:var(--foreground);}
 .de-textarea::placeholder{color:var(--foreground);opacity:0.35;}
@@ -1478,7 +1466,14 @@ function EntryPage() {
             >
               <TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" />
               {userId && selectedDate === todayISO() && (
-                <EditedTodayRow userId={userId} workspaceTemplateId={id} onResume={resumeInFocus} />
+                <EditedTodayRow
+                  userId={userId}
+                  workspaceTemplateId={id}
+                  onResume={resumeInFocus}
+                  onBegin={(t) => t.kind === "study"
+                    ? navigate({ to: "/plans/focus/$date", params: { date: todayISO() } })
+                    : navigate({ to: "/devotionals/focus/$id", params: { id: t.id } })}
+                />
               )}
             </MobileWorkspaceTop>
 
@@ -1596,13 +1591,8 @@ function EntryPage() {
             <div className="de-evdesk"><TodayEventsBanner userId={userId} dateISO={selectedDate} /></div>
 
             <div className="de-shell-inner">
-              {/* Mobile-only quick jump to each section */}
-              <nav className="de-jump" aria-label="Jump to section">
-                <a href="#sec-read" className="read"><span className="dot" />Read</a>
-                <a href="#sec-pray" className="pray"><span className="dot" />Pray</a>
-                <a href="#sec-todo" className="todo"><span className="dot" />To-do</a>
-                <a href="#sec-workspace" className="workspace"><span className="dot" />Workspace</a>
-              </nav>
+              {/* Mobile-only section tabs: sticky, follow the scroll */}
+              <SectionTabs />
 
               {/* 1. Where Are You */}
               <div id="sec-where" className={`de-block de-anchor ${focusSection === "where" ? "is-full" : ""}`}>

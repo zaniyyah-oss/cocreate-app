@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from "react";
+
+/** Mobile-only section tabs for the Workspace page: sticky, scroll-spied, tap to jump. */
+
+const TABS = [
+  { id: "sec-read", label: "Read", icon: <><path d="M12 6.5C10 5 6.5 4.6 3.5 5.6v12.6c3-1 6.5-.6 8.5.9" /><path d="M12 6.5c2-1.5 5.5-1.9 8.5-.9v12.6c-3-1-6.5-.6-8.5.9z" /></> },
+  { id: "sec-pray", label: "Pray", icon: <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z" /> },
+  { id: "sec-todo", label: "To-do", icon: <><rect x="4" y="4" width="16" height="16" rx="3.5" /><path d="M8.5 12.2l2.5 2.5 4.6-5.2" /></> },
+  { id: "sec-workspace", label: "Workspace", icon: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></> },
+] as const;
+
+const CSS = `
+.de-tabs,.de-tabs-mark{display:none;}
+@media (max-width:899px){
+  .de-tabs-mark{display:block;height:1px;margin-bottom:-1px;}
+  .de-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:env(safe-area-inset-top,0px);z-index:40;margin:0 -16px 14px;background:var(--background);border-bottom:1px solid var(--border);}
+  .de-tabs.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--background);}
+  .de-tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:7px 2px 8px;color:var(--muted-foreground);text-decoration:none;font-family:inherit;font-size:9px;font-weight:700;line-height:1;letter-spacing:0;-webkit-tap-highlight-color:transparent;}
+  .de-tabs a svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible;}
+  .de-tabs a svg *{vector-effect:non-scaling-stroke;}
+  .de-tabs a.active{color:var(--foreground);}
+  .de-tabs a.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--foreground);}
+  .de-tabs a:focus-visible{outline:2px solid var(--ring);outline-offset:-2px;}
+}
+`;
+
+export function SectionTabs() {
+  const navRef = useRef<HTMLElement | null>(null);
+  const markRef = useRef<HTMLDivElement | null>(null);
+  const [active, setActive] = useState<string>(TABS[0].id);
+  const [stuck, setStuck] = useState(false);
+  /** While a tap's smooth scroll is running, the tapped tab stays active. */
+  const lockRef = useRef(0);
+
+  // Pinned state: the marker sits just above the bar and leaves the screen when the bar pins.
+  useEffect(() => {
+    const mark = markRef.current;
+    if (!mark) return;
+    const io = new IntersectionObserver(([e]) => { if (e) setStuck(!e.isIntersecting && e.boundingClientRect.top < 60); });
+    io.observe(mark);
+    return () => io.disconnect();
+  }, []);
+
+  // Scroll-spy: the active tab is the first section crossing a band just under the bar.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const visible = new Set<string>();
+    let io: IntersectionObserver | null = null;
+    const start = () => {
+      io?.disconnect();
+      const h = nav.offsetHeight;
+      if (!h) return; // hidden on desktop
+      const top = Math.round(nav.getBoundingClientRect().height + 12);
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) { if (e.isIntersecting) visible.add(e.target.id); else visible.delete(e.target.id); }
+        if (Date.now() < lockRef.current) return;
+        const first = TABS.find((t) => visible.has(t.id));
+        if (first) setActive(first.id);
+      }, { rootMargin: `-${top}px 0px -55% 0px`, threshold: 0 });
+      for (const t of TABS) { const el = document.getElementById(t.id); if (el) io.observe(el); }
+    };
+    start();
+    const ro = new ResizeObserver(start);
+    ro.observe(nav);
+    return () => { io?.disconnect(); ro.disconnect(); };
+  }, []);
+
+  const jump = (id: string) => {
+    const el = document.getElementById(id);
+    const nav = navRef.current;
+    if (!el || !nav) return;
+    setActive(id);
+    lockRef.current = Date.now() + 900;
+    const safe = parseFloat(getComputedStyle(nav).top) || 0;
+    const y = el.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - safe - 10;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, y), behavior: calm ? "auto" : "smooth" });
+  };
+
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div ref={markRef} className="de-tabs-mark" aria-hidden="true" />
+      <nav ref={navRef} className={`de-tabs${stuck ? " stuck" : ""}`} aria-label="Workspace sections">
+        {TABS.map((t) => (
+          <a
+            key={t.id}
+            href={`#${t.id}`}
+            className={active === t.id ? "active" : ""}
+            aria-current={active === t.id ? "true" : undefined}
+            onClick={(e) => { e.preventDefault(); jump(t.id); }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">{t.icon}</svg>
+            {t.label}
+          </a>
+        ))}
+      </nav>
+    </>
+  );
+}

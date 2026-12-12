@@ -25,3 +25,20 @@ export function editedAgo(iso: string, now: Date): string {
   if (mins < 60) return `edited ${mins}m ago`;
   return `edited ${Math.floor(mins / 60)}h ago`;
 }
+
+/** A devotional or study plan day scheduled for today that hasn't been started yet. */
+export type TodayStart = { key: string; kind: "devotional" | "study"; id: string; title: string; day: number; total: number };
+
+export type CarouselCard =
+  | { style: "today"; today: TodayStart }
+  | { style: "soft" | "plain"; item: EditedItem };
+
+/**
+ * The mobile Workspace carousel: at most three cards. An unstarted day scheduled for today leads in
+ * full navy; otherwise the most recently edited item leads as the soft navy card. The rest are plain.
+ */
+export function buildCarousel(today: TodayStart | null, items: EditedItem[], now: Date, max: number = EDITED_TODAY_MAX): CarouselCard[] {
+  const edited = pickEditedToday(items, now, today ? max - 1 : max);
+  const rest: CarouselCard[] = edited.map((item, i) => ({ style: !today && i === 0 ? "soft" : "plain", item }));
+  return today ? [{ style: "today", today }, ...rest] : rest;
+}

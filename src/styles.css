@@ -102,6 +102,9 @@ html[data-skin="default"][data-mode="white"] {
   --danger-bg: #B3261E;
   --note-line: #C9D18A;                /* notes */
   --prompt-line: #EFA6B2;              /* questions / prompts */
+  --soft-hero: #E9EBF5;                /* soft navy card (most recently edited) */
+  --soft-hero-foreground: #181A4D;
+  --soft-hero-muted: #565A72;
   color-scheme: light;
 }
 html[data-skin="default"][data-mode="offwhite"] {
@@ -133,6 +136,9 @@ html[data-skin="default"][data-mode="night"] {
   --tint: rgba(255, 255, 255, .10);
   --nav-active-bg: rgba(255, 255, 255, .08);
   --nav-active-fg: #FFD23F;
+  --soft-hero: #23266B;
+  --soft-hero-foreground: #EEF0F8;
+  --soft-hero-muted: #B4B9DA;
   --pastel-mix: 30%;
   --accent-ink: #FFD23F;
   --teal-ink: #7FD1C3;

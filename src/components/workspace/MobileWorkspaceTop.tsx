@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { editedAgo, pickEditedToday, type EditedItem } from "@/lib/edited-today";
+import { useServerFn } from "@tanstack/react-start";
+import { buildCarousel, editedAgo, type EditedItem, type TodayStart } from "@/lib/edited-today";
+import { getActivePlanForDate } from "@/lib/plans.functions";
 
 /** Mobile-only top of the Workspace page: day header, then (as children) today's events, then "Edited today". */
 
@@ -48,6 +50,9 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
 .mw-ecard.hero{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);}
 .mw-etype{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .mw-ecard.hero .mw-etype{color:var(--accent);}
+.mw-ecard.soft{background:var(--soft-hero);color:var(--soft-hero-foreground);border-color:transparent;}
+.mw-ecard.soft .mw-etype,.mw-ecard.soft .mw-eago{color:var(--soft-hero-muted);}
+.mw-ecard.plain .mw-resume{background:transparent;color:var(--foreground);border:1.5px solid var(--foreground);}
 .mw-etitle{margin:8px 0 4px;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
 .mw-eago{font-size:12.5px;color:var(--muted-foreground);}
 .mw-ecard.hero .mw-eago{color:var(--primary-foreground);opacity:.8;}
@@ -183,13 +188,16 @@ const KIND_LABEL: Record<EditedItem["kind"], string> = { study: "Study", note: "
 
 /** At most three things edited today, newest edit first. Renders nothing when there are none. */
 export function EditedTodayRow({
-  userId, workspaceTemplateId, onResume,
+  userId, workspaceTemplateId, onResume, onBegin,
 }: {
   userId: string;
   /** The daily Workspace template — its own entry is the page itself, not a devotional card. */
   workspaceTemplateId: string;
   onResume: (item: EditedItem) => void;
+  /** Open today's unstarted devotional or study plan day. */
+  onBegin: (today: TodayStart) => void;
 }) {
+  const fetchPlan = useServerFn(getActivePlanForDate);
   // Same query the Workspace box uses, so a card appears the moment something is saved.
   const itemsQ = useQuery({
     queryKey: ["workspace-items", userId],
@@ -223,6 +231,36 @@ export function EditedTodayRow({
     },
   });
 
+  // A devotional or study plan day scheduled for today that hasn't been started yet.
+  const todayQ = useQuery({
+    queryKey: ["today-start", userId, dayKey],
+    queryFn: async (): Promise<TodayStart | null> => {
+      try {
+        const plan = await fetchPlan({ data: { date: dayKey } });
+        if (plan && plan.day_state === "not_started") {
+          return { key: `plan-${plan.assignment.id}`, kind: "study", id: plan.assignment.id, title: plan.plan.name, day: plan.day_number, total: plan.plan.length_days };
+        }
+      } catch { /* fall through to started devotionals */ }
+      const { data: saved } = await supabase.from("saved_items")
+        .select("saved_at, finished_at, devotional_templates(id, title, duration_days, is_default)")
+        .eq("user_id", userId).not("devotional_template_id", "is", null).order("saved_at", { ascending: false });
+      for (const r of (saved ?? []) as any[]) {
+        const t = r.devotional_templates;
+        if (!t || t.is_default || !t.duration_days || r.finished_at) continue;
+        const { data: entries } = await supabase.from("devotional_entries")
+          .select("entry_date").eq("user_id", userId).eq("template_id", t.id).order("entry_date", { ascending: true });
+        const dates = (entries ?? []).map((e) => String(e.entry_date));
+        if (dates.includes(dayKey)) continue; // already started today
+        const start = [String(r.saved_at).slice(0, 10), ...dates].sort()[0] ?? dayKey;
+        const day = Math.round((isoToDate(dayKey).getTime() - isoToDate(start).getTime()) / 86400000) + 1;
+        if (day >= 1 && day <= t.duration_days) {
+          return { key: `devotional-${t.id}`, kind: "devotional", id: t.id, title: t.title || "Devotional", day, total: t.duration_days };
+        }
+      }
+      return null;
+    },
+  });
+
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(id); }, []);
 
@@ -232,8 +270,8 @@ export function EditedTodayRow({
       const kind = i.kind === "study" ? "study" : "note";
       return { key: `${kind}-${i.id}`, id: i.id as string, kind, title: String(i.title ?? "").trim() || firstLine.slice(0, 60) || (kind === "study" ? "Untitled study" : "Untitled note"), updatedAt: i.updated_at as string };
     });
-    return pickEditedToday([...docs, ...(devoQ.data ?? [])], now);
-  }, [itemsQ.data, devoQ.data, now]);
+    return buildCarousel(todayQ.data ?? null, [...docs, ...(devoQ.data ?? [])], now);
+  }, [itemsQ.data, devoQ.data, todayQ.data, now]);
 
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
@@ -252,21 +290,28 @@ export function EditedTodayRow({
   return (
     <section className="mw-edited" aria-label="Edited today">
       <div className="mw-edited-head">
-        <span className="mw-eyebrow">Edited today</span>
+        <span className="mw-eyebrow">{cards.some((c) => c.style !== "today") ? "Edited today" : "Today"}</span>
         <span className="mw-count" aria-label={`Card ${index + 1} of ${cards.length}`}>{index + 1} / {cards.length}</span>
       </div>
       <div className={`mw-row${cards.length === 1 ? " single" : ""}`} ref={rowRef} onScroll={onScroll}>
-        {cards.map((c, i) => (
-          <article key={c.key} className={`mw-ecard${i === 0 ? " hero" : ""}`}>
-            <span className="mw-etype">{KIND_LABEL[c.kind]}</span>
-            <h2 className="mw-etitle">{c.title}</h2>
-            <span className="mw-eago">{editedAgo(c.updatedAt, now)}</span>
-            <button type="button" className="mw-resume" onClick={() => onResume(c)} aria-label={`Resume in focus: ${c.title}`}>Resume in focus</button>
+        {cards.map((c) => c.style === "today" ? (
+          <article key={c.today.key} className="mw-ecard hero">
+            <span className="mw-etype">{c.today.kind === "study" ? "Today's study" : "Today's devotional"}</span>
+            <h2 className="mw-etitle">{c.today.title}</h2>
+            <span className="mw-eago">Day {c.today.day} of {c.today.total}</span>
+            <button type="button" className="mw-resume" onClick={() => onBegin(c.today)} aria-label={`Begin: ${c.today.title}`}>Begin</button>
+          </article>
+        ) : (
+          <article key={c.item.key} className={`mw-ecard ${c.style}`}>
+            <span className="mw-etype">{KIND_LABEL[c.item.kind]}</span>
+            <h2 className="mw-etitle">{c.item.title}</h2>
+            <span className="mw-eago">{editedAgo(c.item.updatedAt, now)}</span>
+            <button type="button" className="mw-resume" onClick={() => onResume(c.item)} aria-label={`Resume in focus: ${c.item.title}`}>Resume in focus</button>
           </article>
         ))}
       </div>
       <div className="mw-dots" aria-hidden="true">
-        {cards.map((c, i) => <i key={c.key} className={i === index ? "on" : ""} />)}
+        {cards.map((c, i) => <i key={i} className={i === index ? "on" : ""} />)}
       </div>
     </section>
   );

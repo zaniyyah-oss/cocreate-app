@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editedAgo, pickEditedToday, type EditedItem } from "./edited-today";
+import { buildCarousel, editedAgo, pickEditedToday, type EditedItem, type TodayStart } from "./edited-today";
 
 const now = new Date(2026, 11, 12, 18, 0, 0);
 const at = (h: number, day = 12) => new Date(2026, 11, day, h, 0, 0).toISOString();
@@ -16,6 +16,18 @@ describe("edited today", () => {
   it("leaves out anything not edited today", () => {
     expect(pickEditedToday([item("old", "study", at(23, 11)), item("new", "note", at(7))], now).map((i) => i.id)).toEqual(["new"]);
     expect(pickEditedToday([item("old", "study", at(23, 11))], now)).toEqual([]);
+  });
+  it("makes the most recently edited card soft navy and the rest plain", () => {
+    const cards = buildCarousel(null, [item("a", "note", at(8)), item("b", "study", at(17)), item("c", "note", at(12))], now);
+    expect(cards.map((c) => c.style)).toEqual(["soft", "plain", "plain"]);
+    expect(cards[0]).toMatchObject({ item: { id: "b" } });
+  });
+  it("puts an unstarted day scheduled for today first in full navy, still 3 cards at most", () => {
+    const today: TodayStart = { key: "t", kind: "devotional", id: "t", title: "Abide", day: 2, total: 7 };
+    const cards = buildCarousel(today, [item("a", "note", at(8)), item("b", "study", at(17)), item("c", "note", at(12))], now);
+    expect(cards.map((c) => c.style)).toEqual(["today", "plain", "plain"]);
+    expect(cards.slice(1).map((c) => (c.style === "today" ? "" : c.item.id))).toEqual(["b", "c"]);
+    expect(buildCarousel(today, [], now).map((c) => c.style)).toEqual(["today"]);
   });
   it("labels how long ago it was edited", () => {
     expect(editedAgo(at(15), now)).toBe("edited 3h ago");

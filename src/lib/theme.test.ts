@@ -62,6 +62,7 @@ describe.each(Object.keys(modes))("Default skin · %s passes WCAG AA", (mode) =>
     ["--olive-ink", "--card"], ["--peri-ink", "--card"], ["--blush-ink", "--card"],
     ["--danger", "--card"], ["--danger", "--background"],
     ["--underline", "--card"],
+    ["--soft-hero-foreground", "--soft-hero"], ["--soft-hero-muted", "--soft-hero"],
   ];
   it.each(pairs)("%s on %s", (fg, bg) => {
     // --underline is a decorative stroke, so it needs the 3:1 non-text ratio.
