@@ -102,6 +102,8 @@ html[data-skin="default"][data-mode="white"] {
   --danger-bg: #B3261E;
   --note-line: #C9D18A;                /* notes */
   --prompt-line: #EFA6B2;              /* questions / prompts */
+  --sec-pray: #C9D18A;                 /* Pray section (mobile badge + tab underline) */
+  --sec-todo: #8EC0EE;                 /* To-do section */
   --soft-hero: #E9EBF5;                /* soft navy card (most recently edited) */
   --soft-hero-foreground: #181A4D;
   --soft-hero-muted: #565A72;

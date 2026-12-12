@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { isPickableColor } from "@/lib/brand-palette";
@@ -6,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { WorkspaceEditor } from "./WorkspaceEditor";
 import { DocPages } from "./DocPages";
+import { ExpandIcon } from "./ExpandIcon";
+import { useStored } from "./DocAnnotations";
 import { TagMultiSelect } from "@/components/TagMultiSelect";
 import { useBibleBooks, BookTagger } from "@/components/BookTagger";
 import { TopicPicker, useAllTopics } from "@/components/TopicPicker";
@@ -152,7 +155,7 @@ const CSS = `
 .ws-root.is-full{position:fixed;inset:0;z-index:400;background:var(--card);margin:0;border:none;border-radius:0;overflow-y:auto;padding:64px 20px 80px;}
 .ws-root.is-full{padding:0;}
 .ws-root.is-full > .ws-note-body{max-width:none !important;width:100% !important;margin:0 !important;}
-.ws-root.is-full .ws-head,.ws-root.is-full .ws-recent,.ws-root.is-full .ws-notetabs,.ws-root.is-full .ws-studyhead,.ws-root.is-full .ws-note-actions,.ws-root.is-full .ws-library,.ws-root.is-full .ws-library-strip{display:none !important;}
+.ws-root.is-full .ws-head,.ws-root.is-full .ws-recent,.ws-root.is-full .ws-notetabs,.ws-root.is-full .ws-opencount,.ws-root.is-full .ws-studyhead,.ws-root.is-full .ws-note-actions,.ws-root.is-full .ws-library,.ws-root.is-full .ws-library-strip{display:none !important;}
 .ws-homebar{padding:calc(12px + env(safe-area-inset-top,0px)) 14px 4px;}
 .ws-home-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
 .ws-home-pill:hover{background:var(--muted);}
@@ -219,6 +222,111 @@ const CSS = `
 .ws-studydate{font-size:12px;color:var(--muted-foreground);}
 .ws-studyhead .acts{margin-left:auto;display:flex;gap:6px;}
 .ws-ov-meta{font-size:11px;color:var(--muted-foreground);margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
+/* ---- Mobile Workspace (<=899px): compact header, tiles, open-notes row, menus ---- */
+.ws-focus-btn .ico,.ws-d-sm,.ws-rt-sm,.ws-info,.ws-rc-more,.ws-rc-star,.ws-rc-status .sm,.ws-opencount,.ws-more,.ws-libchips{display:none;}
+.ws-titlerow{display:flex;align-items:flex-start;gap:8px;position:relative;}
+.ws-props .ws-addwrap,.ws-props .ws-addwrap .ws-adders{display:contents;}
+.ws-props .ws-addwrap .ws-addchip{display:none;}
+.ws-props .ws-adders>div>*:not(style){box-sizing:border-box;min-height:26px;display:inline-flex;align-items:center;}
+.ws-sheet-bg{position:fixed;inset:0;z-index:2000;background:color-mix(in srgb, #0D0F2E 35%, transparent);}
+.ws-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2001;background:var(--card);color:var(--foreground);border-radius:18px 18px 0 0;max-height:74vh;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:0 -10px 30px rgba(13,15,46,0.22);font-family:'Plus Jakarta Sans',sans-serif;}
+.ws-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px;}
+.ws-sheet-head h3{margin:0;font-size:14px;font-weight:700;color:var(--foreground);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ws-sheet-x{width:32px;height:32px;flex:none;border:none;border-radius:50%;background:var(--muted);color:var(--foreground);font-size:15px;cursor:pointer;}
+.ws-sheet-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 6px;border:none;border-radius:10px;background:none;color:var(--foreground);font-family:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;}
+.ws-sheet-row:hover,.ws-sheet-row.on{background:var(--muted);}
+.ws-sheet-row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ws-sheet-row .sub{font-size:11.5px;font-weight:500;color:var(--muted-foreground);flex:none;}
+.ws-sheet-row.add{color:var(--muted-foreground);border-top:1px solid var(--border);border-radius:0;margin-top:6px;padding-top:4px;}
+.ws-sheet-row.del{color:var(--danger);}
+.ws-sheet-line{display:flex;align-items:center;gap:2px;}
+.ws-sheet-line .ws-sheet-row{flex:1;min-width:0;}
+.ws-sheet-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--border);}
+.ws-sheet-close{width:40px;height:40px;flex:none;border:none;background:none;color:var(--muted-foreground);font-size:19px;line-height:1;cursor:pointer;border-radius:10px;}
+.ws-sheet-close:hover{background:var(--muted);color:var(--foreground);}
+.ws-sheet-search{width:100%;box-sizing:border-box;margin:2px 0 8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--foreground);font-family:inherit;font-size:16px;outline:none;}
+.ws-sheet-search:focus{border-color:var(--foreground);}
+.ws-sheet-empty{padding:10px 6px;font-size:13px;color:var(--muted-foreground);}
+.ws-nmenu{position:absolute;right:0;top:calc(100% + 2px);z-index:95;min-width:206px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(13,15,46,0.18);padding:5px;display:flex;flex-direction:column;}
+.ws-nmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:0 10px;border:none;border-radius:8px;background:none;color:var(--foreground);font-family:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;}
+.ws-nmenu button:hover{background:var(--muted);}
+.ws-nmenu button.del{color:var(--danger);}
+.ws-nmenu .state{font-size:11.5px;font-weight:700;color:var(--muted-foreground);}
+.ws-infopop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;max-width:230px;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(13,15,46,0.16);padding:9px 11px;font-size:12px;line-height:1.45;font-weight:500;letter-spacing:0;text-transform:none;color:var(--foreground);}
+@media (max-width:899px){
+  .ws-root:not(.is-full){padding:14px 14px 16px;}
+  .ws-root:not(.is-full):not(.studies) .ws-head{flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px;}
+  .ws-root:not(.is-full):not(.studies) .ws-head>div:first-child{display:contents;}
+  .ws-root:not(.studies) .ws-badge{background:var(--soft-hero);color:var(--soft-hero-foreground);margin-bottom:0;padding:4px 10px;}
+  .ws-root:not(.is-full):not(.studies) .ws-head>div:last-child{margin-left:auto;gap:6px !important;}
+  .ws-root:not(.studies) .ws-desc{order:3;flex:0 0 100%;max-width:none;margin:0;font-size:14px;line-height:1.5;opacity:0.7;}
+  .ws-d-lg{display:none;}
+  .ws-d-sm{display:inline;}
+  .ws-newbtn{padding:6px 12px;font-size:11.5px;}
+  .ws-focus-btn.ws-headfocus .ico{flex:none;}
+
+  .ws-recent{margin:0 0 12px;}
+  .ws-recent-head{align-items:center;position:relative;margin-bottom:6px;}
+  .ws-recent-title{font-size:10.5px;color:var(--muted-foreground);}
+  .ws-recent-title .dot,.ws-recent-sub,.ws-rt-lg{display:none;}
+  .ws-rt-sm{display:inline;}
+  .ws-info{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:-4px -4px -4px 0;border:none;border-radius:50%;background:none;color:var(--muted-foreground);font-size:14px;line-height:1;cursor:pointer;font-family:inherit;}
+  .ws-info:hover,.ws-info[aria-expanded="true"]{background:var(--muted);color:var(--foreground);}
+  .ws-recent-scroll{gap:8px;scrollbar-width:none;padding-bottom:2px;}
+  .ws-recent-scroll::-webkit-scrollbar{display:none;}
+  .ws-rc,.ws-rc.pinned{flex:0 0 158px;width:158px;min-width:0;box-sizing:border-box;overflow:hidden;position:relative;display:flex;flex-direction:column;padding:8px 10px 7px;border:1px solid var(--border);border-radius:10px;background:var(--card);-webkit-touch-callout:none;user-select:none;}
+  .ws-rc:hover{transform:none;box-shadow:none;border-color:var(--border);}
+  .ws-rc-top{min-height:0;margin-bottom:2px;padding-right:14px;}
+  .ws-rc-top:empty{display:none;}
+  .ws-rc-tag,.ws-rc-tag.study{background:none !important;color:var(--muted-foreground) !important;padding:0;font-size:10px;font-weight:600;border-radius:0;overflow:hidden;text-overflow:ellipsis;}
+  .ws-rc-flag,.ws-rc-hide,.ws-rc-pin{display:none;}
+  .ws-rc-star{display:block;position:absolute;top:7px;right:8px;font-size:11px;line-height:1;color:var(--accent-ink);}
+  .ws-rc-title{font-size:12.5px;margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px;}
+  .ws-rc-snippet{font-size:11px;color:var(--muted-foreground);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ws-rc-status{margin-top:auto;padding-top:4px;padding-right:26px;min-height:16px;display:flex;align-items:center;}
+  .ws-rc-status .lg{display:none;}
+  .ws-rc-status .sm{display:inline;}
+  .ws-rc-more{display:inline-flex;align-items:center;justify-content:center;position:absolute;right:2px;bottom:1px;width:30px;height:26px;border:none;border-radius:8px;background:none;color:var(--muted-foreground);font-size:15px;line-height:1;letter-spacing:1px;cursor:pointer;font-family:inherit;}
+  .ws-rc-more:hover{background:var(--muted);color:var(--foreground);}
+
+  .ws-root:not(.is-full) .ws-tabsrow{display:flex;align-items:center;gap:8px;margin:2px 0 10px;border-bottom:1px solid var(--border);}
+  .ws-root:not(.is-full) .ws-notetabs{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;gap:14px;margin:0;border-bottom:none;scrollbar-width:none;}
+  .ws-notetabs::-webkit-scrollbar{display:none;}
+  .ws-notetab{flex:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 0 8px;margin-bottom:0;font-size:12px;}
+  .ws-tabsrow.one .ws-notetab{display:none;}
+  .ws-opencount{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 10px;margin:0 0 5px auto;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .ws-opencount:hover{background:var(--muted);}
+
+  .ws-root:not(.is-full) .ws-note-title{font-size:17px;font-weight:700;margin-bottom:6px;line-height:1.3;}
+  .ws-root:not(.is-full) .ws-more{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:28px;margin-top:-2px;border:none;border-radius:8px;background:none;color:var(--muted-foreground);font-size:17px;line-height:1;letter-spacing:1px;cursor:pointer;font-family:inherit;}
+  .ws-root:not(.is-full) .ws-more:hover,.ws-more[aria-expanded="true"]{background:var(--muted);color:var(--foreground);}
+  .ws-root:not(.is-full) .an-bar:not(.wide){display:none;}
+
+  .ws-root:not(.is-full) .ws-props{padding-bottom:8px;margin-bottom:8px;}
+  .ws-root:not(.is-full) .ws-props.add-open{z-index:96;}
+  .ws-root:not(.is-full) .ws-props .ws-addwrap{display:inline-flex;}
+  .ws-root:not(.is-full) .ws-props .ws-addwrap .ws-addchip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px dashed color-mix(in srgb, var(--foreground) 35%, transparent);border-radius:6px;background:none;color:var(--muted-foreground);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .ws-root:not(.is-full) .ws-props .ws-addwrap .ws-addchip[aria-expanded="true"]{border-style:solid;color:var(--foreground);}
+  .ws-root:not(.is-full) .ws-props .ws-addwrap .ws-adders{display:none;}
+  .ws-root:not(.is-full) .ws-props.add-open .ws-addwrap .ws-adders{display:flex;flex-direction:column;align-items:stretch;position:absolute;left:0;top:calc(100% - 4px);z-index:90;min-width:150px;padding:5px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(13,15,46,0.18);}
+  .ws-root:not(.is-full) .ws-props .ws-adders>div,.ws-root:not(.is-full) .ws-props .ws-adders>span{display:flex;width:100%;}
+  .ws-root:not(.is-full) .ws-props .ws-adders .doc-property-add,.ws-root:not(.is-full) .ws-props .ws-adders .ws-tagms-btn{width:100%;height:38px !important;justify-content:flex-start;border-color:transparent !important;background:none;color:var(--foreground);font-size:13.5px !important;border-radius:8px !important;}
+  .ws-root:not(.is-full) .ws-props .ws-adders .ws-tagms-btn svg{display:none;}
+  .ws-root:not(.is-full) .ws-props .ws-adders .ws-tagms-btn::before{content:"+";}
+  .ws-root:not(.is-full) .ws-props .ws-adders .doc-property-add,.ws-root:not(.is-full) .ws-props .ws-adders .ws-tagms-btn{gap:4px;padding:0 10px !important;box-shadow:none;}
+
+  .ws-root:not(.is-full) .ws-note-actions{margin-top:10px;gap:14px;flex-wrap:wrap;}
+  .ws-root:not(.is-full) .ws-linkaction.file{height:32px;padding:0 14px;border:1.2px solid color-mix(in srgb, var(--foreground) 45%, transparent);border-radius:999px;}
+  .ws-root:not(.is-full) .ws-linkaction.file:hover{text-decoration:none;background:var(--muted);}
+  .ws-root:not(.is-full) .ws-linkaction.del{color:var(--muted-foreground);opacity:1;font-weight:500;}
+
+  .ws-library-strip{margin-top:12px;padding-top:10px;}
+  .ws-library-head{margin-bottom:6px;}
+  .ws-libgrid,.ws-libempty{display:none;}
+  .ws-libchips{display:flex;align-items:center;gap:6px;overflow:hidden;}
+  .ws-libchip{flex:0 1 auto;min-width:0;max-width:118px;height:26px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-family:inherit;font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+  .ws-libchip.more{flex:none;color:var(--muted-foreground);text-decoration:none;display:inline-flex;align-items:center;}
+}
 `;
 
 
@@ -460,6 +568,28 @@ export function WorkspaceSection({
     },
   });
 
+  /** The open note's own actions, so the tab sheet can file it away after flushing its save. */
+  const noteApiRef = useRef<{ fileAway: () => Promise<void> } | null>(null);
+  const closeNote = async (n: WorkspaceItem) => {
+    if (guest) { onGuestGate?.("save"); return; }
+    if (n.id === activeId && noteApiRef.current) { await noteApiRef.current.fileAway(); return; }
+    const empty = n.kind === "study" && isEmptyStudy(n.title, n.body_text);
+    const q = supabase.from("workspace_items" as any);
+    const { error } = empty ? await q.delete().eq("id", n.id) : await q.update({ status: "closed" }).eq("id", n.id);
+    if (error) { console.error("close note failed", error); return; }
+    if (empty) qc.invalidateQueries({ queryKey: ["study-links"] });
+    qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
+  };
+  const [openSheet, setOpenSheet] = useState<null | "list" | "pick">(null);
+  const [pickQ, setPickQ] = useState("");
+  const [tileMenuId, setTileMenuId] = useState<string | null>(null);
+  const tileMenuItem = items.find((i) => i.id === tileMenuId) ?? null;
+  const [infoOpen, setInfoOpen] = useState(false);
+  const pressRef = useRef<{ timer: ReturnType<typeof setTimeout> | null; fired: boolean }>({ timer: null, fired: false });
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const noun = studiesOnly ? "study" : "note";
+  const nounPlural = studiesOnly ? "studies" : "notes";
+
   const [previewId, setPreviewId] = useState<string | null>(null);
   const previewItem = items.find((i) => i.id === previewId) ?? null;
 
@@ -483,6 +613,25 @@ export function WorkspaceSection({
   }, [items, isHistory]);
 
   const activeNote = openNotes.find((n) => n.id === activeId) ?? null;
+
+  const libraryTotal = useMemo(() => (isHistory ? 0 : items.filter((i) => i.status === "closed").length), [items, isHistory]);
+  const pickable = useMemo(() => {
+    if (openSheet !== "pick") return [];
+    const term = pickQ.trim().toLowerCase();
+    return items
+      .filter((i) => i.status === "closed" && (!term || (i.title ?? "").toLowerCase().includes(term) || (i.body_text ?? "").toLowerCase().includes(term)))
+      .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+      .slice(0, 40);
+  }, [items, openSheet, pickQ]);
+
+  // Keep the active tab in view inside the swipeable row.
+  useEffect(() => {
+    const row = tabsRef.current;
+    const tab = row?.querySelector<HTMLElement>(".ws-notetab.active");
+    if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
+    const left = tab.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + tab.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, left - 24), behavior: "smooth" });
+  }, [activeId, openNotes.length]);
 
 
   const lastFocusRef = useRef<string | null>(null);
@@ -539,7 +688,7 @@ export function WorkspaceSection({
           ) : (
             <>
               <span className="ws-badge">workspace</span>
-              <div className="ws-desc">Where you work things out with him — quotes, links, half-formed thoughts.</div>
+              <div className="ws-desc"><span className="ws-d-lg">Where you work things out with him — quotes, links, half-formed thoughts.</span><span className="ws-d-sm">Quotes, links, half-formed thoughts.</span></div>
             </>
           )}
         </div>
@@ -547,11 +696,12 @@ export function WorkspaceSection({
           {onToggleFocus && (
             <button
               type="button"
-              className="ws-focus-btn ws-headfocus"
+              className={`ws-focus-btn ws-headfocus${isFocused ? " on" : ""}`}
               onClick={onToggleFocus}
-              aria-label={isFocused ? "Exit focus mode" : "Focus this section"}
+              aria-label={isFocused ? "Exit focus" : "Focus"}
             >
-              {isFocused ? "✕ Exit focus" : "⛶ Focus"}
+              {!isFocused && <ExpandIcon />}
+              <span className="lbl">{isFocused ? "✕ Exit focus" : "⛶ Focus"}</span>
             </button>
           )}
           {!isHistory && !studiesOnly && (
@@ -565,21 +715,45 @@ export function WorkspaceSection({
       {!isHistory && !studiesOnly && (
         <div className="ws-recent">
           <div className="ws-recent-head">
-            <div className="ws-recent-title"><span className="dot" /> Pinned &amp; recent today</div>
+            <div className="ws-recent-title"><span className="dot" /> <span className="ws-rt-lg">Pinned &amp; recent today</span><span className="ws-rt-sm">Pinned &amp; recent</span></div>
             <div className="ws-recent-sub">Tap to review · won't open in edit mode · hover a tile to hide it</div>
+            <button type="button" className="ws-info" aria-label="About pinned and recent" aria-expanded={infoOpen} onClick={() => setInfoOpen((v) => !v)} onBlur={() => setInfoOpen(false)}>ⓘ</button>
+            {infoOpen && <div className="ws-infopop" role="tooltip">Tap to review · won't open in edit mode</div>}
           </div>
           <div className="ws-recent-scroll">
             {recentItems.length === 0 ? (
               <div className="ws-rc-empty">Nothing pinned or closed yet today.</div>
             ) : recentItems.map((n) => {
               const isNewToday = isToday(n.created_at);
+              const shortDay = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+              const shortLabel = n.status === "closed"
+                ? `Closed · ${shortDay(n.closed_at ?? n.updated_at)}`
+                : isToday(n.updated_at) ? "Edited today" : `Edited ${shortDay(n.updated_at)}`;
               const label = n.status === "closed"
                 ? `Closed · ${new Date(n.closed_at ?? n.updated_at).toLocaleDateString()}`
                 : isNewToday
                   ? "Created today"
                   : `Edited ${new Date(n.updated_at).toLocaleDateString()}`;
               return (
-                <div key={n.id} className={`ws-rc ${n.pinned ? "pinned" : ""}`} onClick={() => setPreviewId(n.id)} role="button" tabIndex={0}>
+                <div
+                  key={n.id}
+                  className={`ws-rc ${n.pinned ? "pinned" : ""}`}
+                  onClick={() => { if (pressRef.current.fired) { pressRef.current.fired = false; return; } setPreviewId(n.id); }}
+                  onPointerDown={(e) => {
+                    if (e.pointerType === "mouse") return;
+                    const press = pressRef.current;
+                    press.fired = false;
+                    if (press.timer) clearTimeout(press.timer);
+                    press.timer = setTimeout(() => { press.fired = true; press.timer = null; setTileMenuId(n.id); }, 520);
+                  }}
+                  onPointerUp={() => { const t = pressRef.current.timer; if (t) clearTimeout(t); pressRef.current.timer = null; }}
+                  onPointerLeave={() => { const t = pressRef.current.timer; if (t) clearTimeout(t); pressRef.current.timer = null; }}
+                  onPointerCancel={() => { const t = pressRef.current.timer; if (t) clearTimeout(t); pressRef.current.timer = null; }}
+                  onContextMenu={(e) => { if (window.matchMedia("(max-width: 899px)").matches) { e.preventDefault(); pressRef.current.fired = false; setTileMenuId(n.id); } }}
+                  role="button"
+                  tabIndex={0}
+                >
+                  {n.pinned && <span className="ws-rc-star" aria-label="Pinned">★</span>}
                   <div className="ws-rc-top">
                     {n.kind === "study" && (
                       <span className="ws-rc-tag study">
@@ -608,7 +782,8 @@ export function WorkspaceSection({
                   </div>
                   <div className="ws-rc-title">{n.title?.trim() || toPreview(n.body_text) || "Untitled"}</div>
                   <div className="ws-rc-snippet">{toPreview(n.body_text) || "—"}</div>
-                  <div className="ws-rc-status">{label}</div>
+                  <div className="ws-rc-status"><span className="lg">{label}</span><span className="sm">{shortLabel}</span></div>
+                  <button type="button" className="ws-rc-more" aria-label="More options" onClick={(e) => { e.stopPropagation(); setTileMenuId(n.id); }}>•••</button>
                 </div>
               );
             })}
@@ -618,7 +793,8 @@ export function WorkspaceSection({
 
       {openNotes.length > 0 && (
 
-        <div className="ws-notetabs" role="tablist">
+        <div className={`ws-tabsrow${openNotes.length === 1 ? " one" : ""}`}>
+        <div className="ws-notetabs" role="tablist" ref={tabsRef}>
           {openNotes.map((n) => (
             <button
               key={n.id}
@@ -644,6 +820,8 @@ export function WorkspaceSection({
             </button>
           ))}
         </div>
+        <button type="button" className="ws-opencount" aria-haspopup="dialog" onClick={() => setOpenSheet("list")}>{openNotes.length} open <span aria-hidden="true">▾</span></button>
+        </div>
       )}
 
       {itemsQ.isLoading ? (
@@ -653,7 +831,7 @@ export function WorkspaceSection({
           {studiesOnly ? "No studies open. Tap any study above to open it here." : isHistory ? "No notes were created on this day." : "No open notes. Start a new one to begin."}
         </div>
       ) : (
-        <NoteBody key={activeNote.id} item={activeNote} logDate={logDate} folderName={activeNote.folder_id ? folderNames[activeNote.folder_id] : undefined} bookName={bookName} studiesMode={studiesOnly} isFocused={isFocused} onToggleFocus={onToggleFocus} userId={userId} guest={guest} onGuestGate={onGuestGate} onTitleChange={() => { /* live tab label */ }} onGuestUpdate={(patch) => setGuestItems((cur) => cur.map((i) => (i.id === activeNote.id ? { ...i, ...patch, updated_at: new Date().toISOString() } : i)))} />
+        <NoteBody key={activeNote.id} apiRef={noteApiRef} item={activeNote} logDate={logDate} folderName={activeNote.folder_id ? folderNames[activeNote.folder_id] : undefined} bookName={bookName} studiesMode={studiesOnly} isFocused={isFocused} onToggleFocus={onToggleFocus} userId={userId} guest={guest} onGuestGate={onGuestGate} onTitleChange={() => { /* live tab label */ }} onGuestUpdate={(patch) => setGuestItems((cur) => cur.map((i) => (i.id === activeNote.id ? { ...i, ...patch, updated_at: new Date().toISOString() } : i)))} />
       )}
 
       {!isHistory && !studiesOnly && (
@@ -665,6 +843,15 @@ export function WorkspaceSection({
           {libraryItems.length === 0 ? (
             <div className="ws-libempty">Nothing filed away yet. Save a note to start your library.</div>
           ) : (
+            <>
+            <div className="ws-libchips">
+              {libraryItems.map((it) => (
+                <button key={it.id} type="button" className="ws-libchip" title={it.title?.trim() || toPreview(it.body_text) || "Untitled"} onClick={() => reopen.mutate(it.id)}>
+                  {it.title?.trim() || toPreview(it.body_text) || "Untitled"}
+                </button>
+              ))}
+              {libraryTotal > libraryItems.length && <Link to="/notes" className="ws-libchip more" aria-label={`${libraryTotal - libraryItems.length} more in your library`}>+{libraryTotal - libraryItems.length}</Link>}
+            </div>
             <div className="ws-libgrid">
               {libraryItems.map((it) => (
                 <button key={it.id} className="ws-libitem" onClick={() => reopen.mutate(it.id)}>
@@ -674,8 +861,54 @@ export function WorkspaceSection({
                 </button>
               ))}
             </div>
+            </>
           )}
         </div>
+      )}
+
+      {openSheet === "list" && (
+        <Sheet title={`Open ${nounPlural} · ${openNotes.length}`} onClose={() => setOpenSheet(null)}>
+          {openNotes.map((n) => {
+            const tagColor = n.tags[0] ? parentTagColors[n.tags[0]] : undefined;
+            const name = n.title?.trim() || "Untitled";
+            return (
+              <div key={n.id} className="ws-sheet-line">
+                <button type="button" className={`ws-sheet-row${n.id === activeId ? " on" : ""}`} aria-current={n.id === activeId ? "true" : undefined} onClick={() => { setActiveId(n.id); setOpenSheet(null); }}>
+                  <span className="ws-sheet-dot" style={n.kind === "study" ? { background: "var(--accent)" } : tagColor ? { background: tagColor } : undefined} />
+                  <span className="t">{name}</span>
+                  {n.kind === "study" && !studiesOnly && <span className="sub">Study</span>}
+                </button>
+                <button type="button" className="ws-sheet-close" aria-label={`Close ${name}`} onClick={() => { void closeNote(n); if (openNotes.length <= 1) setOpenSheet(null); }}>×</button>
+              </div>
+            );
+          })}
+          {!isHistory && (
+            <button type="button" className="ws-sheet-row add" onClick={() => { setPickQ(""); setOpenSheet("pick"); }}>+ Open another {noun}</button>
+          )}
+        </Sheet>
+      )}
+
+      {openSheet === "pick" && (
+        <Sheet title={`Open another ${noun}`} onClose={() => setOpenSheet(null)}>
+          <input className="ws-sheet-search" placeholder={`Search your filed ${nounPlural}…`} value={pickQ} onChange={(e) => setPickQ(e.target.value)} aria-label={`Search your filed ${nounPlural}`} />
+          {pickable.length === 0 ? (
+            <div className="ws-sheet-empty">{pickQ.trim() ? "Nothing matches." : `Nothing filed away yet.`}</div>
+          ) : pickable.map((it) => (
+            <button key={it.id} type="button" className="ws-sheet-row" onClick={() => { reopen.mutate(it.id); setOpenSheet(null); }}>
+              <span className="ws-sheet-dot" style={it.kind === "study" ? { background: "var(--accent)" } : it.tags[0] && parentTagColors[it.tags[0]] ? { background: parentTagColors[it.tags[0]] } : undefined} />
+              <span className="t">{it.title?.trim() || toPreview(it.body_text) || "Untitled"}</span>
+              <span className="sub">{new Date(it.updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+            </button>
+          ))}
+          {!studiesOnly && <Link to="/notes" className="ws-sheet-row add" style={{ textDecoration: "none" }}>Open library →</Link>}
+        </Sheet>
+      )}
+
+      {tileMenuItem && (
+        <Sheet title={tileMenuItem.title?.trim() || toPreview(tileMenuItem.body_text) || "Untitled"} onClose={() => setTileMenuId(null)}>
+          <button type="button" className="ws-sheet-row" onClick={() => { togglePin.mutate(tileMenuItem); setTileMenuId(null); }}>{tileMenuItem.pinned ? "Unpin" : "Pin"}</button>
+          <button type="button" className="ws-sheet-row" onClick={() => { hideFromRecent.mutate(tileMenuItem); setTileMenuId(null); }}>Hide from this row</button>
+        </Sheet>
       )}
 
       {previewItem && (
@@ -727,6 +960,28 @@ export function WorkspaceSection({
 }
 
 
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <>
+      <div className="ws-sheet-bg" onClick={onClose} />
+      <div className="ws-sheet" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="ws-sheet-head">
+          <h3>{title}</h3>
+          <button type="button" className="ws-sheet-x" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        {children}
+      </div>
+    </>,
+    document.body,
+  );
+}
+
 function NoteBody({
   item,
   userId,
@@ -740,7 +995,9 @@ function NoteBody({
   studiesMode = false,
   isFocused = false,
   onToggleFocus,
+  apiRef,
 }: {
+  apiRef?: MutableRefObject<{ fileAway: () => Promise<void> } | null>;
   studiesMode?: boolean;
   isFocused?: boolean;
   onToggleFocus?: () => void;
@@ -935,6 +1192,35 @@ function NoteBody({
     onSuccess: () => { if (!guest) qc.invalidateQueries({ queryKey: ["workspace-items", userId] }); },
   });
 
+  const fileAway = async () => {
+    if (guest) { onGuestGate?.("save"); return; }
+    await flushSave();
+    close.mutate();
+  };
+  const fileAwayRef = useRef(fileAway);
+  fileAwayRef.current = fileAway;
+  useEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = { fileAway: () => fileAwayRef.current() };
+    return () => { apiRef.current = null; };
+  }, [apiRef]);
+
+  const [inlineNotes, setInlineNotes] = useStored<"on" | "off">(`cc-margin-inline:${userId}`, "on", ["on", "off"]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen && !addOpen) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest) return;
+      if (menuOpen && !t.closest(".ws-nmenu") && !t.closest(".ws-more")) setMenuOpen(false);
+      if (addOpen && !t.closest(".ws-addwrap") && !t.closest("[data-radix-popper-content-wrapper]") && !t.closest("[role='dialog']")) setAddOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown, { passive: true });
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("touchstart", onDown); };
+  }, [menuOpen, addOpen]);
+
   const addTag = (t: string) => {
     const clean = t.trim().replace(/^#/, "").toLowerCase();
     if (!clean || tags.includes(clean)) return;
@@ -950,6 +1236,7 @@ function NoteBody({
 
   const docHeader = (
     <>
+      <div className="ws-titlerow">
       <input
         className="ws-note-title"
         placeholder={isStudy ? "Untitled study" : "Untitled note"}
@@ -961,8 +1248,22 @@ function NoteBody({
           scheduleSave({ title: e.target.value });
         }}
       />
+        <button type="button" className="ws-more" aria-label={`${isStudy ? "Study" : "Note"} options`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>•••</button>
+        {menuOpen && (
+          <div className="ws-nmenu" role="menu">
+            {!guest && (
+              <button type="button" role="menuitemcheckbox" aria-checked={inlineNotes === "on"} onClick={() => setInlineNotes(inlineNotes === "on" ? "off" : "on")}>
+                Notes inline <span className="state">{inlineNotes === "on" ? "On" : "Off"}</span>
+              </button>
+            )}
+            {onToggleFocus && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onToggleFocus(); }}>Focus</button>}
+            <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void fileAway(); }}>Save &amp; file away</button>
+            <button type="button" role="menuitem" className="del" onClick={() => { setMenuOpen(false); setConfirmDelete(true); }}>Delete</button>
+          </div>
+        )}
+      </div>
 
-      <div className="ws-props">
+      <div className={`ws-props${addOpen ? " add-open" : ""}`}>
       {isStudy && (
         <div className="ws-chiprow">
           <span className="ws-chip study">Study</span>
@@ -1025,6 +1326,9 @@ function NoteBody({
         })}
       </div>
 
+      <div className="ws-addwrap">
+        <button type="button" className="ws-addchip" aria-haspopup="menu" aria-expanded={addOpen} onClick={() => setAddOpen((v) => !v)}>+ Add</button>
+        <div className="ws-adders">
       {!guest && isStudy && <>
         <BookTagger values={studyBooks} allowVarious propertyRow onToggle={(abbr) => void saveStudyMeta({ books_of_bible: studyBooks.includes(abbr) ? studyBooks.filter((x) => x !== abbr) : [...studyBooks, abbr] })} />
         <TopicPicker value={studyTopics} onChange={(next) => void saveStudyMeta({ topic_ids: next })} propertyRow />
@@ -1040,6 +1344,8 @@ function NoteBody({
           draft={tagDraft}
           setDraft={setTagDraft}
         />
+        </div>
+      </div>
       </div>
 
     </>
@@ -1088,7 +1394,7 @@ function NoteBody({
       />
 
       <div className="ws-note-actions">
-        <button className="ws-linkaction" onClick={async () => { if (guest) { onGuestGate?.("save"); return; } await flushSave(); close.mutate(); }}>Save &amp; file away</button>
+        <button className="ws-linkaction file" onClick={() => { void fileAway(); }}>Save &amp; file away</button>
         {isStudy && !guest && (
           <MoveToFolderButton userId={userId} itemId={item.id} currentFolderId={item.folder_id} />
         )}

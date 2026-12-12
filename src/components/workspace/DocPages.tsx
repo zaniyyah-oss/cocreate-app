@@ -18,6 +18,7 @@ const CSS = `
 /* compact peek bar */
 .dp-peekrow{display:flex;align-items:center;gap:8px;margin:2px 0 6px;position:relative;z-index:80;}
 .dp-peek{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;max-width:100%;}
+.dp-anslot{margin-left:auto;display:inline-flex;align-items:center;min-width:0;}
 .dp-peek:hover,.dp-peek.on{border-color:color-mix(in srgb, var(--foreground) 30%, transparent);box-shadow:0 2px 8px rgba(24,26,77,0.08);}
 .dp-peek .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px;}
 .dp-peek .ct{color:color-mix(in srgb, var(--foreground) 50%, transparent);font-weight:500;}
@@ -269,6 +270,7 @@ export function DocPages({
               <span className="ct">▾</span>
             </button>
             {peekOpen && <div className="dp-pop">{tree}</div>}
+            <span className="dp-anslot" />
           </div>
         )}
 

@@ -1,3 +1,7 @@
 - App skins: signed-in screens use only the semantic tokens in `src/styles.css` (blocks keyed `html[data-skin][data-mode]`, applied by `src/lib/theme.ts`, saved in `profiles.theme_mode`), never hex, so every mode stays readable; `src/lib/theme.test.ts` enforces WCAG AA on them. Content pages and Studio stay pinned to their own palettes.
 - Color pickers filter with `isPickableColor` (`src/lib/brand-palette.ts`) so retired colors stay valid for saved records but are not offered.
 - Mobile Workspace carousel card order and styles (today / soft / plain) come from `buildCarousel` in `src/lib/edited-today.ts`; `MobileWorkspaceTop` only renders them, so the "full navy only for an unstarted day" rule has one tested home.
+- Phone layout (≤899px) of the Workspace is CSS-first: shared markup carries both variants (`.ws-d-lg`/`.ws-d-sm`, `.lg`/`.sm`) and mobile-only controls are `display:none` on desktop, so desktop never forks into separate components.
+- On phones `WorkspaceEditor`'s `Toolbar` renders `compact`: one row portalled to `document.body`, hidden (not unmounted) when the editor is unfocused so the image picker and `cc:editor-cmd` keep working; every tool must stay reachable from the row, "Aa" or "+".
+- Per-device toggles shared across components use `useStored` (`DocAnnotations.tsx`), which syncs instances through the `cc:stored` window event; the phone "N margin notes" link portals into DocPages' `.dp-anslot`.
+- A bar pinned under the status bar takes its offset from `pinOffset` (`src/lib/pin-offset.ts`), so the safe-area inset is never applied twice.

@@ -31,6 +31,7 @@ import { AppShell, studioHref } from "@/components/AppShell";
 import { MobileWorkspaceTop, EditedTodayRow } from "@/components/workspace/MobileWorkspaceTop";
 import { isEventOver } from "@/lib/event-over";
 import { SectionTabs } from "@/components/workspace/SectionTabs";
+import { ExpandIcon } from "@/components/workspace/ExpandIcon";
 import type { EditedItem } from "@/lib/edited-today";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CalendarDayView } from "@/components/CalendarDayView";
@@ -379,6 +380,23 @@ ${TodoStatusSelectStyles}
 .de-focus-btn:hover{background:var(--primary);color:#fff;border-color:var(--foreground);}
 .de-block-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
 .de-block-header .de-badge{margin-bottom:0;}
+.de-focus-btn .ico{display:none;}
+/* Mobile Workspace: compact sections, section colors, icon-only Focus */
+@media (max-width:899px){
+  .de-badge.pray{background:var(--sec-pray);}
+  .de-badge.todo{background:var(--sec-todo);}
+  .de-cols .de-block{padding:11px 14px 10px;}
+  .de-cols .de-block .de-block-header{margin-bottom:5px;min-height:26px;}
+  .de-cols .de-block .de-prompt{margin-bottom:4px;}
+  .de-cols .de-block .de-badge{padding:4px 10px;}
+  .de-cols .de-block:not(.is-full) .de-section-doc.is-inline .ws-editor-content{min-height:34px;padding-top:2px;}
+  .de-cols .de-block .de-add-row,.de-cols .de-block .rsl-lead{padding:2px 2px;}
+  .de-cols .de-block .de-todos{margin-top:2px;}
+  .de-focus-btn:not(.on),.ws-focus-btn.ws-headfocus:not(.on){width:28px;height:28px;padding:0;border:none;border-radius:8px;justify-content:center;color:var(--muted-foreground);flex:none;}
+  .de-focus-btn:not(.on) .lbl,.ws-focus-btn.ws-headfocus:not(.on) .lbl{display:none;}
+  .de-focus-btn:not(.on) .ico,.ws-focus-btn.ws-headfocus:not(.on) .ico{display:block;width:13px;height:13px;}
+  .de-focus-btn:not(.on):hover,.ws-focus-btn.ws-headfocus:not(.on):hover{background:var(--muted);color:var(--foreground);}
+}
 .de-block.is-full, .ws-root.is-full{position:fixed;inset:0;z-index:300;margin:0;border-radius:0;overflow-y:auto;padding:14px 16px 24px;background:var(--card);border:none;max-width:100vw;display:flex;flex-direction:column;}
 @media (min-width:768px){
   .de-block.is-full, .ws-root.is-full{padding:72px 48px 80px;}
@@ -1388,11 +1406,12 @@ function EntryPage() {
   const focusBtn = (key: string) => (
     <button
       type="button"
-      className="de-focus-btn"
+      className={`de-focus-btn${focusSection === key ? " on" : ""}`}
       onClick={() => setFocusSection((cur) => (cur === key ? null : key))}
-      aria-label={focusSection === key ? "Exit focus mode" : "Focus this section"}
+      aria-label={focusSection === key ? "Exit focus" : "Focus"}
     >
-      {focusSection === key ? "✕ Exit focus" : "⛶ Focus"}
+      {focusSection !== key && <ExpandIcon />}
+      <span className="lbl">{focusSection === key ? "✕ Exit focus" : "⛶ Focus"}</span>
     </button>
   );
 

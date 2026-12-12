@@ -98,6 +98,8 @@ const STYLES = `
 .an-strip-acts button{border:1px solid var(--border);background:var(--card);border-radius:7px;font:inherit;font-size:12px;font-weight:600;color:var(--foreground);padding:4px 10px;cursor:pointer;}
 .an-strip-acts button.del{color:var(--danger);}
 .an-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:180;border:none;border-radius:999px;background:var(--primary);color:#fff;font:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;box-shadow:0 6px 20px rgba(24,26,77,0.25);cursor:pointer;}
+.an-link{background:none;border:none;padding:4px 0;font:inherit;font-size:11.5px;font-weight:600;color:var(--muted-foreground);cursor:pointer;white-space:nowrap;}
+.an-link:hover{color:var(--foreground);text-decoration:underline;}
 .an-sheet-bg{position:fixed;inset:0;z-index:2000;background:color-mix(in srgb, var(--foreground) 25%, transparent);}
 .an-sheet{position:fixed;left:0;right:0;bottom:0;z-index:2001;background:var(--card);border-radius:16px 16px 0 0;max-height:72vh;overflow:auto;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 22px);box-shadow:0 -10px 30px rgba(24,26,77,0.18);}
 .an-sheet h3{margin:0 0 10px;font-size:14px;color:var(--foreground);display:flex;justify-content:space-between;align-items:center;}
@@ -111,12 +113,23 @@ const STYLES = `
 .an-wlink:hover{text-decoration:underline;}
 `;
 
-function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]) {
+/** A per-device preference; every mounted reader of the same key stays in step. */
+export function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]) {
   const [v, setV] = useState<T>(fallback);
   useEffect(() => {
     try { const s = localStorage.getItem(key) as T | null; if (s && allowed.includes(s)) setV(s); } catch { /* ignore */ }
+    const onSet = (e: Event) => {
+      const d = (e as CustomEvent<{ key: string; value: T }>).detail;
+      if (d?.key === key && allowed.includes(d.value)) setV(d.value);
+    };
+    window.addEventListener("cc:stored", onSet);
+    return () => window.removeEventListener("cc:stored", onSet);
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (n: T) => { setV(n); try { localStorage.setItem(key, n); } catch { /* ignore */ } };
+  const set = (n: T) => {
+    setV(n);
+    try { localStorage.setItem(key, n); } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent("cc:stored", { detail: { key, value: n } }));
+  };
   return [v, set] as const;
 }
 
@@ -167,6 +180,15 @@ export function AnnotationLayer({
     window.addEventListener("resize", check);
     return () => { ro.disconnect(); window.removeEventListener("resize", check); };
   }, []);
+
+  // On phones the "N margin notes" link sits in the page selector row (DocPages) instead of a floating pill.
+  const [linkSlot, setLinkSlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const slot = window.matchMedia("(max-width: 899px)").matches
+      ? rootRef.current?.closest(".dp-wrap")?.querySelector<HTMLElement>(".dp-anslot") ?? null
+      : null;
+    if (slot !== linkSlot) setLinkSlot(slot);
+  });
 
   const [mode, setMode] = useStored<MarginMode>(`cc-margin-mode:${userId}`, "compact", ["full", "compact", "off"]);
   const [inline, setInline] = useStored<"on" | "off">(`cc-margin-inline:${userId}`, "on", ["on", "off"]);
@@ -385,7 +407,7 @@ export function AnnotationLayer({
   );
 
   return (
-    <div className="an-root" ref={rootRef} style={!wide && has ? { paddingBottom: 72 } : undefined} onClick={(e) => { if (!(e.target as HTMLElement).closest(".an-menu,.an-more")) setMenuId(null); }}>
+    <div className="an-root" ref={rootRef} style={!wide && has && !linkSlot ? { paddingBottom: 72 } : undefined} onClick={(e) => { if (!(e.target as HTMLElement).closest(".an-menu,.an-more")) setMenuId(null); }}>
       <style>{STYLES}</style>
       {has && wide && (
         <div className={`an-bar wide${mode === "off" ? " off" : ""}`}>
@@ -461,8 +483,9 @@ export function AnnotationLayer({
         );
       })}
 
-      {!wide && has && (
-        <button type="button" className="an-pill" onClick={() => setSheet(true)}>All margin notes · {visibleRows.length}</button>
+      {!wide && has && (linkSlot
+        ? createPortal(<button type="button" className="an-link" onClick={() => setSheet(true)}><span aria-hidden="true">✎</span> {visibleRows.length} margin {visibleRows.length === 1 ? "note" : "notes"}</button>, linkSlot)
+        : <button type="button" className="an-pill" onClick={() => setSheet(true)}>All margin notes · {visibleRows.length}</button>
       )}
       {sheet && createPortal(
         <>

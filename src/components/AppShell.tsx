@@ -69,7 +69,7 @@ const SHELL_CSS = `
 @media (min-width:1024px){ .app-shell.is-notes .app-main{padding-bottom:24px;} }
 
 /* Fixed mobile bottom nav — always visible while scrolling */
-.app-bottomnav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px calc(22px + env(safe-area-inset-bottom,0));z-index:50;box-shadow:0 -4px 16px rgba(0,0,0,0.04);transform:translateZ(0);will-change:transform;}
+.app-bottomnav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px calc(22px + env(safe-area-inset-bottom,0));z-index:100;box-shadow:0 -4px 16px rgba(0,0,0,0.04);transform:translateZ(0);will-change:transform;}
 .app-bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted-foreground);text-decoration:none;width:48px;height:44px;border-radius:14px;transition:color .15s, background .15s;}
 .app-bottomnav a.active{color:var(--nav-active-fg);background:var(--nav-active-bg);}
 .app-bottomnav a:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}

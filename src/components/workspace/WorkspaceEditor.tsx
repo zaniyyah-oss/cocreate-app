@@ -1,6 +1,7 @@
 import { isPickableColor } from "@/lib/brand-palette";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
+import { createPortal } from "react-dom";
 import { Annotation, type AnnoKind } from "./annotation-mark";
 import { AnnotationLayer } from "./DocAnnotations";
 import StarterKit from "@tiptap/starter-kit";
@@ -333,6 +334,22 @@ export function WorkspaceEditor({
     };
   }, [editor]);
 
+  // Phones get one compact bar pinned above the keyboard, only while typing.
+  // The short delay keeps it up through a tap on one of its own buttons.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 899px)");
+    const f = () => setPhone(mq.matches); f();
+    mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, []);
+  const [barOn, setBarOn] = useState(false);
+  useEffect(() => {
+    if (focused) { setBarOn(true); return; }
+    const t = setTimeout(() => setBarOn(false), 160);
+    return () => clearTimeout(t);
+  }, [focused]);
+
   const onEditorReadyRef = useRef(onEditorReady);
   onEditorReadyRef.current = onEditorReady;
   useEffect(() => {
@@ -379,7 +396,9 @@ export function WorkspaceEditor({
 
   return (
     <div className={`ws-editor${annotate ? " has-anno" : ""}`}>
-      {editable && (!hideToolbarUntilFocused || focused) && <Toolbar editor={editor} userId={userId} />}
+      {editable && (phone
+        ? <Toolbar editor={editor} userId={userId} compact visible={barOn} />
+        : (!hideToolbarUntilFocused || focused) && <Toolbar editor={editor} userId={userId} />)}
       {editable && (
         <BubbleMenu
           editor={editor}
@@ -515,10 +534,39 @@ const I = {
   link: <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" /></svg>,
 };
 
-function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
+function Toolbar({ editor, userId, compact = false, visible = true }: { editor: Editor; userId: string; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "insert" | "table">(null);
+  const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "insert" | "table" | "more">(null);
+
+  // Phone bar: sit on top of the keyboard; with no keyboard, above the bottom bar.
+  useEffect(() => {
+    if (!compact) return;
+    if (!visible) { setMenu(null); return; }
+    const vv = window.visualViewport;
+    const place = () => {
+      const el = barRef.current;
+      if (!el) return;
+      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      let rest = 0;
+      if (kb < 60) {
+        const nav = document.querySelector<HTMLElement>(".app-bottomnav");
+        const covered = editor.view.dom.closest(".is-full");
+        if (nav && nav.offsetHeight > 0 && !covered) rest = nav.offsetHeight;
+      }
+      el.style.bottom = `${Math.round(kb + rest)}px`;
+      el.classList.toggle("at-edge", kb < 60 && rest === 0);
+    };
+    place();
+    vv?.addEventListener("resize", place);
+    vv?.addEventListener("scroll", place);
+    window.addEventListener("resize", place);
+    return () => {
+      vv?.removeEventListener("resize", place);
+      vv?.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+    };
+  }, [compact, visible, editor]);
 
   // Toolbar sticks via CSS — no scroll-driven transforms (they caused
   // shimmering as the visual viewport updated).
@@ -632,6 +680,170 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
   const txColor = (editor.getAttributes("textStyle")?.color as string) || "#20201C";
   const toggle = (name: typeof menu) => setMenu((m) => (m === name ? null : name));
 
+  const hlSwatches = (
+    <>
+            {HIGHLIGHT_COLORS.filter(isPickableColor).map((c) => (
+              <button
+                key={c.name}
+                className="ws-swatch"
+                title={c.name}
+                style={{ background: c.value || "var(--card)", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed" }}
+                onClick={() => {
+                  const { empty, $from } = editor.state.selection;
+                  let chain = editor.chain().focus();
+                  if (empty) chain = chain.setTextSelection({ from: $from.start(), to: $from.end() });
+                  if (!c.value) chain.unsetHighlight().run();
+                  else chain.setHighlight({ color: c.value }).run();
+                  setMenu(null);
+                }}
+              >
+                {c.value ? "" : "✕"}
+              </button>
+            ))}
+    </>
+  );
+  const colorSwatches = (
+    <>
+            {TEXT_COLORS.filter(isPickableColor).map((c) => (
+              <button
+                key={c.name}
+                className="ws-swatch"
+                title={c.name}
+                style={{ background: c.value || "var(--card)", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed", color: "var(--foreground)" }}
+                onClick={() => {
+                  if (!c.value) editor.chain().focus().unsetColor().run();
+                  else editor.chain().focus().setColor(c.value).run();
+                  setMenu(null);
+                }}
+              >
+                {c.value ? "" : "✕"}
+              </button>
+            ))}
+    </>
+  );
+  const insertItems = (
+    <>
+            {!inCallout && (
+              <button className="ws-popbtn" onClick={() => { editor.chain().focus().toggleCallout().run(); setMenu(null); }}>{I.callout}Callout<span className="ws-kbd">{`${mod}+${alt}+C`}</span></button>
+            )}
+            {inCallout && <>
+              {[
+                { tone: "amber", label: "Amber callout", swatch: "#FFF4D6" },
+                { tone: "teal", label: "Teal callout", swatch: "#E4F1EE" },
+                { tone: "blush", label: "Blush callout", swatch: "#FBE3E9" },
+                { tone: "lime", label: "Lime callout", swatch: "#F2F4C7" },
+              ].map((t) => (
+                <button
+                  key={t.tone}
+                  className="ws-popbtn"
+                  onClick={() => { editor.chain().focus().updateAttributes("callout", { tone: t.tone }).run(); setMenu(null); }}
+                >
+                  <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 3, background: t.swatch, border: "1px solid var(--border)" }} />
+                  {t.label}
+                </button>
+              ))}
+              <button className="ws-popbtn" onClick={() => { editor.chain().focus().unsetCallout().run(); setMenu(null); }}>Remove callout</button>
+            </>}
+
+            <button className="ws-popbtn" onClick={() => { editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); setMenu(null); }}>{I.table}Table<span className="ws-kbd">{`${mod}+${alt}+B`}</span></button>
+
+
+            <button className="ws-popbtn" onClick={() => { setMenu(null); fileRef.current?.click(); }}>{I.image}Image<span className="ws-kbd">{`${mod}+${alt}+I`}</span></button>
+            <button className="ws-popbtn" onClick={() => { setMenu(null); addLinkCard(); }}>{I.link}Link card</button>
+            <button className="ws-popbtn" onClick={() => { setMenu(null); addLinkRef.current(); }}>{I.link}Link<span className="ws-kbd">{`${mod}+K`}</span></button>
+            <button className="ws-popbtn" onClick={() => { editor.chain().focus().toggleTaskList().run(); setMenu(null); }}>{I.task}Task list<span className="ws-kbd">{`${mod}+${shift}+9`}</span></button>
+            <button className="ws-popbtn" onClick={() => { editor.chain().focus().turnIntoToggle().run(); setMenu(null); }}>{I.toggle}Toggle<span className="ws-kbd">{`${mod}+${alt}+T`}</span></button>
+    </>
+  );
+  const tableItems = (
+    <>
+                <button className="ws-popbtn" onClick={() => editor.chain().focus().addRowAfter().run()}>Row below</button>
+                <button className="ws-popbtn" onClick={() => editor.chain().focus().addRowBefore().run()}>Row above</button>
+                <button className="ws-popbtn" onClick={() => editor.chain().focus().addColumnAfter().run()}>Column right</button>
+                <button className="ws-popbtn" onClick={() => editor.chain().focus().addColumnBefore().run()}>Column left</button>
+                <button className="ws-popbtn" onClick={() => editor.chain().focus().toggleHeaderRow().run()}>Toggle header row</button>
+                <div className="ws-popdiv" />
+                {(["row", "col"] as const).map((w) => (
+                  <div key={w}>
+                    <p className="ws-popover-label" style={{ margin: "4px 8px 2px" }}>{w === "row" ? "Row color" : "Column color"}</p>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "2px 8px 6px", maxWidth: 200 }}>
+                      {CELL_COLORS.filter(isPickableColor).map((c) => (
+                        <button
+                          key={c.name}
+                          type="button"
+                          title={c.name}
+                          aria-label={`${w === "row" ? "Row" : "Column"} ${c.name}`}
+                          onClick={() => colorTableLine(editor, w, c.value)}
+                          style={{ width: 22, height: 22, borderRadius: 5, border: "1px solid var(--border)", background: c.value || "linear-gradient(135deg,var(--card) 45%,var(--danger-bg) 47%,var(--danger-bg) 53%,var(--card) 55%)", cursor: "pointer" }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <div className="ws-popdiv" />
+                <button className="ws-popbtn" onClick={() => editor.chain().focus().deleteRow().run()}>Delete this row</button>
+                <button className="ws-popbtn" onClick={() => editor.chain().focus().deleteColumn().run()}>Delete this column</button>
+                <button className="ws-popbtn" onClick={() => { editor.chain().focus().deleteTable().run(); setMenu(null); }}>Delete entire table</button>
+    </>
+  );
+
+  if (compact) {
+    if (typeof document === "undefined") return null;
+    const chip = (label: string, on: boolean, run: () => void) => (
+      <button type="button" className={`ws-mtb-chip${on ? " on" : ""}`} onClick={run}>{label}</button>
+    );
+    return createPortal(
+      <div className="ws-mtb" ref={barRef} style={visible ? undefined : { display: "none" }} role="toolbar" aria-label="Formatting" onPointerDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }} onMouseDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }}>
+        {menu === "more" && (
+          <div className="ws-mtb-panel" role="group" aria-label="More formatting">
+            <p className="ws-mtb-sec">Text style</p>
+            <div className="ws-mtb-row">
+              {chip("Paragraph", !headingLevel, () => editor.chain().focus().setParagraph().run())}
+              {([1, 2, 3] as const).map((lvl) => <span key={lvl}>{chip(`Heading ${lvl}`, headingLevel === lvl, () => editor.chain().focus().setHeading({ level: lvl }).run())}</span>)}
+            </div>
+            <p className="ws-mtb-sec">Lists and layout</p>
+            <div className="ws-mtb-row">
+              {btn(I.ordered, () => toggleListPreservingIndent(editor, "orderedList"), editor.isActive("orderedList"), "Numbered list")}
+              {btn(I.toggle, () => editor.chain().focus().turnIntoToggle().run(), editor.isActive("toggleBlock"), "Turn into toggle")}
+              {btn(I.indent, () => { indentSmart(editor); }, false, "Indent")}
+              {btn(I.outdent, () => { outdentSmart(editor); }, false, "Outdent")}
+              {btn(I.divider, () => editor.chain().focus().setHorizontalRule().run(), false, "Divider")}
+              <span className="ws-mtb-gap" />
+              {btn(I.undo, () => editor.chain().focus().undo().run(), false, "Undo")}
+              {btn(I.redo, () => editor.chain().focus().redo().run(), false, "Redo")}
+            </div>
+            <p className="ws-mtb-sec">Highlight</p>
+            <div className="ws-mtb-row sw">{hlSwatches}</div>
+            <p className="ws-mtb-sec">Text color</p>
+            <div className="ws-mtb-row sw">{colorSwatches}</div>
+            {inTable && (
+              <>
+                <p className="ws-mtb-sec">Table</p>
+                <div className="ws-mtb-col">{tableItems}</div>
+              </>
+            )}
+          </div>
+        )}
+        {menu === "insert" && (
+          <div className="ws-mtb-panel" role="group" aria-label="Insert">
+            <div className="ws-mtb-col">{insertItems}</div>
+          </div>
+        )}
+        {btn(I.bold, () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"), "Bold")}
+        {btn(I.italic, () => editor.chain().focus().toggleItalic().run(), editor.isActive("italic"), "Italic")}
+        {btn(I.underline, () => editor.chain().focus().toggleUnderline().run(), editor.isActive("underline"), "Underline")}
+        {btn(I.bullet, () => toggleListPreservingIndent(editor, "bulletList"), editor.isActive("bulletList"), "Bullet list")}
+        {btn(I.task, () => editor.chain().focus().toggleTaskList().run(), editor.isActive("taskList"), "Checklist")}
+        {btn(I.quote, () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"), "Quote")}
+        <span className="ws-mtb-gap" />
+        <button type="button" className={`ws-mtb-dd${menu === "more" ? " on" : ""}`} aria-label="More formatting" aria-expanded={menu === "more"} onClick={() => toggle("more")}>Aa {I.chevron}</button>
+        <button type="button" className={`ws-tb-btn${menu === "insert" ? " on" : ""}`} aria-label="Insert" aria-expanded={menu === "insert"} onClick={() => toggle("insert")}>{I.plus}</button>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+      </div>,
+      document.body,
+    );
+  }
+
   return (
     <div className="ws-toolbar" ref={barRef}>
       <div className="ws-tbgroup">
@@ -713,24 +925,7 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
         {menu === "hl" && (
           <div className="ws-popover" onMouseDown={(e) => e.preventDefault()}>
             <p className="ws-popover-label">Highlight</p>
-            {HIGHLIGHT_COLORS.filter(isPickableColor).map((c) => (
-              <button
-                key={c.name}
-                className="ws-swatch"
-                title={c.name}
-                style={{ background: c.value || "var(--card)", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed" }}
-                onClick={() => {
-                  const { empty, $from } = editor.state.selection;
-                  let chain = editor.chain().focus();
-                  if (empty) chain = chain.setTextSelection({ from: $from.start(), to: $from.end() });
-                  if (!c.value) chain.unsetHighlight().run();
-                  else chain.setHighlight({ color: c.value }).run();
-                  setMenu(null);
-                }}
-              >
-                {c.value ? "" : "✕"}
-              </button>
-            ))}
+                        {hlSwatches}
           </div>
         )}
       </div>
@@ -747,21 +942,7 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
         {menu === "color" && (
           <div className="ws-popover" onMouseDown={(e) => e.preventDefault()}>
             <p className="ws-popover-label">Text color</p>
-            {TEXT_COLORS.filter(isPickableColor).map((c) => (
-              <button
-                key={c.name}
-                className="ws-swatch"
-                title={c.name}
-                style={{ background: c.value || "var(--card)", borderColor: c.value ? "transparent" : "rgba(32,32,28,0.35)", borderStyle: c.value ? "solid" : "dashed", color: "var(--foreground)" }}
-                onClick={() => {
-                  if (!c.value) editor.chain().focus().unsetColor().run();
-                  else editor.chain().focus().setColor(c.value).run();
-                  setMenu(null);
-                }}
-              >
-                {c.value ? "" : "✕"}
-              </button>
-            ))}
+                        {colorSwatches}
           </div>
         )}
       </div>
@@ -783,36 +964,7 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
         </button>
         {menu === "insert" && (
           <div className="ws-popover ws-popover-col" onMouseDown={(e) => e.preventDefault()}>
-            {!inCallout && (
-              <button className="ws-popbtn" onClick={() => { editor.chain().focus().toggleCallout().run(); setMenu(null); }}>{I.callout}Callout<span className="ws-kbd">{`${mod}+${alt}+C`}</span></button>
-            )}
-            {inCallout && <>
-              {[
-                { tone: "amber", label: "Amber callout", swatch: "#FFF4D6" },
-                { tone: "teal", label: "Teal callout", swatch: "#E4F1EE" },
-                { tone: "blush", label: "Blush callout", swatch: "#FBE3E9" },
-                { tone: "lime", label: "Lime callout", swatch: "#F2F4C7" },
-              ].map((t) => (
-                <button
-                  key={t.tone}
-                  className="ws-popbtn"
-                  onClick={() => { editor.chain().focus().updateAttributes("callout", { tone: t.tone }).run(); setMenu(null); }}
-                >
-                  <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 3, background: t.swatch, border: "1px solid var(--border)" }} />
-                  {t.label}
-                </button>
-              ))}
-              <button className="ws-popbtn" onClick={() => { editor.chain().focus().unsetCallout().run(); setMenu(null); }}>Remove callout</button>
-            </>}
-
-            <button className="ws-popbtn" onClick={() => { editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(); setMenu(null); }}>{I.table}Table<span className="ws-kbd">{`${mod}+${alt}+B`}</span></button>
-
-
-            <button className="ws-popbtn" onClick={() => { setMenu(null); fileRef.current?.click(); }}>{I.image}Image<span className="ws-kbd">{`${mod}+${alt}+I`}</span></button>
-            <button className="ws-popbtn" onClick={() => { setMenu(null); addLinkCard(); }}>{I.link}Link card</button>
-            <button className="ws-popbtn" onClick={() => { setMenu(null); addLinkRef.current(); }}>{I.link}Link<span className="ws-kbd">{`${mod}+K`}</span></button>
-            <button className="ws-popbtn" onClick={() => { editor.chain().focus().toggleTaskList().run(); setMenu(null); }}>{I.task}Task list<span className="ws-kbd">{`${mod}+${shift}+9`}</span></button>
-            <button className="ws-popbtn" onClick={() => { editor.chain().focus().turnIntoToggle().run(); setMenu(null); }}>{I.toggle}Toggle<span className="ws-kbd">{`${mod}+${alt}+T`}</span></button>
+            {insertItems}
             <p className="ws-popover-label" style={{ margin: "6px 8px 2px" }}>Tip: press {"\\"} to open this menu</p>
           </div>
         )}
@@ -835,33 +987,7 @@ function Toolbar({ editor, userId }: { editor: Editor; userId: string }) {
             </button>
             {menu === "table" && (
               <div className="ws-popover ws-popover-col" onMouseDown={(e) => e.preventDefault()}>
-                <button className="ws-popbtn" onClick={() => editor.chain().focus().addRowAfter().run()}>Row below</button>
-                <button className="ws-popbtn" onClick={() => editor.chain().focus().addRowBefore().run()}>Row above</button>
-                <button className="ws-popbtn" onClick={() => editor.chain().focus().addColumnAfter().run()}>Column right</button>
-                <button className="ws-popbtn" onClick={() => editor.chain().focus().addColumnBefore().run()}>Column left</button>
-                <button className="ws-popbtn" onClick={() => editor.chain().focus().toggleHeaderRow().run()}>Toggle header row</button>
-                <div className="ws-popdiv" />
-                {(["row", "col"] as const).map((w) => (
-                  <div key={w}>
-                    <p className="ws-popover-label" style={{ margin: "4px 8px 2px" }}>{w === "row" ? "Row color" : "Column color"}</p>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "2px 8px 6px", maxWidth: 200 }}>
-                      {CELL_COLORS.filter(isPickableColor).map((c) => (
-                        <button
-                          key={c.name}
-                          type="button"
-                          title={c.name}
-                          aria-label={`${w === "row" ? "Row" : "Column"} ${c.name}`}
-                          onClick={() => colorTableLine(editor, w, c.value)}
-                          style={{ width: 22, height: 22, borderRadius: 5, border: "1px solid var(--border)", background: c.value || "linear-gradient(135deg,var(--card) 45%,var(--danger-bg) 47%,var(--danger-bg) 53%,var(--card) 55%)", cursor: "pointer" }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                <div className="ws-popdiv" />
-                <button className="ws-popbtn" onClick={() => editor.chain().focus().deleteRow().run()}>Delete this row</button>
-                <button className="ws-popbtn" onClick={() => editor.chain().focus().deleteColumn().run()}>Delete this column</button>
-                <button className="ws-popbtn" onClick={() => { editor.chain().focus().deleteTable().run(); setMenu(null); }}>Delete entire table</button>
+                {tableItems}
               </div>
             )}
           </div>

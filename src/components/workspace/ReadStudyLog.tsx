@@ -37,6 +37,7 @@ const CSS = `
 .rsl-pill{background:transparent;border:1px dashed color-mix(in srgb, var(--foreground) 35%, transparent);color:var(--foreground);border-radius:999px;padding:7px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12.5px;cursor:pointer;}
 .rsl-pill:hover{border-style:solid;border-color:var(--foreground);}
 .rsl-pill:disabled{opacity:0.5;cursor:wait;}
+@media (max-width:899px){.rsl-lead{display:none;}.rsl-pill{border:1.2px solid color-mix(in srgb, var(--foreground) 35%, transparent);padding:6px 14px;}.rsl-list{margin-bottom:8px;}}
 .rsl-ov{position:fixed;inset:0;background:rgba(24,26,77,0.35);z-index:600;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px;}
 .rsl-panel{background:var(--card);border-radius:16px;width:100%;max-width:520px;max-height:76vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25);font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden;}
 .rsl-phead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}

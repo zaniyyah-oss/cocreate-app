@@ -24,6 +24,23 @@ export const WORKSPACE_EDITOR_CSS = `
 .ws-tb-dd:hover{background:rgba(138,150,224,0.12);color:var(--foreground);}
 .ws-tb-dd.on{background:rgba(138,150,224,0.22);color:var(--foreground);}
 .ws-tb-dd svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ws-mtb{position:fixed;left:0;right:0;bottom:0;z-index:1850;display:flex;align-items:center;gap:1px;padding:5px 8px;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -6px 18px rgba(13,15,46,0.10);font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box;}
+.ws-mtb.at-edge{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));}
+.ws-mtb .ws-tb-btn{width:38px;height:36px;flex:none;}
+.ws-mtb-gap{flex:1;min-width:2px;}
+.ws-mtb-dd{display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 9px;flex:none;border:none;border-radius:8px;background:transparent;color:var(--foreground);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
+.ws-mtb-dd.on{background:rgba(138,150,224,0.22);}
+.ws-mtb-dd svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ws-mtb-panel{position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);max-height:min(250px,42vh);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 -8px 28px rgba(13,15,46,0.18);padding:8px 10px 10px;}
+.ws-mtb-sec{margin:8px 2px 5px;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
+.ws-mtb-sec:first-child{margin-top:2px;}
+.ws-mtb-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+.ws-mtb-row.sw{gap:9px;padding:2px;}
+.ws-mtb-row.sw .ws-swatch{width:27px;height:27px;border-color:var(--border);}
+.ws-mtb-col{display:flex;flex-direction:column;}
+.ws-mtb-col .ws-kbd{display:none;}
+.ws-mtb-chip{height:32px;padding:0 11px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--foreground);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
+.ws-mtb-chip.on{background:rgba(138,150,224,0.22);border-color:transparent;}
 .ws-tb-swatchbar{position:absolute;bottom:5px;left:8px;right:8px;height:2.5px;border-radius:2px;}
 .ws-popover{position:absolute;top:calc(100% + 6px);left:0;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(24,26,77,0.14);display:flex;flex-wrap:wrap;gap:6px;z-index:80;min-width:220px;width:max-content;max-width:340px;}
 .ws-popover-col{flex-direction:column;flex-wrap:nowrap;min-width:220px;}
