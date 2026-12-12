@@ -7,3 +7,4 @@
 - A bar pinned under the status bar takes its offset from `pinOffset` (`src/lib/pin-offset.ts`), so the safe-area inset is never applied twice.
 
 - Signed-in typography uses `--font-body` (Poppins) for body and controls and `--font-heading` (Plus Jakarta Sans) only for titles, h1–h3 and section/eyebrow labels; retain existing sizes/weights and exclude public content and Studio so their typography stays independent.
+- Browser icons in the root head use transparent artwork; manifest and Apple touch icons use square opaque artwork, with a matching favicon.ico fallback so clients never pick a stale mark.
