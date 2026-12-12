@@ -821,7 +821,9 @@ function EntryPage() {
       const occ = occurrenceOn(t, day);
       if (!occ) continue;
       const occDate = occ.occurrence_date ?? selectedDate;
-      const done = doneSet.has(`${t.id}|${occDate}`);
+      // Done is recorded against the day the task is shown on (as the calendar does),
+      // so an occurrence moved to this day can be checked off here.
+      const done = doneSet.has(`${t.id}|${selectedDate}`);
       out.push({
         id: `recur:${t.id}@${occDate}`,
         text: occ.title,
@@ -1302,9 +1304,8 @@ function EntryPage() {
     if (!it) return;
     if (it.recurring_id) {
       if ((patch.done !== undefined || patch.status !== undefined) && userId) {
-        const occDate = it.id.split("@")[1] ?? selectedDate;
         const done = patch.status ? patch.status === "done" : !!patch.done;
-        void toggleRecurringCompletion(userId, it.recurring_id, occDate, done)
+        void toggleRecurringCompletion(userId, it.recurring_id, selectedDate, done)
           .then(refreshRecurring, (e) => console.error("recurring check-off failed", e));
       }
       return;
