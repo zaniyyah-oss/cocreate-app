@@ -54,7 +54,7 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
 .mw-ecard.soft .mw-etype,.mw-ecard.soft .mw-eago{color:var(--soft-hero-muted);}
 .mw-ecard.plain .mw-resume{background:transparent;color:var(--foreground);border:1.5px solid var(--foreground);}
 .mw-etitle{margin:8px 0 4px;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
-.mw-eago{font-size:12.5px;color:var(--muted-foreground);}
+.mw-eago{font-size:12.5px;color:var(--muted-foreground);margin-bottom:16px;}
 .mw-ecard.hero .mw-eago{color:var(--primary-foreground);opacity:.8;}
 .mw-resume{margin-top:auto;align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:var(--accent);color:var(--accent-foreground);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;}
 .mw-dots{display:flex;justify-content:center;gap:6px;margin-top:12px;}
