@@ -281,7 +281,7 @@ const CSS = `
   .ws-rc-tag,.ws-rc-tag.study{background:none !important;color:var(--muted-foreground) !important;padding:0;font-size:10px;font-weight:600;border-radius:0;overflow:hidden;text-overflow:ellipsis;}
   .ws-rc-flag,.ws-rc-hide,.ws-rc-pin{display:none;}
   .ws-rc-star{display:block;position:absolute;top:7px;right:8px;font-size:11px;line-height:1;color:var(--soft-hero-foreground);}
-  .ws-rc-title{font-size:12.5px;margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px;}
+  .ws-rc-title{order:-1;font-size:12.5px;margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px;}
   .ws-rc-snippet{font-size:11px;color:var(--muted-foreground);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .ws-rc-status{margin-top:auto;padding-top:4px;padding-right:26px;min-height:16px;display:flex;align-items:center;}
   .ws-rc-status .lg{display:none;}
