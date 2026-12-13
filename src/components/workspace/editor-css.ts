@@ -47,6 +47,10 @@ export const WORKSPACE_EDITOR_CSS = `
 .ws-popover-label{font-size:11px;color:color-mix(in srgb, var(--foreground) 35%, transparent);font-weight:600;margin:0 0 6px;width:100%;font-family:var(--font-body);}
 .ws-swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--foreground);border:2px solid transparent;}
 .ws-swatch:hover{border-color:var(--border);}
+.ws-quote-colors{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 4px 6px;}
+.ws-color-custom{display:inline-flex;align-items:center;gap:6px;color:var(--foreground);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;}
+.ws-color-custom input[type="color"]{width:30px;height:28px;padding:1px;border:1px solid var(--border);border-radius:7px;background:var(--card);cursor:pointer;}
+.ws-color-custom input[type="color"]:focus-visible{outline:2px solid var(--foreground);outline-offset:2px;}
 .ws-popbtn{background:transparent;border:none;text-align:left;display:flex;align-items:center;gap:10px;font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--foreground);padding:8px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;width:100%;}
 .ws-popbtn:hover{background:rgba(138,150,224,0.12);}
 .ws-popbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}

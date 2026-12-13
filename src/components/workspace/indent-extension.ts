@@ -13,6 +13,15 @@ declare module "@tiptap/core" {
 const MAX = 6;
 const STEP = 24; // px per indent level
 
+/** Move a quote's border with its text; other blocks indent their content. */
+export function indentHTMLAttributes(type: string, value: unknown) {
+  const parsed = Number(value);
+  const lvl = Number.isFinite(parsed) ? Math.max(0, Math.min(MAX, Math.floor(parsed))) : 0;
+  if (!lvl) return {};
+  const property = type === "blockquote" ? "margin-left" : "padding-left";
+  return { "data-indent": String(lvl), style: `${property}:${lvl * STEP}px;` };
+}
+
 export const Indent = Extension.create({
   name: "indent",
 
@@ -21,28 +30,19 @@ export const Indent = Extension.create({
   },
 
   addGlobalAttributes() {
-    return [
-      {
-        types: this.options.types,
-        attributes: {
-          indent: {
-            default: 0,
-            parseHTML: (el) => {
-              const lvl = parseInt(el.getAttribute("data-indent") ?? "0", 10);
-              return Number.isFinite(lvl) ? Math.max(0, Math.min(MAX, lvl)) : 0;
-            },
-            renderHTML: (attrs) => {
-              const lvl = Number(attrs.indent) || 0;
-              if (!lvl) return {};
-              return {
-                "data-indent": String(lvl),
-                style: `padding-left:${lvl * STEP}px;`,
-              };
-            },
+    return (this.options.types as string[]).map((type) => ({
+      types: [type],
+      attributes: {
+        indent: {
+          default: 0,
+          parseHTML: (el: HTMLElement) => {
+            const lvl = parseInt(el.getAttribute("data-indent") ?? "0", 10);
+            return Number.isFinite(lvl) ? Math.max(0, Math.min(MAX, lvl)) : 0;
           },
+          renderHTML: (attrs: { indent?: unknown }) => indentHTMLAttributes(type, attrs.indent),
         },
       },
-    ];
+    }));
   },
 
   addCommands() {

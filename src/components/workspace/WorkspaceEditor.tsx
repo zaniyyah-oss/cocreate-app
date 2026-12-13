@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { fetchOgPreview } from "@/lib/og-preview.functions";
 import { LinkCard } from "./link-card-node";
 import { Indent, indentSmart, outdentSmart } from "./indent-extension";
+import { DEFAULT_QUOTE_LINE_COLOR, QuoteStyle, safeQuoteLineColor } from "./quote-style";
 import { Callout } from "./callout-node";
 import { PhotoGallery, insertGallery } from "./gallery-node";
 import { isImageFile } from "@/lib/gallery";
@@ -126,6 +127,14 @@ const HIGHLIGHT_COLORS = [
   { name: "Sky", value: "#C7D8F5" },
   { name: "Mint", value: "#BEE3D4" },
 ];
+const QUOTE_LINE_COLORS = [
+  { name: "Yellow", value: DEFAULT_QUOTE_LINE_COLOR },
+  { name: "Navy", value: "#181A4D" },
+  { name: "Teal", value: "#0F4A42" },
+  { name: "Blush", value: "#E990A2" },
+  { name: "Sky", value: "#8EC0EE" },
+  { name: "Olive", value: "#C9D18A" },
+];
 
 // macOS vs everywhere else — used only for tooltip labels.
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
@@ -184,6 +193,7 @@ export function WorkspaceEditor({
       LinkCard,
       Placeholder.configure({ placeholder: placeholder ?? "Write, paste a link, or drop in an image…" }),
       Indent,
+      QuoteStyle,
       Table.configure({ resizable: true, renderWrapper: true, cellMinWidth: 60, HTMLAttributes: { class: "ws-table" } }),
       TableRow,
       TableHeader.extend({ addAttributes() { return { ...this.parent?.(), background: cellBgAttr }; } }),
@@ -533,6 +543,7 @@ const I = {
   bullet: <svg viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /><line x1="9" y1="6" x2="20" y2="6" /><line x1="9" y1="12" x2="20" y2="12" /><line x1="9" y1="18" x2="20" y2="18" /></svg>,
   ordered: <svg viewBox="0 0 24 24"><text x="1.5" y="8" fontSize="7" stroke="none" fill="currentColor">1</text><text x="1.5" y="14" fontSize="7" stroke="none" fill="currentColor">2</text><text x="1.5" y="20" fontSize="7" stroke="none" fill="currentColor">3</text><line x1="9" y1="6" x2="20" y2="6" /><line x1="9" y1="12" x2="20" y2="12" /><line x1="9" y1="18" x2="20" y2="18" /></svg>,
   quote: <svg viewBox="0 0 24 24"><path d="M7 8a3 3 0 0 0-3 3v2a2 2 0 0 0 2 2h2v-4H6a1 1 0 0 1 1-1z" /><path d="M16 8a3 3 0 0 0-3 3v2a2 2 0 0 0 2 2h2v-4h-2a1 1 0 0 1 1-1z" /></svg>,
+  quoteLine: <svg viewBox="0 0 24 24"><line x1="5" y1="4" x2="5" y2="20" /><line x1="10" y1="7" x2="20" y2="7" /><line x1="10" y1="12" x2="18" y2="12" /><line x1="10" y1="17" x2="20" y2="17" /></svg>,
   indent: <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6" /><line x1="10" y1="12" x2="20" y2="12" /><line x1="10" y1="18" x2="20" y2="18" /><polyline points="4 10 8 12 4 14" /></svg>,
   outdent: <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6" /><line x1="10" y1="12" x2="20" y2="12" /><line x1="10" y1="18" x2="20" y2="18" /><polyline points="8 10 4 12 8 14" /></svg>,
   divider: <svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12" strokeDasharray="3 3" /></svg>,
@@ -555,7 +566,7 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
   const fileRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "insert" | "table" | "more">(null);
+  const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "quote" | "insert" | "table" | "more">(null);
 
   // Phone bar: sit on top of the keyboard; with no keyboard, above the bottom bar.
   useEffect(() => {
@@ -700,10 +711,15 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
 
   const inTable = editor.isActive("table");
   const inCallout = editor.isActive("callout");
+  const inQuote = editor.isActive("blockquote");
   const headingLevel = ([1, 2, 3] as const).find((l) => editor.isActive("heading", { level: l }));
   const headingLabel = headingLevel ? `Heading ${headingLevel}` : "Paragraph";
   const hlColor = (editor.getAttributes("highlight")?.color as string) || "transparent";
   const txColor = (editor.getAttributes("textStyle")?.color as string) || "#20201C";
+  const quoteLineColor = safeQuoteLineColor(editor.getAttributes("blockquote")?.lineColor) ?? DEFAULT_QUOTE_LINE_COLOR;
+  const setQuoteLineColor = (color: string | null) => {
+    editor.chain().focus().updateAttributes("blockquote", { lineColor: color }).run();
+  };
   const toggle = (name: typeof menu) => setMenu((m) => (m === name ? null : name));
 
   const hlSwatches = (
@@ -745,6 +761,30 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
                 {c.value ? "" : "✕"}
               </button>
             ))}
+    </>
+  );
+  const quoteLineControls = (
+    <>
+      {QUOTE_LINE_COLORS.filter(isPickableColor).map((c) => (
+        <button
+          key={c.name}
+          type="button"
+          className="ws-swatch"
+          title={`Quote line ${c.name}`}
+          aria-label={`Quote line ${c.name}`}
+          style={{ background: c.value, borderColor: quoteLineColor === c.value ? "var(--foreground)" : "transparent" }}
+          onClick={() => setQuoteLineColor(c.value)}
+        />
+      ))}
+      <label className="ws-color-custom" title="Choose any quote line color">
+        <input
+          type="color"
+          aria-label="Custom quote line color"
+          value={quoteLineColor}
+          onChange={(e) => setQuoteLineColor(e.target.value)}
+        />
+        <span>Custom</span>
+      </label>
     </>
   );
   const insertItems = (
@@ -843,6 +883,13 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
             <div className="ws-mtb-row sw">{hlSwatches}</div>
             <p className="ws-mtb-sec">Text color</p>
             <div className="ws-mtb-row sw">{colorSwatches}</div>
+            {inQuote && (
+              <>
+                <p className="ws-mtb-sec">Quote line color</p>
+                <div className="ws-mtb-row sw">{quoteLineControls}</div>
+                <div className="ws-mtb-row">{chip("Default quote line", false, () => setQuoteLineColor(null))}</div>
+              </>
+            )}
             {inTable && (
               <>
                 <p className="ws-mtb-sec">Table</p>
@@ -925,6 +972,20 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
         {btn(I.bullet, () => toggleListPreservingIndent(editor, "bulletList"), editor.isActive("bulletList"), `Bullet list (${mod}+${shift}+8)`)}
         {btn(I.ordered, () => toggleListPreservingIndent(editor, "orderedList"), editor.isActive("orderedList"), `Numbered list (${mod}+${shift}+7)`)}
         {btn(I.quote, () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"), `Quote (${mod}+${shift}+B)`)}
+        {inQuote && btn(
+          I.quoteLine,
+          () => toggle("quote"),
+          menu === "quote",
+          "Quote line color",
+          <span className="ws-tb-swatchbar" style={{ background: quoteLineColor }} />,
+        )}
+        {inQuote && menu === "quote" && (
+          <div className="ws-popover ws-popover-col" aria-label="Quote line colors" onMouseDown={(e) => e.preventDefault()}>
+            <p className="ws-popover-label">Quote line color</p>
+            <div className="ws-quote-colors">{quoteLineControls}</div>
+            <button type="button" className="ws-popbtn" onClick={() => { setQuoteLineColor(null); setMenu(null); }}>Use default color</button>
+          </div>
+        )}
         {btn(I.task, () => editor.chain().focus().toggleTaskList().run(), editor.isActive("taskList"), `Task list (${mod}+${shift}+9)`)}
         {btn(I.toggle, () => editor.chain().focus().turnIntoToggle().run(), editor.isActive("toggleBlock"), `Turn into toggle (${mod}+${alt}+T)`)}
       </div>
