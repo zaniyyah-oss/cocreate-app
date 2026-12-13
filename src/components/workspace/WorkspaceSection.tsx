@@ -43,7 +43,7 @@ export type WorkspaceItem = {
 const CSS = `
 .ws-root{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-top:16px;font-family:var(--font-body);position:relative;}
 .ws-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px;}
-.ws-badge{font-family:var(--font-heading);display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;background:var(--tint);color:var(--foreground);margin-bottom:6px;}
+.ws-badge{font-family:var(--font-heading);display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;background:var(--primary);color:var(--primary-foreground);margin-bottom:6px;}
 .ws-desc{font-size:13px;color:var(--foreground);opacity:0.6;max-width:460px;margin-top:2px;line-height:1.5;}
 .ws-newbtn{background:var(--primary);color:var(--primary-foreground);border:none;border-radius:999px;padding:8px 16px;font-family:var(--font-body);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap;}
 .ws-newbtn:hover{background:#0F4A42;color:#F7F8FA;}
@@ -269,7 +269,7 @@ const CSS = `
   .ws-root:not(.is-full){padding:14px 14px 16px;}
   .ws-root:not(.is-full):not(.studies) .ws-head{flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px;}
   .ws-root:not(.is-full):not(.studies) .ws-head>div:first-child{display:contents;}
-  .ws-root:not(.studies) .ws-badge{background:var(--soft-hero);color:var(--soft-hero-foreground);margin-bottom:0;padding:4px 10px;}
+  .ws-root:not(.studies) .ws-badge{margin-bottom:0;padding:4px 10px;}
   .ws-root:not(.is-full):not(.studies) .ws-head>div:last-child{margin-left:auto;gap:6px !important;}
   .ws-root:not(.studies) .ws-desc{order:3;flex:0 0 100%;max-width:none;margin:0;font-size:14px;line-height:1.5;opacity:0.7;}
   .ws-d-lg{display:none;}
