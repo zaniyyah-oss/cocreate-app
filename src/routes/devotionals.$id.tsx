@@ -1463,7 +1463,7 @@ function EntryPage() {
               onTitleChange={(v) => { setEntryTitle(v); scheduleSave("entry_title", v); }}
               onSubtitleChange={(v) => { setEntrySubtitle(v); scheduleSave("entry_subtitle", v); }}
               studioHref={isAdminQ.data ? studioHref() : null}
-              events={<TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" hideAdd={workspaceMode === "day"} />}
+              events={<TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" />}
               edited={userId && selectedDate === todayISO() ? (
                 <EditedTodayRow
                   userId={userId}
@@ -2673,7 +2673,7 @@ const eventTimeLabel = (t?: string | null) => {
   return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 };
 
-function TodayEventsBanner({ userId, dateISO, variant = "pills", hideAdd }: { userId: string | null; dateISO: string; variant?: "pills" | "card"; hideAdd?: boolean }) {
+function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: string | null; dateISO: string; variant?: "pills" | "card" }) {
   const qc = useQueryClient();
   const { map: evMap, tasksById } = useEventsWithRecurring(userId, dateISO, dateISO);
   // Timed events drop off once they're over; the clock is re-read every minute.
@@ -2710,9 +2710,6 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills", hideAdd }: { us
             );
           })}
         </section>}
-        {/* Desktop only: adding an event from the Workspace. */}
-        {!hideAdd && <button type="button" className="mw-ev-add" onClick={() => setAddOpen(true)}>+ Add event</button>}
-        <AddEventDialog open={addOpen} onOpenChange={setAddOpen} userId={userId} defaultDate={dateISO} onSaved={onSaved} />
         <AddEventDialog open={!!editEvent} onOpenChange={(v) => { if (!v) setEditEvent(null); }} userId={userId}
           defaultDate={editEvent?.event_date ?? dateISO} event={editEvent} onSaved={onSaved} />
         <RecurringTaskDialog open={!!recurEdit} onOpenChange={(v) => { if (!v) setRecurEdit(null); }} userId={userId}

@@ -10,7 +10,7 @@ import { getActivePlanForDate } from "@/lib/plans.functions";
 
 const CSS = `
 .mw-top{display:block;margin:0 0 18px;}
-.mw-d,.mw-ev-add{display:none;}
+.mw-d{display:none;}
 .mw-edslot:empty,.mw-evslot:empty{display:none;}
 @media (max-width:1023px){
   .mw-top{padding-top:calc(6px + env(safe-area-inset-top,0px));}
@@ -72,16 +72,12 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
   .mw-dtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:15px;font-weight:500;line-height:1.45;color:var(--muted-foreground);cursor:pointer;overflow-wrap:anywhere;}
   .mw-dtitle:hover{color:var(--foreground);}
   .mw-dtitle.add{opacity:.75;}
-  .mw-dtitle:focus-visible,.mw-ev-add:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+  .mw-dtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
   .mw-top .mw-sub{margin:2px 0 0;font-size:13px;}
   .mw-edit{max-width:560px;}
   .mw-edit .de-title-input{font-size:17px;font-weight:600;}
   .mw-evslot{margin-top:16px;}
   .mw-evslot .mw-events{margin-top:0;max-width:560px;}
-  .mw-ev-add{display:inline-flex;align-items:center;margin-top:10px;padding:6px 13px;border-radius:999px;background:var(--card);border:1.5px dashed var(--border);color:var(--muted-foreground);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;}
-  .mw-evslot .mw-events + .mw-ev-add{margin-top:10px;}
-  .mw-evslot > .mw-ev-add:first-child{margin-top:0;}
-  .mw-ev-add:hover{color:var(--foreground);border-color:var(--foreground);}
   .mw-edslot{margin-top:18px;width:max-content;max-width:min(430px,100%);}
   .mw-edited{margin-top:0;}
   .mw-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,170px);justify-content:start;gap:8px;overflow:visible;margin:0;padding:0;scroll-snap-type:none;}
