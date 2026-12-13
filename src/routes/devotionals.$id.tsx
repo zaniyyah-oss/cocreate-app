@@ -1521,9 +1521,7 @@ function EntryPage() {
                 </button>
               </div>
 
-              {/* Right-side controls stacked vertically: compact ‹ Today › stepper
-                  (Entry view only) above a Full calendar link. Day view shows its
-                  own arrows next to its big date, so no stepper here in Day mode. */}
+              {/* Compact ‹ Today › stepper for Entry view. Day view has its own arrows. */}
               <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
                 {workspaceMode !== "day" && (
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -1557,19 +1555,6 @@ function EntryPage() {
                     </button>
                   </div>
                 )}
-                <Link
-                  to="/calendar"
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: 6,
-                    color: "var(--teal-ink)", fontWeight: 700, fontSize: 12.5,
-                    textDecoration: "none", fontFamily: "var(--font-body)",
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>
-                  </svg>
-                  Full calendar
-                </Link>
               </div>
             </div>
 
@@ -3689,7 +3674,6 @@ function SectionRichEditor({
         .de-section-doc.is-collapsed .ws-editor{display:none;}
         .de-add-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;padding:6px 2px;cursor:pointer;font-family:var(--font-body);font-size:14px;line-height:1.45;color:var(--muted-foreground);}
         .de-add-row:hover{color:var(--muted-foreground);}
-        .de-add-row .plus{width:18px;text-align:center;color:var(--muted-foreground);font-size:16px;flex-shrink:0;}
       `}</style>
       <WorkspaceEditor
         key={entryKey}
@@ -3704,7 +3688,6 @@ function SectionRichEditor({
       />
       {collapsed && (
         <button type="button" className="de-add-row" onClick={() => setOpened(true)}>
-          <span className="plus" aria-hidden="true">+</span>
           {emptyAffordance}
         </button>
       )}

@@ -28,7 +28,6 @@ const CSS = `
 .tdc-more{flex-shrink:0;background:none;border:none;color:var(--foreground);opacity:0.55;cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;border-radius:6px;}
 .tdc-more:hover{opacity:1;background:color-mix(in srgb, var(--foreground) 6%, transparent);}
 .tdc-add{display:flex;align-items:center;gap:10px;padding:6px 2px;}
-.tdc-add .plus{width:18px;text-align:center;color:var(--muted-foreground);font-size:16px;}
 .tdc-add input{flex:1;border:none;background:transparent;font-family:var(--font-body);font-size:14px;outline:none;color:var(--foreground);}
 .tdc-add input::placeholder{color:var(--muted-foreground);}
 
@@ -126,7 +125,6 @@ export function TodoChecklist({
           <ChecklistRow key={it.id} item={it} readOnlyText={!!it.recurring_id} onUpdate={(p) => onUpdate(idx, p)} onMore={() => setOpenId(it.id)} />
         ))}
         <div className="tdc-add">
-          <span className="plus" aria-hidden="true">+</span>
           <input
             placeholder="Add a to-do"
             value={draft}

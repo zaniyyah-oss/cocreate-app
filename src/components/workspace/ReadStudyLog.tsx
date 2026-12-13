@@ -232,7 +232,7 @@ export function ReadStudyLog({
       )}
       <div className="rsl-actions">
         <button type="button" className="rsl-pill" onClick={newStudy} disabled={creating}>
-          {creating ? "Creating…" : "+ New study"}
+          {creating ? "Creating…" : "New study"}
         </button>
         <button
           type="button"
