@@ -8,10 +8,12 @@ export const Route = createFileRoute("/devotionals/")({
   component: DevotionalsIndex,
   head: () => ({
     meta: [
-      { title: "Abide — CoCreate" },
+      { title: "Workspace — CoCreate" },
       { name: "description", content: "Your daily Abide devotional — a simple anchor to read, pray, and move into your day." },
-      { property: "og:title", content: "Abide — CoCreate" },
+      { property: "og:title", content: "Workspace — CoCreate" },
       { property: "og:description", content: "A calm, repeatable daily practice." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });

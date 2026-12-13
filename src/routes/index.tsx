@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "CoCreate — New teachings, articles, podcasts and devotionals every month" },
+      { title: "Explore — CoCreate" },
       { name: "description", content: "Watch, read and listen to each month's CoCreate series, then live it out with a devotional in your own workspace." },
       { property: "og:title", content: "CoCreate — New releases every month" },
       { property: "og:description", content: "Teachings, articles, podcasts and devotionals released in monthly series." },

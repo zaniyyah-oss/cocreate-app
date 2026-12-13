@@ -23,9 +23,9 @@ export const Route = createFileRoute("/read")({
   }),
   head: () => ({
     meta: [
-      { title: "Read — Your Bible library on CoCreate" },
+      { title: "Read — CoCreate" },
       { name: "description", content: "Your Bible studies — folders, books, topics and the studies you have open." },
-      { property: "og:title", content: "Read — Your Bible library on CoCreate" },
+      { property: "og:title", content: "Read — CoCreate" },
       { property: "og:description", content: "Your Bible studies — folders, books, topics and the studies you have open." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
