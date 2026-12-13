@@ -2414,7 +2414,7 @@ export function AddEventDialog({
                     style={{
                       padding: "10px 12px", borderRadius: 10,
                       border: active ? `2px solid var(--foreground)` : "1px solid var(--border)",
-                      background: active ? "var(--primary)" : "var(--card)", color: active ? "var(--accent)" : "var(--foreground)",
+                      background: active ? "var(--primary)" : "var(--card)", color: active ? "var(--primary-foreground)" : "var(--foreground)",
                       cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700, textAlign: "center",
                     }}>
                     {v === "event" ? "Event" : "Focus item"}
