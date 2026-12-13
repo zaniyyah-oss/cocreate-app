@@ -9,3 +9,6 @@
 
 - [x] Pray and To-do ghost rows, Pray Covered group and prayer-point notes sheet (pray_items column); checked on phone and desktop with saves blocked.
 - [x] Desktop: wordmark font, Edited today hugging right, Day view cleanup (split Add, chips key, timeline scroll/now line/overnight fold).
+
+- [x] Add event end dates and show events throughout their date range.
+- [x] Verify creation, editing, Workspace days, Calendar daily/weekly/monthly displays and single-day compatibility; 172 tests pass.

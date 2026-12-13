@@ -2809,6 +2809,7 @@ export type Database = {
         Row: {
           color: string
           created_at: string
+          end_date: string | null
           end_time: string | null
           event_date: string
           event_type: string
@@ -2825,6 +2826,7 @@ export type Database = {
         Insert: {
           color: string
           created_at?: string
+          end_date?: string | null
           end_time?: string | null
           event_date: string
           event_type: string
@@ -2840,6 +2842,7 @@ export type Database = {
         Update: {
           color?: string
           created_at?: string
+          end_date?: string | null
           end_time?: string | null
           event_date?: string
           event_type?: string

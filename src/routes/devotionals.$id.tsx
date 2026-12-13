@@ -32,6 +32,7 @@ import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { AppShell, studioHref } from "@/components/AppShell";
 import { MobileWorkspaceTop, EditedTodayRow } from "@/components/workspace/MobileWorkspaceTop";
 import { isEventOver } from "@/lib/event-over";
+import { eventDateError, eventsByDay } from "@/lib/event-span";
 import { SectionTabs } from "@/components/workspace/SectionTabs";
 import { ExpandIcon } from "@/components/workspace/ExpandIcon";
 import type { EditedItem } from "@/lib/edited-today";
@@ -2131,6 +2132,8 @@ export type UserEventItemType = "event" | "focus";
 export type UserEvent = {
   id: string;
   event_date: string;
+  end_date?: string | null;
+  source_event?: UserEvent;
   event_type: UserEventType;
   title: string | null;
   color: string;
@@ -2204,19 +2207,13 @@ function useUserEvents(userId: string | null, startISO: string, endISO: string) 
     queryFn: async () => {
       const { data, error } = await supabase
         .from("user_events" as any)
-        .select("id,event_date,event_type,title,color,notes,item_type,start_time,end_time,hide_from_workspace")
+        .select("id,event_date,end_date,event_type,title,color,notes,item_type,start_time,end_time,hide_from_workspace")
         .eq("user_id", userId!)
-        .gte("event_date", startISO)
+        .or(`end_date.gte.${startISO},and(end_date.is.null,event_date.gte.${startISO})`)
         .lte("event_date", endISO)
         .order("event_date", { ascending: true });
       if (error) throw error;
-      const map = new Map<string, UserEvent[]>();
-      for (const row of (data ?? []) as unknown as UserEvent[]) {
-        const arr = map.get(row.event_date) ?? [];
-        arr.push(row);
-        map.set(row.event_date, arr);
-      }
-      return map;
+      return eventsByDay((data ?? []) as unknown as UserEvent[], startISO, endISO);
     },
   });
 }
@@ -2257,7 +2254,7 @@ function useEventsWithRecurring(userId: string | null, startISO: string, endISO:
 }
 
 export function AddEventDialog({
-  open, onOpenChange, userId, defaultDate, event, onSaved, defaultItemType,
+  open, onOpenChange, userId, defaultDate, event: suppliedEvent, onSaved, defaultItemType,
   defaultStartTime, defaultEndTime,
 }: {
   open: boolean;
@@ -2270,9 +2267,11 @@ export function AddEventDialog({
   defaultStartTime?: string;
   defaultEndTime?: string;
 }) {
+  const event = suppliedEvent?.source_event ?? suppliedEvent;
   const isEdit = !!event;
   const qc = useQueryClient();
   const [date, setDate] = useState(defaultDate);
+  const [endDate, setEndDate] = useState(defaultDate);
   const [itemType, setItemType] = useState<UserEventItemType>(defaultItemType ?? "event");
   const [type, setType] = useState<UserEventType>("prayer_meeting");
   const [title, setTitle] = useState("");
@@ -2306,6 +2305,7 @@ export function AddEventDialog({
           : null,
       );
       setDate(event.event_date);
+      setEndDate(event.end_date ?? event.event_date);
       setItemType(event.item_type ?? "event");
       setType(event.event_type);
       setTitle(event.title ?? "");
@@ -2318,6 +2318,7 @@ export function AddEventDialog({
       setHideWs(false);
       setCatId(null);
       setDate(defaultDate);
+      setEndDate(defaultDate);
       setItemType(defaultItemType ?? "event");
       // Focus items are always custom (no fixed subtype)
       setType(defaultItemType === "focus" ? "other" : "prayer_meeting");
@@ -2339,10 +2340,12 @@ export function AddEventDialog({
   const save = async () => {
     if (!userId) { setErr("Please sign in to save."); return; }
     if (isOther && !title.trim()) { setErr(isFocus ? "Add a name for this focus item." : "Add a name for this event."); return; }
-    if (startTime && endTime && endTime <= startTime) { setErr("End time must be after start time."); return; }
+    const dateError = eventDateError(date, isFocus ? date : endDate, startTime, endTime);
+    if (dateError) { setErr(dateError); return; }
     setSaving(true); setErr(null);
     const payload = {
       event_date: date,
+      end_date: !isFocus && endDate > date ? endDate : null,
       event_type: effectiveType,
       title: isOther ? title.trim() : null,
       color: resolvedColor,
@@ -2372,6 +2375,8 @@ export function AddEventDialog({
     }
     setSaving(false);
     if (error) { setErr(error.message); return; }
+    qc.invalidateQueries({ queryKey: ["user-events"] });
+    qc.invalidateQueries({ queryKey: ["cal-day"] });
     onSaved();
     onOpenChange(false);
   };
@@ -2393,6 +2398,8 @@ export function AddEventDialog({
     setDeleting(false);
     if (error) { setErr(error.message); return; }
     setConfirmDelete(false);
+    qc.invalidateQueries({ queryKey: ["user-events"] });
+    qc.invalidateQueries({ queryKey: ["cal-day"] });
     onSaved();
     onOpenChange(false);
   };
@@ -2424,10 +2431,17 @@ export function AddEventDialog({
             </div>
           </div>
           <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
-            Date
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
+            {isFocus ? "Date" : "Start date"}
+            <input type="date" value={date} onChange={(e) => { const next = e.target.value; setDate(next); if (endDate === date || endDate < next) setEndDate(next); }}
               style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
           </label>
+          {!isFocus && <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>
+            End date
+            <input type="date" min={date} value={endDate} onChange={(e) => setEndDate(e.target.value)}
+              style={{ padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10, fontFamily: "inherit", fontSize: 14 }} />
+            <span style={{ fontWeight: 400, color: "var(--muted-foreground)" }}>Includes this day. Leave the dates the same for a one-day event.</span>
+          </label>}
+          {!isFocus && endDate > date && <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>Times are optional: start time applies on the first day, end time on the final day. Leave both blank for an all-day event.</div>}
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--foreground)" }}>

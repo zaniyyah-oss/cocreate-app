@@ -17,6 +17,7 @@ import {
 } from "@/lib/recurring-tasks";
 import { useShowHolidays, holidaysInRange } from "@/lib/us-holidays";
 import { planTimeline } from "@/lib/day-timeline";
+import { eventsByDay } from "@/lib/event-span";
 
 function isoDate(d: Date): string {
   const y = d.getFullYear();
@@ -225,17 +226,12 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
     queryFn: async () => {
       const { data, error } = await supabase
         .from("user_events" as any)
-        .select("id,event_date,event_type,title,color,notes,item_type,start_time,end_time,hide_from_workspace")
+        .select("id,event_date,end_date,event_type,title,color,notes,item_type,start_time,end_time,hide_from_workspace")
         .eq("user_id", userId!)
-        .gte("event_date", weekStartISO)
+        .or(`end_date.gte.${weekStartISO},and(end_date.is.null,event_date.gte.${weekStartISO})`)
         .lte("event_date", weekEndISO);
       if (error) throw error;
-      const map = new Map<string, UserEvent[]>();
-      for (const row of (data ?? []) as unknown as UserEvent[]) {
-        const arr = map.get(row.event_date) ?? [];
-        arr.push(row);
-        map.set(row.event_date, arr);
-      }
+      const map = eventsByDay((data ?? []) as unknown as UserEvent[], weekStartISO, weekEndISO);
       for (const arr of map.values()) {
         arr.sort((a, b) => (a.start_time ?? "zz").localeCompare(b.start_time ?? "zz"));
       }
@@ -384,14 +380,12 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
       const e = isoDate(monthCells[monthCells.length - 1].date);
       const { data, error } = await supabase
         .from("user_events" as any)
-        .select("event_date")
+        .select("event_date,end_date")
         .eq("user_id", userId!)
-        .gte("event_date", s)
+        .or(`end_date.gte.${s},and(end_date.is.null,event_date.gte.${s})`)
         .lte("event_date", e);
       if (error) throw error;
-      const set = new Set<string>();
-      for (const r of (data ?? []) as any[]) set.add(r.event_date);
-      return set;
+      return new Set(eventsByDay((data ?? []) as unknown as UserEvent[], s, e).keys());
     },
   });
   const monthDots = monthDotsQ.data ?? new Set<string>();
