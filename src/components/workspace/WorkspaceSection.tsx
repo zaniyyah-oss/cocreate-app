@@ -251,6 +251,19 @@ const CSS = `
 .ws-nmenu button.del{color:var(--danger);}
 .ws-nmenu .state{font-size:11.5px;font-weight:700;color:var(--muted-foreground);}
 .ws-infopop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;max-width:230px;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(13,15,46,0.16);padding:9px 11px;font-size:12px;line-height:1.45;font-weight:500;letter-spacing:0;text-transform:none;color:var(--foreground);}
+/* Desktop: open notes are one row that never wraps; tabs that don't fit hide behind an "N open" pill. */
+@media (min-width:900px){
+  .ws-root:not(.is-full) .ws-tabsrow{display:flex;align-items:center;gap:10px;margin:4px 0 14px;border-bottom:1px solid var(--border);}
+  .ws-root:not(.is-full) .ws-notetabs{flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden;margin:0;border-bottom:none;}
+  .ws-notetab{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:0;}
+  .ws-notetab[data-clip]{visibility:hidden;}
+  .ws-tabsrow.over .ws-opencount{display:inline-flex;align-items:center;gap:4px;flex:none;height:26px;padding:0 11px;margin:0 0 6px auto;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--foreground);font-family:var(--font-body);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .ws-tabsrow.over .ws-opencount:hover,.ws-tabsrow.over .ws-opencount[aria-expanded="true"]{background:var(--muted);}
+  .ws-sheet-bg.pop{background:transparent;}
+  .ws-sheet.pop{left:auto;bottom:auto;width:320px;max-width:calc(100vw - 24px);max-height:min(60vh,460px);border-radius:14px;border:1px solid var(--border);padding:12px;box-shadow:0 14px 36px rgba(13,15,46,0.18);}
+  .ws-sheet.pop .ws-sheet-row{min-height:38px;font-size:13px;}
+  .ws-sheet.pop .ws-sheet-close{width:32px;height:32px;}
+}
 @media (max-width:899px){
   .ws-root:not(.is-full){padding:14px 14px 16px;}
   .ws-root:not(.is-full):not(.studies) .ws-head{flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px;}
@@ -579,6 +592,9 @@ export function WorkspaceSection({
     qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
   };
   const [openSheet, setOpenSheet] = useState<null | "list" | "pick">(null);
+  // Desktop: where the "N open" popover hangs (under the pill); null on phones, where it is a bottom sheet.
+  const [sheetAnchor, setSheetAnchor] = useState<{ top: number; right: number } | null>(null);
+  const [tabsOver, setTabsOver] = useState(false);
   const [pickQ, setPickQ] = useState("");
   const [tileMenuId, setTileMenuId] = useState<string | null>(null);
   const tileMenuItem = items.find((i) => i.id === tileMenuId) ?? null;
@@ -631,6 +647,30 @@ export function WorkspaceSection({
     if (left < row.scrollLeft || left + tab.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, left - 24), behavior: "smooth" });
   }, [activeId, openNotes.length]);
 
+
+  // Desktop: mark the tabs that don't fully fit (hidden, still measured) and show the "N open" pill.
+  const openKey = openNotes.map((n) => `${n.id}:${n.title ?? ""}`).join("|");
+  useEffect(() => {
+    const row = tabsRef.current;
+    if (!row) { setTabsOver(false); return; }
+    const measure = () => {
+      const desktop = window.matchMedia("(min-width: 900px)").matches;
+      const box = row.getBoundingClientRect();
+      row.querySelectorAll<HTMLElement>(".ws-notetab").forEach((t) => {
+        const r = t.getBoundingClientRect();
+        t.toggleAttribute("data-clip", desktop && (r.left < box.left - 1 || r.right > box.right + 1));
+      });
+      setTabsOver(desktop && row.scrollWidth > row.clientWidth + 1);
+    };
+    measure();
+    // The note being edited always keeps its tab on screen.
+    const act = row.querySelector<HTMLElement>(".ws-notetab.active");
+    if (act?.hasAttribute("data-clip")) { row.scrollLeft = Math.max(0, act.offsetLeft - row.offsetLeft - 24); measure(); }
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    row.addEventListener("scroll", measure, { passive: true });
+    return () => { ro.disconnect(); row.removeEventListener("scroll", measure); };
+  }, [openKey, activeId, tabsOver]);
 
   const lastFocusRef = useRef<string | null>(null);
   useEffect(() => {
@@ -791,7 +831,7 @@ export function WorkspaceSection({
 
       {openNotes.length > 0 && (
 
-        <div className={`ws-tabsrow${openNotes.length === 1 ? " one" : ""}`}>
+        <div className={`ws-tabsrow${openNotes.length === 1 ? " one" : ""}${tabsOver ? " over" : ""}`}>
         <div className="ws-notetabs" role="tablist" ref={tabsRef}>
           {openNotes.map((n) => (
             <button
@@ -818,7 +858,11 @@ export function WorkspaceSection({
             </button>
           ))}
         </div>
-        <button type="button" className="ws-opencount" aria-haspopup="dialog" onClick={() => setOpenSheet("list")}>{openNotes.length} open <span aria-hidden="true">▾</span></button>
+        <button type="button" className="ws-opencount" aria-haspopup="dialog" aria-expanded={openSheet !== null} onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setSheetAnchor(window.matchMedia("(min-width: 900px)").matches ? { top: Math.max(12, Math.min(r.bottom + 6, window.innerHeight - 480)), right: Math.max(12, window.innerWidth - r.right) } : null);
+          setOpenSheet("list");
+        }}>{openNotes.length} open <span aria-hidden="true">▾</span></button>
         </div>
       )}
 
@@ -865,7 +909,7 @@ export function WorkspaceSection({
       )}
 
       {openSheet === "list" && (
-        <Sheet title={`Open ${nounPlural} · ${openNotes.length}`} onClose={() => setOpenSheet(null)}>
+        <Sheet title={`Open ${nounPlural} · ${openNotes.length}`} anchor={sheetAnchor} onClose={() => setOpenSheet(null)}>
           {openNotes.map((n) => {
             const tagColor = n.tags[0] ? parentTagColors[n.tags[0]] : undefined;
             const name = n.title?.trim() || "Untitled";
@@ -887,7 +931,7 @@ export function WorkspaceSection({
       )}
 
       {openSheet === "pick" && (
-        <Sheet title={`Open another ${noun}`} onClose={() => setOpenSheet(null)}>
+        <Sheet title={`Open another ${noun}`} anchor={sheetAnchor} onClose={() => setOpenSheet(null)}>
           <input className="ws-sheet-search" placeholder={`Search your filed ${nounPlural}…`} value={pickQ} onChange={(e) => setPickQ(e.target.value)} aria-label={`Search your filed ${nounPlural}`} />
           {pickable.length === 0 ? (
             <div className="ws-sheet-empty">{pickQ.trim() ? "Nothing matches." : `Nothing filed away yet.`}</div>
@@ -958,7 +1002,7 @@ export function WorkspaceSection({
 }
 
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+function Sheet({ title, onClose, children, anchor }: { title: string; onClose: () => void; children: ReactNode; /** Desktop: hang as a popover at this spot instead of a bottom sheet. */ anchor?: { top: number; right: number } | null }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -967,8 +1011,8 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   if (typeof document === "undefined") return null;
   return createPortal(
     <>
-      <div className="ws-sheet-bg" onClick={onClose} />
-      <div className="ws-sheet" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`ws-sheet-bg${anchor ? " pop" : ""}`} onClick={onClose} />
+      <div className={`ws-sheet${anchor ? " pop" : ""}`} style={anchor ? { top: anchor.top, right: anchor.right } : undefined} role="dialog" aria-modal="true" aria-label={title}>
         <div className="ws-sheet-head">
           <h3>{title}</h3>
           <button type="button" className="ws-sheet-x" aria-label="Close" onClick={onClose}>✕</button>

@@ -26,9 +26,9 @@ const ICON = {
 function buildDesktopNav(labels: Record<string, string>) {
   return [
     { key: "devotionals" as const, label: labels.devotionals_label || "Workspace", to: "/devotionals", icon: ICON.home },
-    { key: "read" as const,        label: labels.read_label        || "Read",       to: "/read",        icon: ICON.read },
-    { key: "explore" as const,     label: labels.explore_label     || "Explore",    to: "/",            icon: ICON.explore },
     { key: "calendar" as const,    label: labels.calendar_label    || "Calendar",  to: "/calendar",    icon: ICON.calendar },
+    { key: "explore" as const,     label: labels.explore_label     || "Explore",    to: "/",            icon: ICON.explore },
+    { key: "read" as const,        label: labels.read_label        || "Read",       to: "/read",        icon: ICON.read },
     { key: "notes" as const,       label: labels.notes_label       || "Notes",      to: "/notes",       icon: ICON.notes },
   ];
 }
@@ -84,12 +84,13 @@ const SHELL_CSS = `
 }
 
 @media (min-width:1024px){
-  .app-layout{grid-template-columns:var(--side-w,236px) 1fr;transition:grid-template-columns .2s ease;}
+  .app-layout{grid-template-columns:var(--side-w,208px) minmax(0,1fr);transition:grid-template-columns .2s ease;}
   .app-side{display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--border);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:hidden;}
   .app-side-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 8px;margin-bottom:22px;gap:6px;}
   .app-side-head-actions{display:flex;align-items:center;gap:6px;}
   .app-side-logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0;}
   .app-side-logo .mark{width:30px;height:30px;background:var(--tint);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--foreground);font-weight:900;flex-shrink:0;}
+  .app-side-logo .orb{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block;}
   .app-side-logo .word{font-weight:900;font-size:19px;color:var(--foreground);letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;}
   .app-side-toggle{background:transparent;border:none;padding:6px;border-radius:8px;cursor:pointer;color:var(--muted-foreground);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
   .app-side-profile{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--background);color:var(--foreground);text-decoration:none;border:1px solid var(--border);flex-shrink:0;}
@@ -97,16 +98,16 @@ const SHELL_CSS = `
   .app-side-profile svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .app-side-toggle:hover{background:var(--background);color:var(--foreground);}
   .app-side-toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  .app-side-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted-foreground);cursor:pointer;margin-bottom:2px;text-decoration:none;transition:background .15s, color .15s;white-space:nowrap;overflow:hidden;}
+  .app-side-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-family:var(--font-body);font-size:13.5px;font-weight:500;color:var(--muted-foreground);cursor:pointer;margin-bottom:2px;text-decoration:none;transition:background .15s, color .15s;white-space:nowrap;overflow:hidden;}
   .app-side-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
   .app-side-item:hover{background:var(--background);color:var(--foreground);}
-  .app-side-item.active{background:var(--tint);color:var(--foreground);}
+  .app-side-item.active{background:var(--nav-active-bg);color:var(--nav-active-fg);font-weight:600;}
   .app-side-item.is-disabled{cursor:default;opacity:.55;}
   .app-side-item.is-disabled:hover{background:transparent;color:var(--muted-foreground);}
   .app-side-divider{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:10px 10px;}
   .app-side-label{font-family:var(--font-heading);font-size:10px;font-weight:800;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:0.12em;margin:8px 14px 6px;}
   .app-shell.collapsed .app-side-label{display:none;}
-  .app-side-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .app-side-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
   .app-topbar{display:none;}
   .app-bottomnav{display:none;}
   .app-main{padding-bottom:60px;}
@@ -165,7 +166,7 @@ const STORAGE_KEY = "cocreate:sidebar-collapsed";
 
 export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, hideTopbar, hideBottomNav }: { current?: NavKey; children: ReactNode; hideSideWhenSignedOut?: boolean; hideSide?: boolean; /** The page renders its own mobile masthead. */ hideTopbar?: boolean; hideBottomNav?: boolean }) {
   const [userId, setUserId] = useState<string | null>(null);
-  const [collapsed] = useState<boolean>(true);
+  const [collapsed] = useState<boolean>(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navLabelsQ = usePageContent("site_nav");
   const desktopNav = useMemo(() => buildDesktopNav(navLabelsQ.data ?? {}), [navLabelsQ.data]);
@@ -237,7 +238,7 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
         >
           <div className="app-side-head">
             <Link to={userId ? "/devotionals" : "/"} className="app-side-logo">
-              <div className="mark">C</div><div className="word">CoCreate</div>
+              <img className="orb" src="/site-icon-192.png" alt="" width={34} height={34} /><div className="word">CoCreate</div>
             </Link>
             <div className="app-side-head-actions" />
           </div>

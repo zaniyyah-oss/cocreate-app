@@ -1479,7 +1479,7 @@ function EntryPage() {
                 </div>
               );
             })()}
-            {/* Mobile-only top: day header, today's events, edited today. Desktop is unchanged. */}
+            {/* Day header, today's events, edited today (phone: stacked carousel; desktop: date hero with cards beside it). */}
             <MobileWorkspaceTop
               userId={userId}
               dateISO={selectedDate}
@@ -1488,9 +1488,8 @@ function EntryPage() {
               onTitleChange={(v) => { setEntryTitle(v); scheduleSave("entry_title", v); }}
               onSubtitleChange={(v) => { setEntrySubtitle(v); scheduleSave("entry_subtitle", v); }}
               studioHref={isAdminQ.data ? studioHref() : null}
-            >
-              <TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" />
-              {userId && selectedDate === todayISO() && (
+              events={<TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" />}
+              edited={userId && selectedDate === todayISO() ? (
                 <EditedTodayRow
                   userId={userId}
                   workspaceTemplateId={id}
@@ -1499,8 +1498,8 @@ function EntryPage() {
                     ? navigate({ to: "/plans/focus/$date", params: { date: todayISO() } })
                     : navigate({ to: "/devotionals/focus/$id", params: { id: t.id } })}
                 />
-              )}
-            </MobileWorkspaceTop>
+              ) : null}
+            />
 
             {/* View switcher */}
             {/* View switcher: Entry vs Day + Full week link */}
@@ -1574,31 +1573,8 @@ function EntryPage() {
               <>
 
 
-            <div className="de-headcard">
-              <div className="de-headcard-inner">
-                <div className="de-headtop">
-                  <span className="de-headdate">{formatDate(selectedDate)}</span>
-                </div>
-
-                <input
-                  className="de-title-input"
-                  placeholder="Name today's entry..."
-                  value={entryTitle}
-                  onChange={(e) => { setEntryTitle(e.target.value); scheduleSave("entry_title", e.target.value); }}
-                />
-                <input
-                  className="de-subtitle-input"
-                  placeholder="A line about why this entry matters..."
-                  value={entrySubtitle}
-                  onChange={(e) => { setEntrySubtitle(e.target.value); scheduleSave("entry_subtitle", e.target.value); }}
-                />
-              </div>
-            </div>
-
-
             <PlanDayBanner userId={userId} dateISO={selectedDate} />
 
-            <div className="de-evdesk"><TodayEventsBanner userId={userId} dateISO={selectedDate} /></div>
 
             <div className="de-shell-inner">
               {/* Mobile-only section tabs: sticky, follow the scroll */}
@@ -2739,10 +2715,9 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
   if (!userId) return null;
   if (variant === "card") {
     // Mobile Workspace top: one soft card, a row per event. Nothing when the day is empty.
-    if (events.length === 0) return null;
     return (
       <>
-        <section className="mw-card mw-events" aria-label="Today's events">
+        {events.length > 0 && <section className="mw-card mw-events" aria-label="Today's events">
           {events.map((ev) => {
             const place = (ev.notes ?? "").split("\n").map((l) => l.trim()).find((l) => l.length > 0);
             return (
@@ -2756,7 +2731,10 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
               </button>
             );
           })}
-        </section>
+        </section>}
+        {/* Desktop only: adding an event from the Workspace. */}
+        <button type="button" className="mw-ev-add" onClick={() => setAddOpen(true)}>+ Add event</button>
+        <AddEventDialog open={addOpen} onOpenChange={setAddOpen} userId={userId} defaultDate={dateISO} onSaved={onSaved} />
         <AddEventDialog open={!!editEvent} onOpenChange={(v) => { if (!v) setEditEvent(null); }} userId={userId}
           defaultDate={editEvent?.event_date ?? dateISO} event={editEvent} onSaved={onSaved} />
         <RecurringTaskDialog open={!!recurEdit} onOpenChange={(v) => { if (!v) setRecurEdit(null); }} userId={userId}

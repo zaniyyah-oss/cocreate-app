@@ -6,13 +6,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { buildCarousel, editedAgo, type EditedItem, type TodayStart } from "@/lib/edited-today";
 import { getActivePlanForDate } from "@/lib/plans.functions";
 
-/** Mobile-only top of the Workspace page: day header, then (as children) today's events, then "Edited today". */
+/** Top of the Workspace page: day header, today's events and "Edited today". One markup, two layouts (phone stack / desktop date hero with still cards). */
 
 const CSS = `
-.mw-top{display:none;}
+.mw-top{display:block;margin:0 0 18px;}
+.mw-d,.mw-ev-add{display:none;}
+.mw-edslot:empty,.mw-evslot:empty{display:none;}
 @media (max-width:1023px){
-  .mw-top{display:block;margin:0 0 18px;padding-top:calc(6px + env(safe-area-inset-top,0px));}
-  .de-root .de-headcard,.de-root .de-evdesk{display:none;}
+  .mw-top{padding-top:calc(6px + env(safe-area-inset-top,0px));}
 }
 .mw-eyerow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;position:relative;}
 .mw-eyebrow{font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
@@ -60,6 +61,42 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
 .mw-dots{display:flex;justify-content:center;gap:6px;margin-top:12px;}
 .mw-dots i{width:6px;height:6px;border-radius:99px;background:var(--border);display:block;transition:width .2s ease, background .2s ease;}
 .mw-dots i.on{width:18px;background:var(--foreground);}
+/* Desktop: date hero on the left, "Edited today" as three still cards on the right, events below. */
+@media (min-width:1024px){
+  .mw-top{margin:0 0 22px;display:grid;grid-template-columns:minmax(0,1fr);row-gap:0;}
+  .mw-m,.mw-top .mw-avatar,.mw-top .mw-menu,.mw-dots{display:none;}
+  .mw-d{display:block;}
+  span.mw-d{display:inline;}
+  .mw-eyerow{min-height:0;}
+  .mw-date{font-family:var(--font-heading);margin:6px 0 0;font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mw-dtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:15px;font-weight:500;line-height:1.45;color:var(--muted-foreground);cursor:pointer;overflow-wrap:anywhere;}
+  .mw-dtitle:hover{color:var(--foreground);}
+  .mw-dtitle.add{opacity:.75;}
+  .mw-dtitle:focus-visible,.mw-ev-add:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+  .mw-top .mw-sub{margin:2px 0 0;font-size:13px;}
+  .mw-edit{max-width:560px;}
+  .mw-edit .de-title-input{font-size:17px;font-weight:600;}
+  .mw-evslot{margin-top:16px;}
+  .mw-evslot .mw-events{margin-top:0;max-width:560px;}
+  .mw-ev-add{display:inline-flex;align-items:center;margin-top:10px;padding:6px 13px;border-radius:999px;background:var(--card);border:1.5px dashed var(--border);color:var(--muted-foreground);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;}
+  .mw-evslot .mw-events + .mw-ev-add{margin-top:10px;}
+  .mw-evslot > .mw-ev-add:first-child{margin-top:0;}
+  .mw-ev-add:hover{color:var(--foreground);border-color:var(--foreground);}
+  .mw-edslot{margin-top:18px;max-width:430px;}
+  .mw-edited{margin-top:0;}
+  .mw-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible;margin:0;padding:0;scroll-snap-type:none;}
+  .mw-ecard{min-height:0;padding:11px 10px 10px;border-radius:14px;}
+  .mw-etype{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mw-etitle{display:block;margin:6px 0 2px;font-size:13.5px;font-weight:700;white-space:nowrap;text-overflow:ellipsis;}
+  .mw-eago{font-size:11px;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mw-resume{align-self:stretch;min-height:32px;padding:0 6px;font-size:11px;font-weight:700;white-space:nowrap;}
+}
+@media (min-width:1160px){
+  .mw-top{grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:start;}
+  .mw-head{grid-column:1;grid-row:1;}
+  .mw-edslot{grid-column:2;grid-row:1 / span 2;width:430px;margin-top:0;}
+  .mw-evslot{grid-column:1;grid-row:2;}
+}
 `;
 
 const isoToDate = (iso: string) => new Date(`${iso}T00:00:00`);
@@ -73,6 +110,8 @@ function dayEyebrow(dateISO: string, hasTitle: boolean): string {
   const rel = diff === 0 ? "Today" : diff === -1 ? "Yesterday" : diff === 1 ? "Tomorrow" : diff < 0 ? "Earlier" : "Upcoming";
   return hasTitle ? `${rel} · ${short}` : rel;
 }
+/** Desktop eyebrow: the date is always the heading, so only the relation to today. */
+function dayRelation(dateISO: string): string { return dayEyebrow(dateISO, false); }
 
 function initials(name?: string | null, email?: string | null) {
   const src = (name && name.trim()) || (email && email.split("@")[0]) || "";
@@ -80,7 +119,7 @@ function initials(name?: string | null, email?: string | null) {
 }
 
 export function MobileWorkspaceTop({
-  userId, dateISO, title, subtitle, onTitleChange, onSubtitleChange, studioHref, children,
+  userId, dateISO, title, subtitle, onTitleChange, onSubtitleChange, studioHref, events, edited,
 }: {
   userId: string | null;
   dateISO: string;
@@ -89,8 +128,10 @@ export function MobileWorkspaceTop({
   onTitleChange: (v: string) => void;
   onSubtitleChange: (v: string) => void;
   studioHref?: string | null;
-  /** Today's events card, then the Edited today row. */
-  children?: ReactNode;
+  /** Today's events card. */
+  events?: ReactNode;
+  /** The Edited today row (below the events on phones, beside the date on desktop). */
+  edited?: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -122,11 +163,15 @@ export function MobileWorkspaceTop({
 
   const longDate = isoToDate(dateISO).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 
+  const heroDate = isoToDate(dateISO).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+
   return (
     <div className="mw-top">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="mw-head">
       <div className="mw-eyerow" ref={menuRef}>
-        <span className="mw-eyebrow">{dayEyebrow(dateISO, hasTitle)}</span>
+        <span className="mw-eyebrow mw-m">{dayEyebrow(dateISO, hasTitle)}</span>
+        <span className="mw-eyebrow mw-d">{dayRelation(dateISO)}</span>
         {userId && (
           <button type="button" className="mw-avatar" aria-label="Account menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
             {profileQ.data?.avatar ? <img src={profileQ.data.avatar} alt="" /> : initials(profileQ.data?.name, profileQ.data?.email) || (
@@ -144,6 +189,7 @@ export function MobileWorkspaceTop({
         )}
       </div>
 
+      <h1 className="mw-date mw-d">{heroDate}</h1>
       {editing ? (
         <div className="mw-edit">
           <input
@@ -165,21 +211,39 @@ export function MobileWorkspaceTop({
           />
           <button type="button" className="mw-done" onClick={() => setEditing(false)}>Done</button>
         </div>
-      ) : hasTitle ? (
-        <>
-          <h1 style={{ margin: 0 }}>
-            <button type="button" className="mw-heading" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>{title}</button>
-          </h1>
-          {subtitle.trim() && <p className="mw-sub">{subtitle}</p>}
-        </>
       ) : (
         <>
-          <h1 className="mw-heading" style={{ cursor: "default" }}>{longDate}</h1>
-          <button type="button" className="mw-add" onClick={() => setEditing(true)}>+ Add a title</button>
+          <div className="mw-m">
+            {hasTitle ? (
+              <>
+                <h1 style={{ margin: 0 }}>
+                  <button type="button" className="mw-heading" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>{title}</button>
+                </h1>
+                {subtitle.trim() && <p className="mw-sub">{subtitle}</p>}
+              </>
+            ) : (
+              <>
+                <h1 className="mw-heading" style={{ cursor: "default" }}>{longDate}</h1>
+                <button type="button" className="mw-add" onClick={() => setEditing(true)}>+ Add a title</button>
+              </>
+            )}
+          </div>
+          <div className="mw-d">
+            {hasTitle ? (
+              <>
+                <button type="button" className="mw-dtitle" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>{title}</button>
+                {subtitle.trim() && <p className="mw-sub">{subtitle}</p>}
+              </>
+            ) : (
+              <button type="button" className="mw-dtitle add" onClick={() => setEditing(true)}>+ Add a title</button>
+            )}
+          </div>
         </>
       )}
+      </div>
 
-      {children}
+      <div className="mw-evslot">{events}</div>
+      <div className="mw-edslot">{edited}</div>
     </div>
   );
 }
@@ -291,20 +355,21 @@ export function EditedTodayRow({
     <section className="mw-edited" aria-label="Edited today">
       <div className="mw-edited-head">
         <span className="mw-eyebrow">{cards.some((c) => c.style !== "today") ? "Edited today" : "Today"}</span>
-        <span className="mw-count" aria-label={`Card ${index + 1} of ${cards.length}`}>{index + 1} / {cards.length}</span>
+        <span className="mw-count mw-m" aria-label={`Card ${index + 1} of ${cards.length}`}>{index + 1} / {cards.length}</span>
+        <span className="mw-count mw-d" aria-label={`${cards.length} edited today`}>{cards.length}</span>
       </div>
       <div className={`mw-row${cards.length === 1 ? " single" : ""}`} ref={rowRef} onScroll={onScroll}>
         {cards.map((c) => c.style === "today" ? (
           <article key={c.today.key} className="mw-ecard hero">
             <span className="mw-etype">{c.today.kind === "study" ? "Today's study" : "Today's devotional"}</span>
-            <h2 className="mw-etitle">{c.today.title}</h2>
+            <h2 className="mw-etitle" title={c.today.title}>{c.today.title}</h2>
             <span className="mw-eago">Day {c.today.day} of {c.today.total}</span>
             <button type="button" className="mw-resume" onClick={() => onBegin(c.today)} aria-label={`Begin: ${c.today.title}`}>Begin</button>
           </article>
         ) : (
           <article key={c.item.key} className={`mw-ecard ${c.style}`}>
             <span className="mw-etype">{KIND_LABEL[c.item.kind]}</span>
-            <h2 className="mw-etitle">{c.item.title}</h2>
+            <h2 className="mw-etitle" title={c.item.title}>{c.item.title}</h2>
             <span className="mw-eago">{editedAgo(c.item.updatedAt, now)}</span>
             <button type="button" className="mw-resume" onClick={() => onResume(c.item)} aria-label={`Resume in focus: ${c.item.title}`}>Resume in focus</button>
           </article>
