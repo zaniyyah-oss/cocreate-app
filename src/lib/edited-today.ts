@@ -34,11 +34,11 @@ export type CarouselCard =
   | { style: "soft" | "plain"; item: EditedItem };
 
 /**
- * The mobile Workspace carousel: at most three cards. An unstarted day scheduled for today leads in
- * full navy; otherwise the most recently edited item leads as the soft navy card. The rest are plain.
+ * The Workspace carousel gives all three slots to the latest edited documents.
+ * An unstarted scheduled day is a fallback only when no documents were edited today.
  */
 export function buildCarousel(today: TodayStart | null, items: EditedItem[], now: Date, max: number = EDITED_TODAY_MAX): CarouselCard[] {
-  const edited = pickEditedToday(items, now, today ? max - 1 : max);
-  const rest: CarouselCard[] = edited.map((item, i) => ({ style: !today && i === 0 ? "soft" : "plain", item }));
-  return today ? [{ style: "today", today }, ...rest] : rest;
+  const edited = pickEditedToday(items, now, max);
+  const rest: CarouselCard[] = edited.map((item, i) => ({ style: i === 0 ? "soft" : "plain", item }));
+  return rest.length > 0 ? rest : today && max > 0 ? [{ style: "today", today }] : [];
 }

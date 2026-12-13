@@ -372,6 +372,7 @@ function NotesLibrary({ userId }: { userId: string }) {
     },
     onSuccess: (created) => {
       qc.invalidateQueries({ queryKey: ["notes-docs-all", userId] });
+      qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
       if (created?.id) openDoc(created.id);
     },
   });
@@ -678,6 +679,7 @@ function DocPanel({
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 1400);
       qc.invalidateQueries({ queryKey: ["notes-docs-all", userId], refetchType: "none" });
+      qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
     } catch (e) {
       pendingRef.current = { ...(patch as any), ...(pendingRef.current ?? {}) };
       setHasPending(true);
@@ -724,6 +726,7 @@ function DocPanel({
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["notes-docs-all", userId] });
+      qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
       onClose();
     },
   });

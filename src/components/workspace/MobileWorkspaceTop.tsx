@@ -78,9 +78,9 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
   .mw-edit .de-title-input{font-size:17px;font-weight:600;}
   .mw-evslot{margin-top:16px;}
   .mw-evslot .mw-events{margin-top:0;max-width:560px;}
-  .mw-edslot{margin-top:18px;width:max-content;max-width:min(430px,100%);}
+  .mw-edslot{margin-top:18px;width:max-content;max-width:min(616px,100%);min-width:0;}
   .mw-edited{margin-top:0;}
-  .mw-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,170px);justify-content:start;gap:8px;overflow:visible;margin:0;padding:0;scroll-snap-type:none;}
+  .mw-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,200px);justify-content:start;gap:8px;overflow:visible;margin:0;padding:0;scroll-snap-type:none;}
   .mw-ecard{min-height:0;padding:11px 10px 10px;border-radius:14px;}
   .mw-etype{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .mw-etitle{display:block;margin:6px 0 2px;font-size:13.5px;font-weight:700;white-space:nowrap;text-overflow:ellipsis;}
@@ -261,6 +261,7 @@ export function EditedTodayRow({
   // Same query the Workspace box uses, so a card appears the moment something is saved.
   const itemsQ = useQuery({
     queryKey: ["workspace-items", userId],
+    refetchOnMount: "always",
     queryFn: async () => {
       const { data, error } = await supabase.from("workspace_items" as any).select("*").eq("user_id", userId).order("updated_at", { ascending: false });
       if (error) throw error;
@@ -270,6 +271,7 @@ export function EditedTodayRow({
   const dayKey = isoOf(new Date());
   const devoQ = useQuery({
     queryKey: ["edited-today-devotionals", userId, workspaceTemplateId, dayKey],
+    refetchOnMount: "always",
     queryFn: async () => {
       const start = isoToDate(dayKey).toISOString();
       const { data: entries } = await supabase.from("devotional_entries")
@@ -294,6 +296,7 @@ export function EditedTodayRow({
   // A devotional or study plan day scheduled for today that hasn't been started yet.
   const todayQ = useQuery({
     queryKey: ["today-start", userId, dayKey],
+    refetchOnMount: "always",
     queryFn: async (): Promise<TodayStart | null> => {
       try {
         const plan = await fetchPlan({ data: { date: dayKey } });

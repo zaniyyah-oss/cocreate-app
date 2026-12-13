@@ -22,12 +22,20 @@ describe("edited today", () => {
     expect(cards.map((c) => c.style)).toEqual(["soft", "plain", "plain"]);
     expect(cards[0]).toMatchObject({ item: { id: "b" } });
   });
-  it("puts an unstarted day scheduled for today first in full navy, still 3 cards at most", () => {
+  it("keeps all three document slots even when a scheduled day is unstarted", () => {
     const today: TodayStart = { key: "t", kind: "devotional", id: "t", title: "Abide", day: 2, total: 7 };
     const cards = buildCarousel(today, [item("a", "note", at(8)), item("b", "study", at(17)), item("c", "note", at(12))], now);
-    expect(cards.map((c) => c.style)).toEqual(["today", "plain", "plain"]);
-    expect(cards.slice(1).map((c) => (c.style === "today" ? "" : c.item.id))).toEqual(["b", "c"]);
+    expect(cards.map((c) => c.style)).toEqual(["soft", "plain", "plain"]);
+    expect(cards.map((c) => (c.style === "today" ? "" : c.item.id))).toEqual(["b", "c", "a"]);
     expect(buildCarousel(today, [], now).map((c) => c.style)).toEqual(["today"]);
+  });
+  it("cycles the latest three documents when an older document is edited again", () => {
+    const items = [item("a", "note", at(8)), item("b", "study", at(9)), item("c", "note", at(10)), item("d", "note", at(11))];
+    expect(pickEditedToday(items, now).map((i) => i.id)).toEqual(["d", "c", "b"]);
+    items[0] = item("a", "note", at(12));
+    expect(pickEditedToday(items, now).map((i) => i.id)).toEqual(["a", "d", "c"]);
+    items[1] = item("b", "study", at(13));
+    expect(pickEditedToday(items, now).map((i) => i.id)).toEqual(["b", "a", "d"]);
   });
   it("labels how long ago it was edited", () => {
     expect(editedAgo(at(15), now)).toBe("edited 3h ago");

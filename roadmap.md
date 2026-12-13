@@ -12,3 +12,6 @@
 
 - [x] Add event end dates and show events throughout their date range.
 - [x] Verify creation, editing, Workspace days, Calendar daily/weekly/monthly displays and single-day compatibility; 172 tests pass.
+
+- [x] Keep Edited today updated with the latest three documents across Notes and Workspace.
+- [x] Widen desktop cards; verified four-note cycling, revisiting, reload, 1280/1341/1600px desktops and phone layout; 173 tests pass.
