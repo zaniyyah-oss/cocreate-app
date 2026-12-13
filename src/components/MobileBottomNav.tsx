@@ -20,6 +20,15 @@ const ICON = {
   profile:     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>,
 };
 
+// Filled counterparts preserve the same silhouettes, with cutouts for details.
+const SOLID_ICON = {
+  devotionals: <svg className="nav-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3-10 9 1.4 1.5L5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8l1.6 1.5L22 12Z"/></svg>,
+  calendar: <svg className="nav-solid" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2Zm-2 7v2h14V9Zm4 5a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 9 14Z"/></svg>,
+  explore: <svg className="nav-solid" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm5 5-3 7-7 3 3-7Zm-5 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>,
+  read: <svg className="nav-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c3-1.7 6.3-1.6 9 .4V20c-2.7-2-6-2.1-9-.4Zm20 0c-3-1.7-6.3-1.6-9 .4V20c2.7-2 6-2.1 9-.4Z"/></svg>,
+  notes: <svg className="nav-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L18 10l-4-4Zm11.4-11.4L19.4 8l1.2-1.2a2 2 0 0 0 0-2.8l-.6-.6a2 2 0 0 0-2.8 0Z"/></svg>,
+};
+
 function buildMobileNav(labels: Record<string, string>) {
   return [
     { key: "devotionals" as const, label: labels.devotionals_label || "Workspace", to: "/devotionals" },
@@ -45,7 +54,7 @@ export function MobileBottomNav() {
     <nav className="app-bottomnav" aria-label="Primary mobile">
       {nav.map((n) => (
         <Link key={n.key} to={n.to} search={n.to === "/" ? { feed: 1 } : undefined} className={isActive(n) ? "active" : ""} aria-current={isActive(n) ? "page" : undefined} aria-label={n.label} title={n.label}>
-          {ICON[n.key]}
+          {isActive(n) ? SOLID_ICON[n.key] : ICON[n.key]}
         </Link>
       ))}
     </nav>

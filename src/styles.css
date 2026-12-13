@@ -91,7 +91,7 @@ html[data-skin="default"][data-mode="white"] {
   --underline: #F26B2A;
   /* supporting tokens */
   --tint: var(--highlight);            /* soft selected / active fill */
-  --nav-active-bg: var(--highlight);
+  --nav-active-bg: var(--background);
   --nav-active-fg: var(--foreground);
   --pastel-mix: 100%;                  /* how strongly pastel fills show */
   --accent-ink: #855B00;               /* accent used as text */
@@ -138,8 +138,8 @@ html[data-skin="default"][data-mode="night"] {
   --highlight: rgba(255, 210, 63, .35);
   --underline: #FF8A4C;
   --tint: rgba(255, 255, 255, .10);
-  --nav-active-bg: rgba(255, 255, 255, .08);
-  --nav-active-fg: #FFD23F;
+  --nav-active-bg: var(--background);
+  --nav-active-fg: var(--foreground);
   --soft-hero: #23266B;
   --soft-hero-foreground: #EEF0F8;
   --soft-hero-muted: #B4B9DA;

@@ -71,9 +71,10 @@ const SHELL_CSS = `
 /* Fixed mobile bottom nav — always visible while scrolling */
 .app-bottomnav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 4px calc(22px + env(safe-area-inset-bottom,0));z-index:100;box-shadow:0 -4px 16px rgba(0,0,0,0.04);transform:translateZ(0);will-change:transform;}
 .app-bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted-foreground);text-decoration:none;width:48px;height:44px;border-radius:14px;transition:color .15s, background .15s;}
-.app-bottomnav a.active{color:var(--nav-active-fg);background:var(--nav-active-bg);}
+.app-bottomnav a.active{color:var(--nav-active-fg);background:transparent;}
 .app-bottomnav a:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
 .app-bottomnav svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.app-bottomnav svg.nav-solid{fill:currentColor;stroke:none;}
 .app-bottomnav span{font-size:9.5px;font-weight:700;letter-spacing:0.02em;}
 
 @media (max-width:1023px){
@@ -94,7 +95,7 @@ const SHELL_CSS = `
   .app-side-logo .word{font-weight:900;font-size:19px;color:var(--foreground);letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;}
   .app-side-toggle{background:transparent;border:none;padding:6px;border-radius:8px;cursor:pointer;color:var(--muted-foreground);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
   .app-side-profile{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--background);color:var(--foreground);text-decoration:none;border:1px solid var(--border);flex-shrink:0;}
-  .app-side-profile.active{background:var(--tint);border-color:transparent;}
+  .app-side-profile.active{background:var(--nav-active-bg);border-color:transparent;}
   .app-side-profile svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .app-side-toggle:hover{background:var(--background);color:var(--foreground);}
   .app-side-toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}

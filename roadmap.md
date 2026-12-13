@@ -1,4 +1,5 @@
 # Current work
+- [x] Replace yellow navigation selection with subtle sidebar fill and solid active mobile icons; verified mobile navigation and desktop active/hover colors in White, Off-white and Night.
 - [x] Apply Poppins body / Plus Jakarta Sans heading fonts across the signed-in app without changing styling or functionality.
 - [x] Update typography documentation and memory.
 - [x] Verify mobile and desktop text, editor headings, and unchanged public/Studio typography.

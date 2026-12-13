@@ -81,8 +81,12 @@ describe.each(Object.keys(modes))("Default skin · %s passes WCAG AA", (mode) =>
     expect(contrast(hex(t["--soft-hero-foreground"]!), pill)).toBeGreaterThanOrEqual(4.5);
   });
   it("the active bottom-bar icon stands out", () => {
-    const bg = t["--nav-active-bg"]!.startsWith("var") ? over(t["--highlight"]!, hex(t["--card"]!)) : over(t["--nav-active-bg"]!, hex(t["--card"]!));
+    const bg = hex(t["--card"]!);
     const fg = t["--nav-active-fg"]!.startsWith("var") ? t["--foreground"]! : t["--nav-active-fg"]!;
     expect(contrast(hex(fg), bg)).toBeGreaterThanOrEqual(3);
+  });
+  it("sidebar labels stay readable on the subtle selected surface", () => {
+    const fg = t["--nav-active-fg"]!.startsWith("var") ? t["--foreground"]! : t["--nav-active-fg"]!;
+    expect(contrast(hex(fg), hex(t["--background"]!))).toBeGreaterThanOrEqual(4.5);
   });
 });
