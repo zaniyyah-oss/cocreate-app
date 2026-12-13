@@ -92,7 +92,7 @@ const SHELL_CSS = `
   .app-side-logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0;}
   .app-side-logo .mark{width:30px;height:30px;background:var(--tint);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--foreground);font-weight:900;flex-shrink:0;}
   .app-side-logo .orb{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block;}
-  .app-side-logo .word{font-weight:900;font-size:19px;color:var(--foreground);letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;}
+  .app-side-logo .word{font-family:var(--font-heading);font-weight:800;font-size:19px;color:var(--foreground);letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;}
   .app-side-toggle{background:transparent;border:none;padding:6px;border-radius:8px;cursor:pointer;color:var(--muted-foreground);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
   .app-side-profile{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--background);color:var(--foreground);text-decoration:none;border:1px solid var(--border);flex-shrink:0;}
   .app-side-profile.active{background:var(--nav-active-bg);border-color:transparent;}

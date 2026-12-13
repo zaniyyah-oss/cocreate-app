@@ -428,14 +428,13 @@ ${TodoStatusSelectStyles}
 
 
 /* View switcher */
-.de-daybanner{background:var(--accent);color:var(--accent-foreground);font-family:var(--font-body);font-weight:700;font-size:13px;padding:12px 18px;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
-.de-db-text .sm{display:none;}
+.de-daybanner{background:var(--accent);color:var(--accent-foreground);font-family:var(--font-body);font-weight:700;font-size:13px;padding:6px 6px 6px 16px;border-radius:999px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;}
+.de-db-text{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.de-viewrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+@media (min-width:900px){.de-viewrow.day{justify-content:flex-start;}}
 .de-db-jump{background:var(--primary);color:#fff;border:none;border-radius:999px;padding:6px 14px;font-family:var(--font-body);font-weight:700;font-size:12px;cursor:pointer;flex:none;white-space:nowrap;}
 @media (max-width:899px){
-  .de-daybanner{flex-wrap:nowrap;border-radius:999px;padding:6px 6px 6px 14px;gap:8px;font-size:12.5px;margin-bottom:12px;}
-  .de-db-text{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .de-db-text .lg{display:none;}
-  .de-db-text .sm{display:inline;}
+  .de-daybanner{padding-left:14px;gap:8px;font-size:12.5px;margin-bottom:12px;}
 }
 .de-viewtabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;}
 .de-viewtabs button{border:none;background:none;font-family:var(--font-body);font-weight:600;font-size:12.5px;color:var(--foreground);opacity:0.55;cursor:pointer;padding:7px 15px;border-radius:999px;}
@@ -1450,13 +1449,7 @@ function EntryPage() {
               const shortDate = new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
               return (
                 <div className="de-daybanner">
-                  <span className="de-db-text">
-                    <span className="lg">
-                      {isFutureDate ? "📅 You're planning ahead — " : "⏳ You're viewing a past day — "}
-                      {formatDate(selectedDate)}
-                    </span>
-                    <span className="sm">{isFutureDate ? "📅 Upcoming day · " : "⏳ Past day · "}{shortDate}</span>
-                  </span>
+                  <span className="de-db-text">{isFutureDate ? "📅 Upcoming day · " : "⏳ Past day · "}{shortDate}</span>
                   <button type="button" className="de-db-jump" onClick={() => goToDate(todayISO())}>Jump to today</button>
                 </div>
               );
@@ -1470,7 +1463,7 @@ function EntryPage() {
               onTitleChange={(v) => { setEntryTitle(v); scheduleSave("entry_title", v); }}
               onSubtitleChange={(v) => { setEntrySubtitle(v); scheduleSave("entry_subtitle", v); }}
               studioHref={isAdminQ.data ? studioHref() : null}
-              events={<TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" />}
+              events={<TodayEventsBanner userId={userId} dateISO={selectedDate} variant="card" hideAdd={workspaceMode === "day"} />}
               edited={userId && selectedDate === todayISO() ? (
                 <EditedTodayRow
                   userId={userId}
@@ -1485,7 +1478,7 @@ function EntryPage() {
 
             {/* View switcher */}
             {/* View switcher: Entry vs Day + Full week link */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, gap: 12, flexWrap: "wrap" }}>
+            <div className={"de-viewrow" + (workspaceMode === "day" ? " day" : "")}>
               <div className="de-viewtabs">
                 <button
                   type="button"
@@ -2680,7 +2673,7 @@ const eventTimeLabel = (t?: string | null) => {
   return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 };
 
-function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: string | null; dateISO: string; variant?: "pills" | "card" }) {
+function TodayEventsBanner({ userId, dateISO, variant = "pills", hideAdd }: { userId: string | null; dateISO: string; variant?: "pills" | "card"; hideAdd?: boolean }) {
   const qc = useQueryClient();
   const { map: evMap, tasksById } = useEventsWithRecurring(userId, dateISO, dateISO);
   // Timed events drop off once they're over; the clock is re-read every minute.
@@ -2718,7 +2711,7 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
           })}
         </section>}
         {/* Desktop only: adding an event from the Workspace. */}
-        <button type="button" className="mw-ev-add" onClick={() => setAddOpen(true)}>+ Add event</button>
+        {!hideAdd && <button type="button" className="mw-ev-add" onClick={() => setAddOpen(true)}>+ Add event</button>}
         <AddEventDialog open={addOpen} onOpenChange={setAddOpen} userId={userId} defaultDate={dateISO} onSaved={onSaved} />
         <AddEventDialog open={!!editEvent} onOpenChange={(v) => { if (!v) setEditEvent(null); }} userId={userId}
           defaultDate={editEvent?.event_date ?? dateISO} event={editEvent} onSaved={onSaved} />

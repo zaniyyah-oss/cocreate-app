@@ -8,3 +8,4 @@
 - [x] Verify the Workspace cleanup in the running app on mobile and desktop; date arrows and prayer editing checked with saved-content writes blocked.
 
 - [x] Pray and To-do ghost rows, Pray Covered group and prayer-point notes sheet (pray_items column); checked on phone and desktop with saves blocked.
+- [x] Desktop: wordmark font, Edited today hugging right, Day view cleanup (split Add, chips key, timeline scroll/now line/overnight fold).

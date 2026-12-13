@@ -16,6 +16,7 @@ import {
   type RecurringTask,
 } from "@/lib/recurring-tasks";
 import { useShowHolidays, holidaysInRange } from "@/lib/us-holidays";
+import { planTimeline } from "@/lib/day-timeline";
 
 function isoDate(d: Date): string {
   const y = d.getFullYear();
@@ -46,6 +47,7 @@ function hexToRgba(hex: string, alpha: number) {
 const START_HOUR = 0;
 const END_HOUR = 24;
 const HOUR_HEIGHT = 56; // px per hour
+const COLLAPSED_ROW = 36; // px, the one-line "nothing scheduled" row
 const HOUR_SLOTS: { hour: number; label: string }[] = Array.from(
   { length: END_HOUR - START_HOUR },
   (_, i) => {
@@ -140,6 +142,29 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
   const selectedISO = isoDate(selected);
 
   const [now, setNow] = useState<Date | null>(null);
+  // Desktop-only timeline behaviour (collapsed overnight hours); null until the browser has measured.
+  const [wide, setWide] = useState<boolean | null>(null);
+  // The day whose folded overnight hours were opened; another day starts folded again.
+  const [overnightFor, setOvernightFor] = useState("");
+  const [addMenu, setAddMenu] = useState(false);
+  const splitRef = useRef<HTMLSpanElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const scrolledFor = useRef("");
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width:900px)");
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    if (!addMenu) return;
+    const onDown = (e: MouseEvent) => { if (splitRef.current && !splitRef.current.contains(e.target as Node)) setAddMenu(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setAddMenu(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [addMenu]);
   useEffect(() => {
     setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 60_000);
@@ -323,6 +348,21 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
   };
 
 
+  const plan = planTimeline({
+    starts: [...dayItems, ...recurEventItems, ...recurTaskItems].filter(e => !!e.start_time).map(e => toMin(e.start_time!.slice(0, 5))),
+    nowMin: isToday && now ? now.getHours() * 60 + now.getMinutes() : null,
+    collapse: !!embedded && wide === true && overnightFor !== selectedISO,
+  });
+  const shift = plan.collapsedHours > 0 ? plan.collapsedHours * HOUR_HEIGHT - COLLAPSED_ROW : 0;
+  // Embedded desktop planner scrolls in its own box: open it at the hour that matters, once per day shown.
+  useEffect(() => {
+    const sc = scrollRef.current;
+    if (!sc || !now || wide === null || itemsQ.isLoading || scrolledFor.current === selectedISO) return;
+    if (sc.scrollHeight <= sc.clientHeight + 1) return;
+    scrolledFor.current = selectedISO;
+    sc.scrollTop = Math.max(0, plan.scrollHour * HOUR_HEIGHT - shift - 4);
+  });
+
   const [cursor, setCursor] = useState(() => ({ y: selected.getFullYear(), m: selected.getMonth() }));
   useEffect(() => { setCursor({ y: selected.getFullYear(), m: selected.getMonth() }); }, [selectedISO]);
 
@@ -460,7 +500,17 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
         <div className="cald-sub">Set aside time, then come back to the workspace to be present in it.</div>
 
         {embedded && addSlot && createPortal(
-          <button type="button" className="cald-addbtn cald-addbtn-mobile" onClick={() => openAdd("event")}>+ Add</button>,
+          <span className="cald-split" ref={splitRef}>
+            <button type="button" className="cald-split-main" onClick={() => { setAddMenu(false); openAdd("event"); }}>+ Add</button>
+            <button type="button" className="cald-split-caret" aria-label="More things to add" aria-haspopup="menu" aria-expanded={addMenu} onClick={() => setAddMenu(o => !o)}>▾</button>
+            {addMenu && (
+              <div className="cald-split-menu" role="menu">
+                <button type="button" role="menuitem" onClick={() => { setAddMenu(false); openAdd("event"); }}>Event</button>
+                <button type="button" role="menuitem" onClick={() => { setAddMenu(false); openAdd("focus"); }}>Focus item</button>
+                <button type="button" role="menuitem" disabled={!userId} onClick={() => { setAddMenu(false); setRecurAddOpen(true); }}>Recurring item</button>
+              </div>
+            )}
+          </span>,
           addSlot,
         )}
 
@@ -580,7 +630,9 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
           const startMin = START_HOUR * 60;
           const endMin = END_HOUR * 60;
           const showCurrentLine = isToday && now && nowMin >= startMin && nowMin <= endMin;
-          const currentTop = ((nowMin - startMin) / 60) * HOUR_HEIGHT + 6;
+          const currentTop = ((nowMin - startMin) / 60) * HOUR_HEIGHT + 6 - shift;
+          const slots = HOUR_SLOTS.filter(s => s.hour >= plan.collapsedHours);
+          const gridHeight = HOUR_SLOTS.length * HOUR_HEIGHT - shift;
           const currentLabel = now
             ? now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
             : "";
@@ -598,8 +650,14 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
                 </div>
               )}
 
-              <div className="cald-timeline" style={{ height: HOUR_SLOTS.length * HOUR_HEIGHT }}>
-                {HOUR_SLOTS.map(slot => (
+              <div className="cald-tlscroll" ref={scrollRef}>
+              <div className="cald-timeline" style={{ height: gridHeight }}>
+                {plan.collapsedHours > 0 && (
+                  <button type="button" className="cald-overnight" style={{ height: COLLAPSED_ROW }} aria-expanded={false} onClick={() => setOvernightFor(selectedISO)}>
+                    12 AM – {HOUR_SLOTS[plan.collapsedHours]?.label} · nothing scheduled ▾
+                  </button>
+                )}
+                {slots.map(slot => (
                   <div
                     key={slot.hour}
                     className="cald-hour"
@@ -610,7 +668,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
                     <div className="cald-hour-track" />
                   </div>
                 ))}
-                <div className="cald-blocks" style={{ height: HOUR_SLOTS.length * HOUR_HEIGHT }}>
+                <div className="cald-blocks" style={{ height: HOUR_SLOTS.length * HOUR_HEIGHT, top: 6 - shift }}>
                   {positioned.map(renderBlock)}
                 </div>
                 {showCurrentLine && (
@@ -618,6 +676,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
                     <span className="cald-current-label">{currentLabel}</span>
                   </div>
                 )}
+              </div>
               </div>
 
 
@@ -779,10 +838,33 @@ const CSS = `
 .cald-empty{padding:22px 8px;text-align:center;color:var(--muted-foreground);font-size:13px;}
 .cald-empty strong{display:block;color:var(--foreground);font-size:14px;font-weight:800;margin-bottom:4px;}
 .cald-wk,.cald-items-label .l-rest{display:none;}
-/* Phone Day view inside the Workspace: the page header owns the date and the all-day card. */
+/* Day view inside the Workspace (every width): the page header owns the date and the all-day card. */
+.cald-emb .cald-head,.cald-emb .cald-sub,.cald-emb .cald-devbanner,.cald-emb .cald-event.dup,.cald-emb .cald-untimed.all-dup,.cald-emb .cald-items-label .l-all,.cald-emb .cald-side .cald-addbtn,.cald-emb .cald-legend-title{display:none;}
+.cald-emb .cald-items-label .l-rest{display:inline;}
+.cald-split{position:relative;display:inline-flex;align-items:stretch;}
+.cald-split-main,.cald-split-caret{border:none;background:var(--primary);color:var(--primary-foreground);font-family:var(--font-body);font-weight:700;font-size:12.5px;cursor:pointer;}
+.cald-split-main{padding:8px 14px;border-radius:999px;}
+.cald-split-caret,.cald-split-menu{display:none;}
+.cald-split-main:focus-visible,.cald-split-caret:focus-visible,.cald-overnight:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.cald-overnight{display:block;width:100%;border:none;background:transparent;text-align:left;padding:0 20px;font-family:var(--font-body);font-size:11.5px;font-weight:600;color:var(--muted-foreground);cursor:pointer;}
+.cald-overnight:hover{color:var(--foreground);background:color-mix(in srgb, var(--foreground) 3%, transparent);}
+.cald-overnight + .cald-hour{border-top:1px solid var(--border);}
+@media (min-width:900px){
+  .cald-split-main{border-radius:999px 0 0 999px;padding:8px 10px 8px 15px;}
+  .cald-split-caret{display:inline-flex;align-items:center;border-radius:0 999px 999px 0;padding:0 12px 0 9px;border-left:1px solid color-mix(in srgb, var(--primary-foreground) 30%, transparent);font-size:11px;}
+  .cald-split-menu{display:block;position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:180px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.18);}
+  .cald-split-menu button{display:flex;align-items:center;width:100%;min-height:38px;padding:0 12px;border:none;border-radius:10px;background:transparent;color:var(--foreground);font-family:var(--font-body);font-size:13px;font-weight:600;text-align:left;cursor:pointer;}
+  .cald-split-menu button:hover{background:var(--muted);}
+  .cald-split-menu button:disabled{opacity:.5;cursor:default;}
+  .cald-emb .cald-legend{background:transparent;border-radius:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+  .cald-emb .cald-legend-item{padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:11px;font-weight:500;gap:6px;white-space:nowrap;}
+  .cald-emb .cald-legend-item .sw{width:8px;height:8px;border-radius:50%;}
+  .cald-emb .cald-tlscroll{max-height:max(420px,calc(100vh - 240px));overflow-y:auto;border-radius:18px;overscroll-behavior:auto;}
+  .cald-emb .cald-current-line{border-top:1.5px solid var(--underline);}
+  .cald-emb .cald-current-line::before{background:var(--underline);}
+  .cald-emb .cald-current-label{color:var(--foreground);}
+}
 @media (max-width:899px){
-  .cald-emb .cald-head,.cald-emb .cald-sub,.cald-emb .cald-devbanner,.cald-emb .cald-event.dup,.cald-emb .cald-untimed.all-dup,.cald-emb .cald-items-label .l-all{display:none;}
-  .cald-emb .cald-items-label .l-rest{display:inline;}
   .cald-emb .cald-strip{align-items:center;gap:2px;margin-top:0;}
   .cald-emb .cald-wk{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:40px;border:none;background:transparent;color:var(--muted-foreground);font-family:var(--font-body);font-size:18px;font-weight:700;line-height:1;cursor:pointer;border-radius:10px;padding:0;}
   .cald-emb .cald-wk:hover{color:var(--foreground);}
