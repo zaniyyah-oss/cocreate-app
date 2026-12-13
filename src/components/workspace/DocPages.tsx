@@ -1,3 +1,5 @@
+import { collectGalleryPaths } from "@/lib/gallery";
+import { schedulePhotoCleanup } from "@/lib/gallery-storage";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -345,6 +347,9 @@ export function DocPages({
           const id = confirmDel;
           if (!id) return;
           const next = deletePage(pagesRef.current, id);
+          // Gallery photos on the removed tab(s) lose their files once the save has landed and nothing else uses them.
+          const kept = new Set(next.map((p) => p.id));
+          schedulePhotoCleanup(collectGalleryPaths(pagesRef.current.filter((p) => !kept.has(p.id))), () => false);
           commit(next);
           if (!next.find((p) => p.id === activeId)) setActiveId(next[0].id);
           setConfirmDel(null);

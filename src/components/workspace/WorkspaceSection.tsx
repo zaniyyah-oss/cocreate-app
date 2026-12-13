@@ -1,3 +1,4 @@
+import { galleryPathsOfItem, removeUnusedPhotos } from "@/lib/gallery-storage";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
@@ -1190,8 +1191,10 @@ function NoteBody({
   const removeItem = useMutation({
     mutationFn: async () => {
       if (guest) return;
+      const photos = await galleryPathsOfItem(item.id);
       const { error } = await supabase.from("workspace_items" as any).delete().eq("id", item.id);
       if (error) throw error;
+      void removeUnusedPhotos(photos);
     },
     onSuccess: () => { if (!guest) { qc.invalidateQueries({ queryKey: ["workspace-items", userId] }); qc.invalidateQueries({ queryKey: ["study-links"] }); } },
   });
@@ -1223,8 +1226,10 @@ function NoteBody({
     mutationFn: async () => {
       if (guest) return;
       if (isStudy && isEmptyStudy(latestRef.current.title, latestRef.current.text)) {
+        const photos = await galleryPathsOfItem(item.id);
         const { error } = await supabase.from("workspace_items" as any).delete().eq("id", item.id);
         if (error) throw error;
+        void removeUnusedPhotos(photos);
         qc.invalidateQueries({ queryKey: ["study-links"] });
         return;
       }

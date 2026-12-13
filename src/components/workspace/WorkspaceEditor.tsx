@@ -21,6 +21,8 @@ import { fetchOgPreview } from "@/lib/og-preview.functions";
 import { LinkCard } from "./link-card-node";
 import { Indent, indentSmart, outdentSmart } from "./indent-extension";
 import { Callout } from "./callout-node";
+import { PhotoGallery, insertGallery } from "./gallery-node";
+import { isImageFile } from "@/lib/gallery";
 import { TaskList, TaskItem } from "@tiptap/extension-list";
 import { Extension } from "@tiptap/core";
 
@@ -193,6 +195,7 @@ export function WorkspaceEditor({
       ToggleBlock,
       TaskList.configure({ HTMLAttributes: { class: "ws-tasklist" } }),
       TaskItem.configure({ nested: true }),
+      PhotoGallery,
       InsertShortcuts,
       Annotation,
     ],
@@ -268,6 +271,13 @@ export function WorkspaceEditor({
           return true;
         }
         const items = Array.from(event.clipboardData?.items ?? []);
+        // Two or more images at once become one gallery; a single image stays a plain image.
+        const pasted = items.filter((it) => it.kind === "file" && it.type.startsWith("image/")).map((it) => it.getAsFile()).filter((f): f is File => !!f);
+        if (pasted.length >= 2 && editorRef.current) {
+          event.preventDefault();
+          void insertGallery(editorRef.current, pasted);
+          return true;
+        }
         for (const item of items) {
           if (item.type.startsWith("image/")) {
             const file = item.getAsFile();
@@ -282,6 +292,12 @@ export function WorkspaceEditor({
       },
       handleDrop(view, event) {
         const files = Array.from(event.dataTransfer?.files ?? []);
+        const dropped = files.filter(isImageFile);
+        if (dropped.length >= 2 && editorRef.current) {
+          event.preventDefault();
+          void insertGallery(editorRef.current, dropped);
+          return true;
+        }
         const image = files.find((f) => f.type.startsWith("image/"));
         if (image) {
           event.preventDefault();
@@ -412,7 +428,7 @@ export function WorkspaceEditor({
             flip: { padding: 12 },
             shift: { padding: 12 },
           }}
-          shouldShow={({ editor, from, to }) => !editor.isActive("image") && from !== to}
+          shouldShow={({ editor, from, to }) => !editor.isActive("image") && !editor.isActive("photoGallery") && from !== to}
         >
           <MobileBubble editor={editor} onAnnotate={annotate ? (k) => annoCreateRef.current?.(k) : undefined} />
         </BubbleMenu>
@@ -529,6 +545,7 @@ const I = {
   redo: <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></svg>,
   toggle: <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /><line x1="17" y1="6" x2="21" y2="6" /><line x1="17" y1="12" x2="21" y2="12" /><line x1="17" y1="18" x2="21" y2="18" /></svg>,
   table: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><line x1="3" y1="10" x2="21" y2="10" /><line x1="9" y1="10" x2="9" y2="20" /></svg>,
+  gallery: <svg viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="13" rx="2" /><path d="M3 8v11a2 2 0 0 0 2 2h12" /><path d="M8 13l3-3 3 3 2-2 5 5" /></svg>,
   image: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M4 17l5-5 4 4 3-3 4 4" /></svg>,
   task: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.5" /><path d="m4.5 7 1 1 2-2" /><rect x="3" y="14" width="6" height="6" rx="1.5" /><line x1="12" y1="7" x2="21" y2="7" /><line x1="12" y1="17" x2="21" y2="17" /></svg>,
   link: <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" /></svg>,
@@ -536,6 +553,7 @@ const I = {
 
 function Toolbar({ editor, userId, compact = false, visible = true }: { editor: Editor; userId: string; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "insert" | "table" | "more">(null);
 
@@ -613,6 +631,7 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
       const cmd = (e as CustomEvent).detail;
       if (cmd === "insert") setMenu("insert");
       else if (cmd === "image") fileRef.current?.click();
+      else if (cmd === "gallery") galleryRef.current?.click();
       else if (cmd === "link") addLinkRef.current();
     };
     dom.addEventListener("cc:editor-cmd", on);
@@ -635,6 +654,13 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
     const url = await uploadImage(f, userId);
     if (url) editor.chain().focus().setImage({ src: url }).run();
   };
+
+  const onGalleryFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length) void insertGallery(editor, files);
+  };
+  const galleryInput = <input ref={galleryRef} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={onGalleryFiles} />;
 
   const btn = (label: React.ReactNode, onClick: () => void, active = false, title?: string, extra?: React.ReactNode) => (
     <button
@@ -749,6 +775,7 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
 
 
             <button className="ws-popbtn" onClick={() => { setMenu(null); fileRef.current?.click(); }}>{I.image}Image<span className="ws-kbd">{`${mod}+${alt}+I`}</span></button>
+            <button className="ws-popbtn" onClick={() => { setMenu(null); galleryRef.current?.click(); }}>{I.gallery}Photo gallery</button>
             <button className="ws-popbtn" onClick={() => { setMenu(null); addLinkCard(); }}>{I.link}Link card</button>
             <button className="ws-popbtn" onClick={() => { setMenu(null); addLinkRef.current(); }}>{I.link}Link<span className="ws-kbd">{`${mod}+K`}</span></button>
             <button className="ws-popbtn" onClick={() => { editor.chain().focus().toggleTaskList().run(); setMenu(null); }}>{I.task}Task list<span className="ws-kbd">{`${mod}+${shift}+9`}</span></button>
@@ -839,6 +866,7 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
         <button type="button" className={`ws-mtb-dd${menu === "more" ? " on" : ""}`} aria-label="More formatting" aria-expanded={menu === "more"} onClick={() => toggle("more")}>Aa {I.chevron}</button>
         <button type="button" className={`ws-tb-btn${menu === "insert" ? " on" : ""}`} aria-label="Insert" aria-expanded={menu === "insert"} onClick={() => toggle("insert")}>{I.plus}</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+        {galleryInput}
       </div>,
       document.body,
     );
@@ -995,6 +1023,7 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
       )}
 
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+      {galleryInput}
     </div>
   );
 }

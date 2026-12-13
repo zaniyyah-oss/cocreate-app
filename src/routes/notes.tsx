@@ -1,3 +1,4 @@
+import { galleryPathsOfItem, removeUnusedPhotos } from "@/lib/gallery-storage";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -716,8 +717,10 @@ function DocPanel({
 
   const removeDoc = useMutation({
     mutationFn: async () => {
+      const photos = await galleryPathsOfItem(doc.id);
       const { error } = await supabase.from("workspace_items" as any).delete().eq("id", doc.id);
       if (error) throw error;
+      void removeUnusedPhotos(photos);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["notes-docs-all", userId] });

@@ -3349,6 +3349,7 @@ export type Database = {
           n: number
         }[]
       }
+      note_photo_paths_in_use: { Args: { _paths: string[] }; Returns: string[] }
       owns_plan: {
         Args: { _plan_id: string; _user_id: string }
         Returns: boolean
