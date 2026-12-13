@@ -20,7 +20,10 @@ const CSS = `
 .tdc-list{display:flex;flex-direction:column;gap:2px;margin-top:4px;}
 .tdc-row{display:flex;align-items:flex-start;gap:10px;padding:6px 2px;border-radius:8px;}
 .tdc-row:hover{background:color-mix(in srgb, var(--foreground) 3%, transparent);}
-.tdc-check{flex-shrink:0;width:18px;height:18px;margin-top:2px;accent-color:var(--sec-todo);cursor:pointer;}
+.tdc-check{appearance:none;flex-shrink:0;width:18px;height:18px;margin:2px 0 0;padding:0;box-sizing:border-box;border:1.5px solid var(--muted-foreground);border-radius:5px;background:transparent center / 12px 12px no-repeat;cursor:pointer;transition:background-color .15s ease,border-color .15s ease;}
+.tdc-check:checked{background-color:var(--sec-todo);border-color:var(--sec-todo);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23181A4D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");}
+.tdc-check:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+@media (prefers-reduced-motion:reduce){.tdc-check{transition:none;}}
 .tdc-text{flex:1;min-width:0;border:none;background:transparent;font-family:var(--font-body);font-size:14px;color:var(--foreground);line-height:1.45;outline:none;padding:0;resize:none;overflow:hidden;}
 .tdc-row.selected{background:color-mix(in srgb, #F3F6DC var(--pastel-mix), var(--card));}
 .tdc-textbtn{text-align:left;cursor:pointer;}
