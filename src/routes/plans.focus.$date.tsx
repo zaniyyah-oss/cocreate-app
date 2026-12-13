@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,6 +12,7 @@ import {
 } from "@/lib/plans.functions";
 import { planColor } from "@/lib/plan-palette";
 import { supabase } from "@/integrations/supabase/client";
+import { FocusBar } from "@/components/FocusBar";
 
 export const Route = createFileRoute("/plans/focus/$date")({
   head: () => ({
@@ -37,7 +38,6 @@ function formatLong(iso: string) {
 
 function PlanFocusPage() {
   const { date } = useParams({ from: "/plans/focus/$date" });
-  const navigate = useNavigate();
   const qc = useQueryClient();
 
   const fetchActive = useServerFn(getActivePlanForDate);
@@ -182,13 +182,8 @@ function PlanFocusPage() {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "var(--background)", overflowY: "auto", zIndex: 60 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 18, background: c.hex, color: c.onHex }}>
-        <button type="button" onClick={() => navigate({ to: "/devotionals" })}
-          aria-label="Back"
-          style={{
-            background: "rgba(255,255,255,0.18)", border: "none", borderRadius: 8,
-            width: 32, height: 32, color: c.onHex, fontSize: 16, cursor: "pointer", flex: "none",
-          }}>←</button>
+      <FocusBar maxWidth={724} home={<Link to="/devotionals" className="fb-home"><span aria-hidden="true">←</span> Home</Link>} />
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", background: c.hex, color: c.onHex }}>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.8, fontFamily: "var(--font-heading)" }}>
             Devotional Focus

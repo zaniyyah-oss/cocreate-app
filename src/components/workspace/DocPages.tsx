@@ -1,5 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { WorkspaceEditor } from "./WorkspaceEditor";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { annotationIdsInJSON } from "./annotation-mark";
@@ -11,7 +12,7 @@ import { addPage, deletePage, mirrorFields, movePage, outlineOf, pagesFromItem, 
 const CSS = `
 .dp-wrap{position:relative;}
 .dp-wrap.focus{display:flex;align-items:flex-start;min-height:100vh;}
-.dp-wrap.focus .dp-main{padding:64px clamp(32px,6vw,96px) 160px;max-width:1080px;margin:0 auto;box-sizing:border-box;}
+.dp-wrap.focus .dp-main{padding:20px clamp(32px,6vw,96px) 160px;max-width:1080px;margin:0 auto;box-sizing:border-box;}
 .dp-wrap.focus .ws-editor-content{font-size:17px;line-height:1.75;}
 @media (min-width:900px){.dp-wrap.focus .dp-main:has(.ws-editor.has-anno){max-width:1440px;padding-left:clamp(16px,2vw,48px);padding-right:clamp(16px,2vw,48px);}}
 .dp-main{flex:1;min-width:0;}
@@ -48,12 +49,20 @@ const CSS = `
 .dp-addtab{display:block;width:100%;margin-top:10px;background:none;border:1px dashed var(--border);border-radius:9px;font-family:inherit;font-size:13px;color:color-mix(in srgb, var(--foreground) 60%, transparent);padding:8px;cursor:pointer;}
 .dp-addtab:hover{color:var(--foreground);border-color:color-mix(in srgb, var(--foreground) 35%, transparent);}
 /* focus sidebar */
-.dp-side{position:sticky;top:0;width:300px;flex-shrink:0;height:100vh;overflow:auto;padding:16px 14px 24px;background:color-mix(in srgb, #f7f6f1 var(--pastel-mix), var(--card));border-right:1px solid var(--border);box-sizing:border-box;}
+.dp-side{position:sticky;top:var(--fb-off,0px);width:300px;flex-shrink:0;height:calc(100vh - var(--fb-off,0px));transition:top 180ms ease;overflow:auto;padding:16px 14px 24px;background:color-mix(in srgb, #f7f6f1 var(--pastel-mix), var(--card));border-right:1px solid var(--border);box-sizing:border-box;}
 .dp-side.closed{width:auto;background:transparent;border-right:none;padding:16px 10px;}
 .dp-collapse{background:none;border:1px solid var(--border);border-radius:7px;color:var(--foreground);cursor:pointer;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;}
 .dp-collapse:hover{background:color-mix(in srgb, var(--foreground) 5%, transparent);}
-@media (max-width:899px){.dp-wrap.focus{display:block;}.dp-wrap.focus .dp-main{padding:18px 18px 100px;}.dp-side{position:sticky;top:0;z-index:80;width:auto;height:auto;max-height:70vh;border-right:none;border-bottom:1px solid var(--border);margin-bottom:14px;}.dp-side.closed{background:var(--card);padding:10px 14px;}}
-@media (max-width:899px){.dp-wrap.focus .ws-editor .ws-toolbar{top:calc(var(--dp-nav-height,49px) + 8px);}}
+@media (max-width:899px){.dp-wrap.focus{display:block;}.dp-wrap.focus .dp-main{padding:4px 18px 100px;}.dp-side{position:sticky;top:var(--fb-off,0px);z-index:80;width:auto;height:auto;max-height:70vh;border-right:none;border-bottom:1px solid var(--border);margin-bottom:14px;}.dp-side.closed{background:var(--card);padding:10px 14px;}}
+@media (max-width:899px){.dp-wrap.focus .ws-editor .ws-toolbar{top:calc(var(--fb-off,0px) + var(--dp-nav-height,49px) + 8px);}}
+@media (prefers-reduced-motion:reduce){.dp-side{transition:none;}}
+.dp-wrap.focus .ws-editor-content :is(h1,h2,h3){scroll-margin-top:calc(var(--fb-off,0px) + 12px);}
+/* pages menu in the focus top bar */
+.dp-barmenu{height:40px;border-radius:999px;padding:0 14px;min-width:0;max-width:100%;font-size:13px;}
+.dp-barmenu.solo{width:40px;padding:0;justify-content:center;flex:none;}
+.dp-barmenu .ic{font-size:15px;line-height:1;flex:none;}
+.dp-barmenu .nm{max-width:none;min-width:0;flex:0 1 auto;}
+.dp-barmenu .ct{white-space:nowrap;flex:none;}
 `;
 
 export function DocPages({
@@ -66,7 +75,13 @@ export function DocPages({
   focused = false,
   header,
   annotations = true,
+  menuSlot,
+  onMenuPin,
 }: {
+  /** Right-hand slot of the focus top bar; when given, the pages menu button lives there. */
+  menuSlot?: HTMLElement | null;
+  /** Asks the focus bar to stay on screen while the phone tabs panel is open. */
+  onMenuPin?: (pin: boolean) => void;
   annotations?: boolean;
   header?: React.ReactNode;
   item: { id: string; body: any; body_text: string; pages?: any; kind?: string };
@@ -96,13 +111,20 @@ export function DocPages({
   useEffect(() => {
     const side = sideRef.current;
     const wrap = wrapRef.current;
-    if (!focused || !side || !wrap) return;
+    if (!focused || !wrap) return;
+    if (!side) { wrap.style.setProperty("--dp-nav-height", "0px"); return; }
     const measure = () => wrap.style.setProperty("--dp-nav-height", `${side.getBoundingClientRect().height}px`);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(side);
     return () => observer.disconnect();
-  }, [focused]);
+  }, [focused, sideOpen, menuSlot]);
+  const inBar = focused && !!menuSlot;
+  useEffect(() => {
+    if (!onMenuPin) return;
+    onMenuPin(inBar && sideOpen && window.matchMedia("(max-width: 899px)").matches);
+    return () => onMenuPin(false);
+  }, [inBar, sideOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // On phones the tabs panel starts tucked away so the page opens on the writing.
   useEffect(() => {
     if (focused && window.matchMedia("(max-width: 899px)").matches) setSideOpen(false);
@@ -252,7 +274,30 @@ export function DocPages({
     >
       <style>{CSS}</style>
 
-      {focused && (
+      {inBar && menuSlot && createPortal(
+        <button
+          type="button"
+          className={`dp-peek dp-barmenu${sideOpen ? " on" : ""}${displayPages.length > 1 ? "" : " solo"}`}
+          aria-label={sideOpen ? "Hide tabs panel" : "Show tabs panel"}
+          aria-expanded={sideOpen}
+          title={displayPages.length > 1 ? `${active.title} · ${displayPages.length} tabs` : "Tabs and outline"}
+          onClick={() => setSideOpen((v) => !v)}
+        >
+          <span className="ic" aria-hidden="true">≡</span>
+          {displayPages.length > 1 && (
+            <>
+              <span className="nm">{active.title}</span>
+              <span className="ct">· {displayPages.length} tabs</span>
+              <span className="ct" aria-hidden="true">▾</span>
+            </>
+          )}
+        </button>,
+        menuSlot,
+      )}
+      {inBar && sideOpen && (
+        <aside ref={sideRef} className="dp-side">{tree}</aside>
+      )}
+      {focused && !inBar && (
         <aside ref={sideRef} className={`dp-side${sideOpen ? "" : " closed"}`}>
           <button type="button" className="dp-collapse" aria-label={sideOpen ? "Hide tabs panel" : "Show tabs panel"} onClick={() => setSideOpen((v) => !v)} style={{ marginBottom: sideOpen ? 8 : 0 }}>{sideOpen ? "⇤" : "☰"}</button>
           {sideOpen && tree}

@@ -322,3 +322,7 @@ html[data-mode="night"] .ws-editor-content mark span[style*="color"] { color: #1
 :is(.ws-note-title, .nt-panel-title-input, .de-title-input)::placeholder { font-family: var(--font-body); }
 /* All-caps eyebrows are heading text, tracked out. */
 .eyebrow { font-family: var(--font-heading); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground); }
+
+/* Focus overlay open: nothing of the page behind may show, even under the status bar. */
+html.cc-focus-open .app-shell { visibility: hidden; }
+html.cc-focus-open .app-shell :is(.ws-root.is-full, [role="dialog"], [aria-modal="true"]) { visibility: visible; }

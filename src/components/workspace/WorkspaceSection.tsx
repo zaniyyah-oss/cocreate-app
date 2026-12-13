@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { WorkspaceEditor } from "./WorkspaceEditor";
 import { DocPages } from "./DocPages";
+import { FocusBar } from "@/components/FocusBar";
 import { ExpandIcon } from "./ExpandIcon";
 import { useStored } from "./DocAnnotations";
 import { TagMultiSelect } from "@/components/TagMultiSelect";
@@ -156,12 +157,9 @@ const CSS = `
 .ws-root.is-full{padding:0;}
 .ws-root.is-full > .ws-note-body{max-width:none !important;width:100% !important;margin:0 !important;}
 .ws-root.is-full .ws-head,.ws-root.is-full .ws-recent,.ws-root.is-full .ws-notetabs,.ws-root.is-full .ws-opencount,.ws-root.is-full .ws-studyhead,.ws-root.is-full .ws-note-actions,.ws-root.is-full .ws-library,.ws-root.is-full .ws-library-strip{display:none !important;}
-.ws-homebar{padding:calc(12px + env(safe-area-inset-top,0px)) 14px 4px;}
-.ws-home-pill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
-.ws-home-pill:hover{background:var(--muted);}
-.ws-home-pill:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.ws-root.is-full{--fb-bg:var(--card);}
 .ws-root.is-full .ws-props{border-bottom:none;padding:0;margin:0 0 18px;}
-.ws-root.is-full .ws-toolbar{position:sticky;top:12px;z-index:60;width:fit-content;max-width:100%;margin:0 auto 22px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 20px rgba(24,26,77,0.10);padding:4px 8px;}
+.ws-root.is-full .ws-toolbar{position:sticky;top:calc(var(--fb-off,0px) + 12px);transition:top 180ms ease;z-index:60;width:fit-content;max-width:100%;margin:0 auto 22px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 20px rgba(24,26,77,0.10);padding:4px 8px;}
 .bt-pop{z-index:500 !important;}
 .ws-focus-btn{background:transparent;border:1px solid var(--border);color:var(--foreground);font-family:var(--font-body);font-weight:600;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
 .ws-focus-btn:hover{background:var(--primary);color:#fff;border-color:var(--foreground);}
@@ -1351,13 +1349,22 @@ function NoteBody({
     </>
   );
 
+  const [barSlot, setBarSlot] = useState<HTMLElement | null>(null);
+  const [barPinned, setBarPinned] = useState(false);
+  // While focus is open nothing of the page behind may show (status-bar strip included).
+  useEffect(() => {
+    if (!isFocused) return;
+    document.documentElement.classList.add("cc-focus-open");
+    return () => document.documentElement.classList.remove("cc-focus-open");
+  }, [isFocused]);
+
   return (
     <div className="ws-note-body" ref={bodyRef}>
       {isFocused && onToggleFocus && (
-        <div className="ws-homebar">
+        <FocusBar slotRef={setBarSlot} pinned={barPinned} home={
           <button
             type="button"
-            className="ws-home-pill"
+            className="fb-home"
             onClick={async () => {
               await flushSave();
               onToggleFocus();
@@ -1367,7 +1374,7 @@ function NoteBody({
           >
             <span aria-hidden="true">←</span> Home
           </button>
-        </div>
+        } />
       )}
       {studiesMode && (
         <div className="ws-studyhead">
@@ -1384,6 +1391,8 @@ function NoteBody({
       <DocPages
         header={docHeader}
         focused={isFocused}
+        menuSlot={isFocused && onToggleFocus ? barSlot : undefined}
+        onMenuPin={setBarPinned}
         item={item as any}
         userId={userId}
         onTextChange={noteStudyEdit}

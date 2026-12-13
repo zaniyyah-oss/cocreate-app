@@ -9,6 +9,7 @@ import { RichTextField } from "@/components/RichTextField";
 type Template = Database["public"]["Tables"]["devotional_templates"]["Row"];
 type Topic = Database["public"]["Tables"]["topics"]["Row"];
 
+import { FocusBar } from "@/components/FocusBar";
 export const Route = createFileRoute("/devotionals/focus/$id")({
   component: FocusPage,
   head: () => ({
@@ -27,11 +28,9 @@ const topicColor = (k?: string | null) => (k && TOPIC_COLORS[k]) || "#0F4A42";
 const CSS = `
 .fp-root *{box-sizing:border-box;}
 .fp-root{min-height:100vh;background:var(--background);font-family:var(--font-body);color:var(--foreground);-webkit-font-smoothing:antialiased;}
-.fp-shell{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 72px;}
-.fp-home{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:13.5px;font-weight:700;text-decoration:none;}
-.fp-home:hover{background:var(--muted);}
-.fp-home:focus-visible,.fp-chip:focus-visible,.fp-daybtn:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.fp-eyebrow{font-family:var(--font-heading);display:flex;align-items:center;gap:8px;margin:28px 0 10px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
+.fp-shell{max-width:720px;margin:0 auto;padding:0 20px 72px;}
+.fp-chip:focus-visible,.fp-daybtn:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.fp-eyebrow{font-family:var(--font-heading);display:flex;align-items:center;gap:8px;margin:10px 0 10px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .fp-eyebrow .dot{width:8px;height:8px;border-radius:99px;flex-shrink:0;}
 .fp-title{font-family:var(--font-heading);font-size:32px;font-weight:800;color:var(--foreground);letter-spacing:-0.02em;line-height:1.15;margin:0;}
 .fp-stroke{display:block;width:120px;height:10px;margin:10px 0 0;color:var(--underline);}
@@ -260,11 +259,11 @@ function FocusPage() {
   return (
     <div className="fp-root">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <FocusBar maxWidth={680} home={<Link to="/devotionals" className="fb-home"><span aria-hidden="true">←</span> Home</Link>} />
       <div className="fp-shell">
-        <Link to="/devotionals" className="fp-home"><span aria-hidden="true">←</span> Home</Link>
 
         {templateQ.isLoading ? (
-          <div style={{ height: 200, marginTop: 28, background: "var(--card)", borderRadius: 14 }} />
+          <div style={{ height: 200, marginTop: 10, background: "var(--card)", borderRadius: 14 }} />
         ) : !t ? (
           <div style={{ textAlign: "center", padding: 40 }}>Devotional not found.</div>
         ) : (
