@@ -428,6 +428,15 @@ ${TodoStatusSelectStyles}
 
 
 /* View switcher */
+.de-daybanner{background:var(--accent);color:var(--accent-foreground);font-family:var(--font-body);font-weight:700;font-size:13px;padding:12px 18px;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.de-db-text .sm{display:none;}
+.de-db-jump{background:var(--primary);color:#fff;border:none;border-radius:999px;padding:6px 14px;font-family:var(--font-body);font-weight:700;font-size:12px;cursor:pointer;flex:none;white-space:nowrap;}
+@media (max-width:899px){
+  .de-daybanner{flex-wrap:nowrap;border-radius:999px;padding:6px 6px 6px 14px;gap:8px;font-size:12.5px;margin-bottom:12px;}
+  .de-db-text{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .de-db-text .lg{display:none;}
+  .de-db-text .sm{display:inline;}
+}
 .de-viewtabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;}
 .de-viewtabs button{border:none;background:none;font-family:var(--font-body);font-weight:600;font-size:12.5px;color:var(--foreground);opacity:0.55;cursor:pointer;padding:7px 15px;border-radius:999px;}
 .de-viewtabs button.active{opacity:1;background:var(--primary);color:var(--primary-foreground);}
@@ -601,6 +610,7 @@ function EntryPage() {
     navigate({ to: "/devotionals/$id", params: { id }, search: { date: iso } as any, replace: true });
   };
   const [workspaceMode, setWorkspaceMode] = useState<"entry" | "day">("entry");
+  const [dayAddSlot, setDayAddSlot] = useState<HTMLSpanElement | null>(null);
 
   const [focusSection, setFocusSection] = useState<string | null>(null);
   const [openTodoId, setOpenTodoId] = useState<string | null>(null);
@@ -1437,45 +1447,17 @@ function EntryPage() {
           <>
             {search.view === "today" && selectedDate !== todayISO() && (() => {
               const isFutureDate = selectedDate > todayISO();
+              const shortDate = new Date(selectedDate + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
               return (
-                <div
-                  style={{
-                    background: "var(--accent)",
-                    color: "var(--accent-foreground)",
-                    fontFamily: "var(--font-body)",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    padding: "12px 18px",
-                    borderRadius: 10,
-                    marginBottom: 16,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <span>
-                    {isFutureDate ? "📅 You're planning ahead — " : "⏳ You're viewing a past day — "}
-                    {formatDate(selectedDate)}
+                <div className="de-daybanner">
+                  <span className="de-db-text">
+                    <span className="lg">
+                      {isFutureDate ? "📅 You're planning ahead — " : "⏳ You're viewing a past day — "}
+                      {formatDate(selectedDate)}
+                    </span>
+                    <span className="sm">{isFutureDate ? "📅 Upcoming day · " : "⏳ Past day · "}{shortDate}</span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => goToDate(todayISO())}
-                    style={{
-                      background: "var(--primary)",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: 999,
-                      padding: "6px 14px",
-                      fontFamily: "var(--font-body)",
-                      fontWeight: 700,
-                      fontSize: 12,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Jump to today
-                  </button>
+                  <button type="button" className="de-db-jump" onClick={() => goToDate(todayISO())}>Jump to today</button>
                 </div>
               );
             })()}
@@ -1527,6 +1509,7 @@ function EntryPage() {
 
               {/* Compact ‹ Today › stepper for Entry view. Day view has its own arrows. */}
               <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                {workspaceMode === "day" && <span ref={setDayAddSlot} />}
                 {workspaceMode !== "day" && (
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <button
@@ -1568,6 +1551,8 @@ function EntryPage() {
                 initialDate={selectedDate}
                 defaultTemplateId={id}
                 onDateChange={(iso) => goToDate(iso)}
+                embedded
+                addSlot={dayAddSlot}
               />
             ) : (
               <>

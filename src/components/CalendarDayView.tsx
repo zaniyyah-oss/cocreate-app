@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -121,9 +122,13 @@ type Props = {
   defaultTemplateId?: string | null;
   showTopTabs?: boolean;
   onDateChange?: (iso: string) => void;
+  /** Inside the Workspace page: on phones the page header already carries the date and all-day card. */
+  embedded?: boolean;
+  /** Where the phone "+ Add" button goes when embedded (the Entry/Day row). */
+  addSlot?: HTMLElement | null;
 };
 
-export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDateChange }: Props) {
+export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDateChange, embedded, addSlot }: Props) {
   const qc = useQueryClient();
   const [selected, setSelected] = useState<Date>(() => {
     if (initialDate) return new Date(initialDate + "T00:00:00");
@@ -195,7 +200,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
     queryFn: async () => {
       const { data, error } = await supabase
         .from("user_events" as any)
-        .select("id,event_date,event_type,title,color,notes,item_type,start_time,end_time")
+        .select("id,event_date,event_type,title,color,notes,item_type,start_time,end_time,hide_from_workspace")
         .eq("user_id", userId!)
         .gte("event_date", weekStartISO)
         .lte("event_date", weekEndISO);
@@ -370,7 +375,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
   };
 
   return (
-    <div className="cald-layout">
+    <div className={"cald-layout" + (embedded ? " cald-emb" : "")}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       <aside className="cald-side">
@@ -454,7 +459,13 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
         </div>
         <div className="cald-sub">Set aside time, then come back to the workspace to be present in it.</div>
 
+        {embedded && addSlot && createPortal(
+          <button type="button" className="cald-addbtn cald-addbtn-mobile" onClick={() => openAdd("event")}>+ Add</button>,
+          addSlot,
+        )}
+
         <div className="cald-strip">
+          {embedded && <button type="button" className="cald-wk" aria-label="Previous week" onClick={() => stepDay(-7)}>‹</button>}
           {weekDays.map(d => {
             const iso = isoDate(d);
             const sel = iso === selectedISO;
@@ -467,6 +478,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
               </button>
             );
           })}
+          {embedded && <button type="button" className="cald-wk" aria-label="Next week" onClick={() => stepDay(7)}>›</button>}
         </div>
 
         <PlanDayBanner userId={userId} dateISO={selectedISO} />
@@ -536,6 +548,8 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
             );
           };
 
+          // All-day events the Workspace header card already lists (embedded phone view hides these here).
+          const inHeaderCard = (ev: UserEvent) => (ev.item_type ?? "event") === "event" && !ev.hide_from_workspace;
           const renderUntimed = (ev: UserEvent) => {
             const light = LIGHT_BG.has((ev.color || "").toUpperCase());
             const tint = light ? hexToRgba(ev.color, 0.28) : hexToRgba(ev.color, 0.16);
@@ -545,7 +559,7 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
                 key={ev.id}
                 type="button"
                 onClick={(e) => { e.stopPropagation(); openEventEditor(ev); }}
-                className="cald-event"
+                className={"cald-event" + (inHeaderCard(ev) ? " dup" : "")}
                 style={{ background: tint, borderColor: ev.color }}
               >
                 <div className="swatch-bar" style={{ background: ev.color }} />
@@ -575,8 +589,11 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
           return (
             <>
               {untimed.length > 0 && (
-                <div className="cald-untimed" style={{ marginTop: 0, marginBottom: 12 }}>
-                  <div className="cald-items-label">Anytime today</div>
+                <div className={"cald-untimed" + (untimed.every(inHeaderCard) ? " all-dup" : "")} style={{ marginTop: 0, marginBottom: 12 }}>
+                  <div className="cald-items-label">
+                    <span className="l-all">Anytime today</span>
+                    <span className="l-rest">{untimed.filter(e => !inHeaderCard(e)).every(e => e.item_type === "focus") ? "Focus items" : "Also today"}</span>
+                  </div>
                   {untimed.map(renderUntimed)}
                 </div>
               )}
@@ -761,6 +778,15 @@ const CSS = `
 .cald-event .ev-notes{font-size:12px;color:var(--foreground);opacity:0.65;margin-top:2px;overflow-wrap:anywhere;}
 .cald-empty{padding:22px 8px;text-align:center;color:var(--muted-foreground);font-size:13px;}
 .cald-empty strong{display:block;color:var(--foreground);font-size:14px;font-weight:800;margin-bottom:4px;}
+.cald-wk,.cald-items-label .l-rest{display:none;}
+/* Phone Day view inside the Workspace: the page header owns the date and the all-day card. */
+@media (max-width:899px){
+  .cald-emb .cald-head,.cald-emb .cald-sub,.cald-emb .cald-devbanner,.cald-emb .cald-event.dup,.cald-emb .cald-untimed.all-dup,.cald-emb .cald-items-label .l-all{display:none;}
+  .cald-emb .cald-items-label .l-rest{display:inline;}
+  .cald-emb .cald-strip{align-items:center;gap:2px;margin-top:0;}
+  .cald-emb .cald-wk{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:40px;border:none;background:transparent;color:var(--muted-foreground);font-family:var(--font-body);font-size:18px;font-weight:700;line-height:1;cursor:pointer;border-radius:10px;padding:0;}
+  .cald-emb .cald-wk:hover{color:var(--foreground);}
+}
 
 @media (min-width:820px){
   .cald-layout{grid-template-columns:260px 1fr;gap:36px;}
