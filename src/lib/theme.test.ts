@@ -74,6 +74,12 @@ describe.each(Object.keys(modes))("Default skin · %s passes WCAG AA", (mode) =>
       expect(contrast(hex(t["--foreground"]!), over(t["--highlight"]!, hex(t[surface]!)))).toBeGreaterThanOrEqual(4.5);
     }
   });
+  it("Pray ink reads on olive and on the Covered pill", () => {
+    const olive = hex(t["--sec-pray"]!);
+    expect(contrast(hex(t["--accent-foreground"]!), olive)).toBeGreaterThanOrEqual(4.5);
+    const pill = over(`rgba(${olive.join(",")},0.4)`, hex(t["--card"]!));
+    expect(contrast(hex(t["--soft-hero-foreground"]!), pill)).toBeGreaterThanOrEqual(4.5);
+  });
   it("the active bottom-bar icon stands out", () => {
     const bg = t["--nav-active-bg"]!.startsWith("var") ? over(t["--highlight"]!, hex(t["--card"]!)) : over(t["--nav-active-bg"]!, hex(t["--card"]!));
     const fg = t["--nav-active-fg"]!.startsWith("var") ? t["--foreground"]! : t["--nav-active-fg"]!;

@@ -24,6 +24,8 @@ import { RichTextField, stripHtml } from "@/components/RichTextField";
 import type { Editor } from "@tiptap/react";
 import { ReadStudyLog } from "@/components/workspace/ReadStudyLog";
 import { TodoChecklist } from "@/components/workspace/TodoChecklist";
+import { PrayerList } from "@/components/workspace/PrayerList";
+import { normalizePrayers, type PrayerItem } from "@/lib/prayer-list";
 import { syncFocusTodo, removeFocusTodo } from "@/lib/focus-tasks";
 import { resolveDayEntry } from "@/lib/day-entry";
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
@@ -246,8 +248,8 @@ const CSS = `
 .de-badge{display:inline-block;font-weight:600;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;color:var(--primary-foreground);margin-bottom:12px;font-family:var(--font-heading);}
 .de-badge.where{background:var(--primary);}
 .de-badge.read{background:var(--accent);color:var(--accent-foreground);margin-bottom:6px;}
-.de-badge.pray{background:#E990A2;color:var(--accent-foreground);margin-bottom:6px;}
-.de-badge.todo{background:#8A96E0;color:var(--accent-foreground);margin-bottom:6px;}
+.de-badge.pray{background:var(--sec-pray);color:var(--accent-foreground);margin-bottom:6px;}
+.de-badge.todo{background:var(--sec-todo);color:var(--accent-foreground);margin-bottom:6px;}
 
 .de-prompt{font-size:14px;line-height:1.5;color:var(--foreground);opacity:0.7;margin:0 0 10px;font-weight:400;max-width:520px;}
 .de-textarea{width:100%;border:none;border-bottom:1px solid var(--border);background:transparent;font-family:var(--font-body);font-size:14px;color:var(--foreground);line-height:1.5;min-height:38px;resize:vertical;outline:none;padding:0 0 9px;transition:border-color .15s ease;}
@@ -532,6 +534,7 @@ type SaveField =
   | "pray_text"
   | "todo_text"
   | "todo_items"
+  | "pray_items"
   | "entry_title"
   | "entry_subtitle"
   | "book_of_bible"
@@ -592,7 +595,7 @@ function EntryPage() {
     void flushRef.current();
     hydratedRef.current = "";
     dayHydratedRef.current = "";
-    setWhereText(""); setPrayText(""); setTodoText(""); setTodoItems([]);
+    setWhereText(""); setPrayText(""); setTodoText(""); setTodoItems([]); setPrayItems([]);
     setEntryTitle(""); setEntrySubtitle("");
     setSelectedDate(iso);
     navigate({ to: "/devotionals/$id", params: { id }, search: { date: iso } as any, replace: true });
@@ -813,6 +816,7 @@ function EntryPage() {
   const [prayText, setPrayText] = useState("");
   const [todoText, setTodoText] = useState("");
   const [todoItems, setTodoItems] = useState<TodoItem[]>([]);
+  const [prayItems, setPrayItems] = useState<PrayerItem[]>([]);
 
   // Recurring tasks appear in the day's to-do list as virtual rows — they are
   // never written into todo_items, so they can't roll over or duplicate.
@@ -1045,6 +1049,7 @@ function EntryPage() {
     // were written so future days stay clear for planning.
     const own = Array.isArray(e?.todo_items) ? (e!.todo_items as TodoItem[]) : [];
     setTodoItems(own);
+    setPrayItems(normalizePrayers((e as any)?.pray_items));
   }, [selectedDate, dayFieldsEntry?.id, templateQ.data?.id, (pastQ.data ?? []).length, saveTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Focus items created/checked on the calendar write the linked to-do directly;
@@ -1645,17 +1650,26 @@ function EntryPage() {
                     </div>
                     <div className="de-prompt">What do you want to bring to God today?</div>
                     
-                    <SectionRichEditor
-                      entryKey={`${selectedDate}:${dayLoadVersion}:pray`}
-                      userId={userId ?? ""}
-                      value={prayText}
-                      className={`de-pray-doc${focusSection === "pray" ? " is-focus" : " is-inline"}`}
-                      placeholder="Jot down your prayer points"
-                      emptyAffordance="Jot down your prayer points"
-                      forceOpen={focusSection === "pray"}
-                      onChange={(html) => { setPrayText(html); scheduleSave("pray_text", html); }}
+                    {/* Earlier free-form prayer writing stays editable; new prayers are list rows. */}
+                    {(stripHtml(prayText).trim() || focusSection === "pray") && (
+                      <>
+                        <SectionRichEditor
+                          entryKey={`${selectedDate}:${dayLoadVersion}:pray`}
+                          userId={userId ?? ""}
+                          value={prayText}
+                          className={`de-pray-doc${focusSection === "pray" ? " is-focus" : " is-inline"}`}
+                          placeholder="Jot down your prayer points"
+                          forceOpen={focusSection === "pray"}
+                          onChange={(html) => { setPrayText(html); scheduleSave("pray_text", html); }}
+                        />
+                        {statusRow("pray_text")}
+                      </>
+                    )}
+                    <PrayerList
+                      items={prayItems}
+                      date={selectedDate}
+                      onChange={(next) => { setPrayItems(next); scheduleSave("pray_items", next); }}
                     />
-                    {statusRow("pray_text")}
                   </div>
 
                   {/* To-Do */}
@@ -1913,6 +1927,7 @@ function HistoryView({ userId, templateId, range }: { userId: string; templateId
     // Mood dot: amber if there's any written content, lime if entry exists but empty, none otherwise.
     const hasText = dayEntries.some(e =>
       [e.where_text, e.reflect_text, e.scripture_text, e.pray_text, e.todo_text, e.apply_text, e.entry_title, e.entry_subtitle].some(v => (v ?? "").toString().trim().length > 0)
+      || (Array.isArray((e as any).pray_items) && (e as any).pray_items.length > 0)
     );
     const mood = dayEntries.length === 0 ? null : hasText ? "#FFAE00" : "#DCE07A";
     const title = representative?.entry_title?.trim()
@@ -2103,7 +2118,7 @@ function useDevoContentDates(userId: string | null, startISO: string, endISO: st
     queryFn: async () => {
       const [entriesRes, wsRes] = await Promise.all([
         supabase.from("devotional_entries")
-          .select("entry_date, where_text, reflect_text, scripture_text, pray_text, todo_text")
+          .select("entry_date, where_text, reflect_text, scripture_text, pray_text, todo_text, pray_items")
           .eq("user_id", userId!)
           .gte("entry_date", startISO).lte("entry_date", endISO),
         supabase.from("workspace_items" as any)
@@ -2116,7 +2131,7 @@ function useDevoContentDates(userId: string | null, startISO: string, endISO: st
       const nonEmpty = (v: unknown) => typeof v === "string" && v.trim().length > 0;
       for (const e of (entriesRes.data ?? []) as any[]) {
         const where = nonEmpty(e.where_text) || nonEmpty(e.reflect_text);
-        if (where || nonEmpty(e.scripture_text) || nonEmpty(e.pray_text) || nonEmpty(e.todo_text)) {
+        if (where || nonEmpty(e.scripture_text) || nonEmpty(e.pray_text) || nonEmpty(e.todo_text) || (Array.isArray(e.pray_items) && e.pray_items.length > 0)) {
           dates.add(e.entry_date);
         }
       }

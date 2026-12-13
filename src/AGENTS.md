@@ -8,3 +8,4 @@
 
 - Signed-in typography uses `--font-body` (Poppins) for body and controls and `--font-heading` (Plus Jakarta Sans) only for titles, h1–h3 and section/eyebrow labels; retain existing sizes/weights and exclude public content and Studio so their typography stays independent.
 - Browser icons in the root head use transparent artwork; manifest and Apple touch icons use square opaque artwork, with a matching favicon.ico fallback so clients never pick a stale mark.
+- Prayer points live in `devotional_entries.pray_items` (JSON like `todo_items`) and save via `scheduleSave`; rules in `src/lib/prayer-list.ts`, UI in `PrayerList.tsx` + shared `GhostRow.tsx`. Legacy `pray_text` is never converted, and "does this day have content" checks must count `pray_items` (`dayHasContent`, `src/lib/study-delete.ts`) so a prayer-only day is never deleted.

@@ -1,0 +1,2 @@
+ALTER TABLE public.devotional_entries ADD COLUMN IF NOT EXISTS pray_items jsonb NOT NULL DEFAULT '[]'::jsonb;
+COMMENT ON COLUMN public.devotional_entries.pray_items IS 'Prayer points for the day: [{id, text, done, notes, added_on}], stored like todo_items.';

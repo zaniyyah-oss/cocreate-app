@@ -993,6 +993,7 @@ export type Database = {
           entry_title: string | null
           further_reading_text: string | null
           id: string
+          pray_items: NonNullable<Json>
           pray_text: string | null
           reflect_text: string | null
           scripture_reference: string | null
@@ -1018,6 +1019,7 @@ export type Database = {
           entry_title?: string | null
           further_reading_text?: string | null
           id?: string
+          pray_items?: NonNullable<Json>
           pray_text?: string | null
           reflect_text?: string | null
           scripture_reference?: string | null
@@ -1042,6 +1044,7 @@ export type Database = {
           entry_title?: string | null
           further_reading_text?: string | null
           id?: string
+          pray_items?: NonNullable<Json>
           pray_text?: string | null
           reflect_text?: string | null
           scripture_reference?: string | null

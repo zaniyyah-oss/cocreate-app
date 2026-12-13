@@ -176,6 +176,13 @@
       "when": 1797108990397,
       "tag": "0024_profile_theme",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797123125575,
+      "tag": "0025_add_pray_items_to_devotional_entries",
+      "breakpoints": true
     }
   ]
 }

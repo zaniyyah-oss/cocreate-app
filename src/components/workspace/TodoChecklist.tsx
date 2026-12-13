@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RichTextField } from "@/components/RichTextField";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
+import { GhostRow } from "@/components/workspace/GhostRow";
+import { ghostText } from "@/lib/prayer-list";
 
 export type ChecklistItem = {
   id: string;
@@ -18,7 +20,7 @@ const CSS = `
 .tdc-list{display:flex;flex-direction:column;gap:2px;margin-top:4px;}
 .tdc-row{display:flex;align-items:flex-start;gap:10px;padding:6px 2px;border-radius:8px;}
 .tdc-row:hover{background:color-mix(in srgb, var(--foreground) 3%, transparent);}
-.tdc-check{flex-shrink:0;width:18px;height:18px;margin-top:2px;accent-color:var(--foreground);cursor:pointer;}
+.tdc-check{flex-shrink:0;width:18px;height:18px;margin-top:2px;accent-color:var(--sec-todo);cursor:pointer;}
 .tdc-text{flex:1;min-width:0;border:none;background:transparent;font-family:var(--font-body);font-size:14px;color:var(--foreground);line-height:1.45;outline:none;padding:0;resize:none;overflow:hidden;}
 .tdc-row.selected{background:color-mix(in srgb, #F3F6DC var(--pastel-mix), var(--card));}
 .tdc-textbtn{text-align:left;cursor:pointer;}
@@ -106,16 +108,9 @@ export function TodoChecklist({
   onMove: (idx: number, date: string) => void;
   onGoToDate: (date: string) => void;
 }) {
-  const [draft, setDraft] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const openIdx = items.findIndex((i) => i.id === openId);
   const open = openIdx >= 0 ? items[openIdx] : null;
-
-  const commitDraft = () => {
-    if (!draft.trim()) return;
-    onAdd(draft.trim());
-    setDraft("");
-  };
 
   return (
     <div className="tdc">
@@ -124,15 +119,7 @@ export function TodoChecklist({
         {items.map((it, idx) => (
           <ChecklistRow key={it.id} item={it} readOnlyText={!!it.recurring_id} onUpdate={(p) => onUpdate(idx, p)} onMore={() => setOpenId(it.id)} />
         ))}
-        <div className="tdc-add">
-          <input
-            placeholder="Add a to-do"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitDraft(); } }}
-            onBlur={commitDraft}
-          />
-        </div>
+        <GhostRow label={ghostText("todo", selectedDate, items.length)} ariaLabel="Add a to-do" onAdd={onAdd} />
       </div>
 
       {open && (

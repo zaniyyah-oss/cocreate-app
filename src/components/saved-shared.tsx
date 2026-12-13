@@ -454,7 +454,7 @@ const entryPreviewLine = (e: AbideEntry) => {
 };
 
 const hasContent = (e: AbideEntry) => {
-  return !!(e.entry_title || e.entry_subtitle || e.where_text || e.reflect_text || e.pray_text || e.apply_text || (Array.isArray(e.todo_items) && (e.todo_items as unknown[]).length > 0));
+  return !!(e.entry_title || e.entry_subtitle || e.where_text || e.reflect_text || e.pray_text || e.apply_text || (Array.isArray(e.todo_items) && (e.todo_items as unknown[]).length > 0) || (Array.isArray((e as any).pray_items) && (e as any).pray_items.length > 0));
 };
 
 export function DevotionalHistorySection({
