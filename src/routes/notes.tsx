@@ -333,7 +333,7 @@ function NotesLibrary({ userId }: { userId: string }) {
 
   const [openId, setOpenId] = useState<string | null>(null);
 
-  // Auto-open the requested doc (deep link) or the newest doc on first load.
+  // Auto-open the requested doc (deep link) on first load.
   const { doc: docParam } = Route.useSearch();
   const bootstrappedRef = useRef(false);
   useEffect(() => {
@@ -341,8 +341,8 @@ function NotesLibrary({ userId }: { userId: string }) {
     if (!docsQ.isSuccess) return;
     if (docs.length === 0) { bootstrappedRef.current = true; return; }
     bootstrappedRef.current = true;
+    // Only a deep link opens a note; otherwise Notes lands on the list.
     if (docParam && docs.some((d) => d.id === docParam)) setOpenId(docParam);
-    else if (typeof window !== "undefined" && window.innerWidth > 900) setOpenId(docs[0].id);
   }, [docsQ.isSuccess, docs]);
 
   const openDoc = (id: string) => {
