@@ -13,20 +13,22 @@ declare module "@tiptap/core" {
 const MAX = 6;
 const STEP = 24; // px per indent level
 
-/** Move a quote's border with its text; other blocks indent their content. */
+/** Move quotes and checklists as units, preserving their internal spacing. */
 export function indentHTMLAttributes(type: string, value: unknown) {
   const parsed = Number(value);
   const lvl = Number.isFinite(parsed) ? Math.max(0, Math.min(MAX, Math.floor(parsed))) : 0;
   if (!lvl) return {};
-  const property = type === "blockquote" ? "margin-left" : "padding-left";
+  const property = type === "blockquote" || type === "taskList" ? "margin-left" : "padding-left";
   return { "data-indent": String(lvl), style: `${property}:${lvl * STEP}px;` };
 }
 
 export const Indent = Extension.create({
   name: "indent",
+  // Run the shared list handling before TaskItem's nesting-only Tab shortcut.
+  priority: 110,
 
   addOptions() {
-    return { types: ["paragraph", "heading", "blockquote", "callout", "bulletList", "orderedList", "toggleBlock"] as string[] };
+    return { types: ["paragraph", "heading", "blockquote", "callout", "bulletList", "orderedList", "taskList", "toggleBlock"] as string[] };
   },
 
   addGlobalAttributes() {
@@ -161,6 +163,9 @@ function backspaceInList(editor: any) {
   const { items } = listInfo(editor);
   const list = $f.node(d - 1);
   const isFirst = $f.index(d - 1) === 0;
+  if (item.type.name === "taskItem" && isFirst && items === 1 && Number(list.attrs.indent) > 0) {
+    return outdentSmart(editor);
+  }
   if ($f.parent.content.size === 0 && item.childCount === 1 && (!isFirst || items > 1)) {
     const from = $f.before(d);
     const tr = state.tr.delete(from, $f.after(d));
