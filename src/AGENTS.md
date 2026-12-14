@@ -18,3 +18,4 @@
 - Checklist indentation uses the shared Indent extension before TaskItem shortcuts: first items move the taskList wrapper, later items nest, so toolbar and keyboard behavior agree without indenting text separately.
 - Pinned bars (`.de-tabs`, `.app-bottomnav`, `.app-topbar`) drop below the dialog layer while `body[data-scroll-locked]` is set (rule in `src/styles.css`), so shadcn dialogs/menus keep their z-50 and are never covered; a new pinned bar joins that selector.
 - Day event lists shown in the Workspace header go through `sortDayEvents` (`src/lib/event-span.ts`): all-day first, then by start time, so creation order never leaks into the view.
+- AppShell's desktop planner rail reads the existing profile and full workspace-items query caches; pinned shortcuts use Notes doc / Read open links, and account actions live in its footer menu. Keep these changes desktop-only so phone navigation and public shells remain independent.

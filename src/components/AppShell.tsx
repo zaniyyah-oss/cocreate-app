@@ -1,11 +1,11 @@
 import { STUDIO_ORIGIN } from "@/lib/studio-host";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { NotificationBell } from "@/components/NotificationBell";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { usePageContent } from "@/lib/page-content";
+import type { WorkspaceItem } from "@/components/workspace/WorkspaceSection";
 
 export type NavKey = "home" | "read" | "explore" | "devotionals" | "calendar" | "saved" | "notes" | "profile" | "library" | "messages";
 
@@ -85,8 +85,32 @@ const SHELL_CSS = `
 }
 
 @media (min-width:1024px){
-  .app-layout{grid-template-columns:var(--side-w,208px) minmax(0,1fr);transition:grid-template-columns .2s ease;}
-  .app-side{display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--border);padding:20px 12px;position:sticky;top:0;height:100vh;overflow:hidden;}
+  .app-layout{grid-template-columns:var(--side-w,256px) minmax(0,1fr);transition:grid-template-columns .2s ease;}
+  .app-side{display:flex;flex-direction:column;background:var(--background);padding:28px 20px 20px;position:sticky;top:0;height:100dvh;overflow:visible;gap:0;}
+  .app-planner{display:flex;flex-direction:column;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:22px;text-decoration:none;color:var(--foreground);}
+  .app-avatar{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-size:21px;font-weight:800;flex-shrink:0;overflow:hidden;}
+  .app-avatar img{width:100%;height:100%;object-fit:cover;}
+  .app-planner strong{font-family:var(--font-heading);font-size:16px;font-weight:800;line-height:1.4;overflow-wrap:anywhere;}
+  .app-planner small{font-size:11px;color:var(--muted-foreground);}
+  .app-side-scroll{min-height:0;overflow-y:auto;flex:1;}
+  .app-side-pins{margin-top:24px;}
+  .app-side-pin{display:flex;align-items:center;gap:10px;padding:9px 12px;text-decoration:none;color:var(--foreground);font-size:11.5px;border-radius:10px;}
+  .app-side-pin:hover{background:var(--muted);}
+  .app-side-pin span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .app-pin-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+  .app-side-pin:nth-of-type(even) .app-pin-dot{background:var(--ring);}
+  .app-side-empty{font-size:11px;color:var(--muted-foreground);padding:8px 14px;}
+  .app-account{position:relative;width:100%;}
+  .app-account summary{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:9px 10px;cursor:pointer;list-style:none;font-size:12px;font-weight:600;}
+  .app-account summary::-webkit-details-marker{display:none;}
+  .app-account .app-avatar{width:32px;height:32px;font-size:13px;}
+  .app-account-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .app-account-panel{position:absolute;bottom:calc(100% + 8px);left:0;width:216px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 24px color-mix(in srgb,var(--foreground) 12%,transparent);z-index:45;}
+  .app-account-panel a,.app-account-panel button{display:block;width:100%;padding:10px;border:none;border-radius:8px;background:transparent;text-align:left;color:var(--foreground);font:500 12px var(--font-body);text-decoration:none;cursor:pointer;}
+  .app-account-panel a:hover,.app-account-panel button:hover{background:var(--muted);}
+  .app-side-brandrow{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;}
+  .app-side-brandrow .app-side-logo{gap:6px;font-size:10px;color:var(--muted-foreground);}
+  .app-side-brandrow .app-side-logo .orb{width:12px;height:12px;}
   .app-side-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 8px;margin-bottom:22px;gap:6px;}
   .app-side-head-actions{display:flex;align-items:center;gap:6px;}
   .app-side-logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0;}
@@ -99,16 +123,16 @@ const SHELL_CSS = `
   .app-side-profile svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .app-side-toggle:hover{background:var(--background);color:var(--foreground);}
   .app-side-toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  .app-side-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-family:var(--font-body);font-size:13.5px;font-weight:500;color:var(--muted-foreground);cursor:pointer;margin-bottom:2px;text-decoration:none;transition:background .15s, color .15s;white-space:nowrap;overflow:hidden;}
+  .app-side-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:11px;font-family:var(--font-body);font-size:13.5px;font-weight:500;color:var(--foreground);cursor:pointer;margin-bottom:4px;text-decoration:none;transition:background .15s, color .15s;white-space:nowrap;overflow:hidden;}
   .app-side-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
   .app-side-item:hover{background:var(--background);color:var(--foreground);}
-  .app-side-item.active{background:var(--nav-active-bg);color:var(--nav-active-fg);font-weight:600;}
+  .app-side-item.active{background:var(--primary);color:var(--primary-foreground);font-weight:600;}
   .app-side-item.is-disabled{cursor:default;opacity:.55;}
   .app-side-item.is-disabled:hover{background:transparent;color:var(--muted-foreground);}
   .app-side-divider{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:10px 10px;}
   .app-side-label{font-family:var(--font-heading);font-size:10px;font-weight:800;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:0.12em;margin:8px 14px 6px;}
   .app-shell.collapsed .app-side-label{display:none;}
-  .app-side-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .app-side-foot{margin-top:auto;padding:18px 0 0;display:flex;flex-direction:column;align-items:stretch;gap:0;}
   .app-topbar{display:none;}
   .app-bottomnav{display:none;}
   .app-main{padding-bottom:60px;}
@@ -119,6 +143,11 @@ const SHELL_CSS = `
   .app-shell.collapsed .app-side-head{flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:0;margin-bottom:18px;}
   .app-shell.collapsed .app-side-logo{justify-content:center;}
   .app-shell.collapsed .app-side-logo .word{display:none;}
+  .app-shell.collapsed .app-planner{padding:0;border:none;background:transparent;align-items:center;}
+  .app-shell.collapsed .app-planner .app-avatar{width:38px;height:38px;font-size:16px;}
+  .app-shell.collapsed .app-planner strong,.app-shell.collapsed .app-planner small,.app-shell.collapsed .app-side-pins,.app-shell.collapsed .app-account-name,.app-shell.collapsed .app-account-chevron,.app-shell.collapsed .app-side-brandrow .brand-name{display:none;}
+  .app-shell.collapsed .app-account summary{justify-content:center;padding:6px 0;}
+  .app-shell.collapsed .app-side-brandrow{flex-direction:column;gap:8px;}
   .app-shell.collapsed .app-side-item{justify-content:center;padding:11px 0;}
   .app-shell.collapsed .app-side-item .lbl{display:none;}
   .app-side-foot-actions{display:flex;align-items:center;gap:8px;}
@@ -163,11 +192,9 @@ function OpenStudioItem({ onClick }: { onClick: () => void }) {
   );
 }
 
-const STORAGE_KEY = "cocreate:sidebar-collapsed";
-
 export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, hideTopbar, hideBottomNav }: { current?: NavKey; children: ReactNode; hideSideWhenSignedOut?: boolean; hideSide?: boolean; /** The page renders its own mobile masthead. */ hideTopbar?: boolean; hideBottomNav?: boolean }) {
   const [userId, setUserId] = useState<string | null>(null);
-  const [collapsed] = useState<boolean>(false);
+  const [collapsed, setCollapsed] = useState<boolean>(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navLabelsQ = usePageContent("site_nav");
   const desktopNav = useMemo(() => buildDesktopNav(navLabelsQ.data ?? {}), [navLabelsQ.data]);
@@ -201,6 +228,27 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
     },
   });
   const isAdmin = !!adminQ.data;
+  const profileQ = useQuery({
+    queryKey: ["profile", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("*").eq("id", userId!).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const itemsQ = useQuery({
+    queryKey: ["workspace-items", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("workspace_items" as any).select("*").eq("user_id", userId!).order("updated_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as WorkspaceItem[];
+    },
+  });
+  const name = profileQ.data?.name?.trim() || "Your";
+  const avatar = <span className="app-avatar">{profileQ.data?.avatar_url ? <img src={profileQ.data.avatar_url} alt="" /> : name.slice(0, 1).toUpperCase()}</span>;
+  const pinned = (itemsQ.data ?? []).filter((item) => item.pinned);
 
   const isActive = (item: { key: NavKey; to: string; matchPaths?: string[] }) => {
     if (current) return item.key === current || (item.key === "library" && (current === "saved" || current === "notes"));
@@ -237,13 +285,13 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
           className="app-side"
           aria-label="Primary"
         >
-          <div className="app-side-head">
-            <Link to={userId ? "/devotionals" : "/"} className="app-side-logo">
-              <img className="orb" src="/site-icon-192.png" alt="" width={34} height={34} /><div className="word">CoCreate</div>
-            </Link>
-            <div className="app-side-head-actions" />
-          </div>
-
+          <Link to={userId ? "/profile" : "/auth"} className="app-planner" title="Your profile">
+            {avatar}
+            <strong>{name === "Your" ? "Your planner" : `${name}’s planner`}</strong>
+            <small>Your space to reflect and create</small>
+          </Link>
+          <div className="app-side-scroll">
+          <nav aria-label="Main pages">
           {desktopNav.map((n) => {
             return (
               <Link
@@ -251,36 +299,40 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
                 to={n.to}
                 search={n.to === "/" ? ({ feed: 1 } as any) : undefined}
                 className={`app-side-item${isActive(n) ? " active" : ""}`}
+                aria-current={isActive(n) ? "page" : undefined}
                 title={collapsed ? n.label : undefined}
               >
                 {n.icon}<span className="lbl">{n.label}</span>
               </Link>
             );
           })}
+          </nav>
+          {userId && <section className="app-side-pins" aria-label="Pinned documents">
+            <div className="app-side-label">Pinned</div>
+            {pinned.map((item) => <Link key={item.id} to={item.kind === "study" ? "/read" : "/notes"} search={item.kind === "study" ? { open: item.id } : { doc: item.id }} className="app-side-pin" title={item.title || "Untitled"}>
+              <span className="app-pin-dot" /><span>{item.title || "Untitled"}</span>
+            </Link>)}
+            {!pinned.length && <div className="app-side-empty">Your pinned documents appear here.</div>}
+          </section>}
+          </div>
           <div className="app-side-foot">
             {userId ? (
-              <>
-                <div className="app-side-foot-actions">
-                  <Link
-                    to="/profile"
-                    className={`app-side-profile${pathname.startsWith("/profile") ? " active" : ""}`}
-                    aria-label="Profile"
-                    title="Profile"
-                  >
-                    {ICON.profile}
-                  </Link>
-                  <NotificationBell />
-                  {isAdmin && (
-                    <a href={studioHref()} target="_blank" rel="noopener" className="app-side-studio" aria-label="Open Studio (new tab)" title="Open Studio">
-                      <svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
-                    </a>
-                  )}
+              <details className="app-account" key={pathname}>
+                <summary aria-label="Account menu">{avatar}<span className="app-account-name">{name === "Your" ? "Account" : name}</span><span className="app-account-chevron">⌄</span></summary>
+                <div className="app-account-panel">
+                  <Link to="/profile">Profile</Link>
+                  <Link to="/notifications">Notifications</Link>
+                  {isAdmin && <a href={studioHref()} target="_blank" rel="noopener">Open Studio</a>}
+                  <button type="button" onClick={signOut}>Sign out</button>
                 </div>
-                <button className="app-signout" onClick={signOut}>Sign out</button>
-              </>
+              </details>
             ) : (
               <Link to="/auth" className="app-signin">Sign in</Link>
             )}
+            <div className="app-side-brandrow">
+              <Link to={userId ? "/devotionals" : "/"} className="app-side-logo"><img className="orb" src="/site-icon-192.png" alt="" width={12} height={12} /><span className="brand-name">CoCreate</span></Link>
+              <button type="button" className="app-side-toggle" aria-label={collapsed ? "Expand side menu" : "Collapse side menu"} aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}><svg viewBox="0 0 24 24"><path d={collapsed ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} /></svg></button>
+            </div>
           </div>
         </aside>
 
