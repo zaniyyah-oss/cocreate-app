@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { usePageContent } from "@/lib/page-content";
 import type { WorkspaceItem } from "@/components/workspace/WorkspaceSection";
+import { useStored } from "@/lib/stored";
 
 export type NavKey = "home" | "read" | "explore" | "devotionals" | "calendar" | "saved" | "notes" | "profile" | "library" | "messages";
 
@@ -87,9 +88,11 @@ const SHELL_CSS = `
 @media (min-width:1024px){
   .app-layout{grid-template-columns:var(--side-w,256px) minmax(0,1fr);transition:grid-template-columns .2s ease;}
   .app-side{display:flex;flex-direction:column;background:var(--background);padding:28px 20px 20px;position:sticky;top:0;height:100dvh;overflow:visible;gap:0;}
-  .app-planner{display:flex;flex-direction:column;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:22px;text-decoration:none;color:var(--foreground);}
+  .app-planner{display:block;position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:22px;text-decoration:none;color:var(--foreground);}
+  .app-planner-signedout{display:flex;flex-direction:column;gap:9px;}
   .app-avatar{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-size:21px;font-weight:800;flex-shrink:0;overflow:hidden;}
   .app-avatar img{width:100%;height:100%;object-fit:cover;}
+  .app-planner-copy{display:flex;flex-direction:column;gap:9px;min-width:0;}
   .app-planner strong{font-family:var(--font-heading);font-size:16px;font-weight:800;line-height:1.4;overflow-wrap:anywhere;}
   .app-planner small{font-size:11px;color:var(--muted-foreground);}
   .app-side-scroll{min-height:0;overflow-y:auto;flex:1;}
@@ -101,14 +104,14 @@ const SHELL_CSS = `
   .app-side-pin:nth-of-type(even) .app-pin-dot{background:var(--ring);}
   .app-side-empty{font-size:11px;color:var(--muted-foreground);padding:8px 14px;}
   .app-account{position:relative;width:100%;}
-  .app-account summary{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:9px 10px;cursor:pointer;list-style:none;font-size:12px;font-weight:600;}
+  .app-account summary{display:flex;flex-direction:column;align-items:flex-start;gap:9px;cursor:pointer;list-style:none;}
   .app-account summary::-webkit-details-marker{display:none;}
-  .app-account .app-avatar{width:32px;height:32px;font-size:13px;}
-  .app-account-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .app-account-panel{position:absolute;bottom:calc(100% + 8px);left:0;width:216px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 24px color-mix(in srgb,var(--foreground) 12%,transparent);z-index:45;}
+  .app-account-chevron{position:absolute;top:12px;right:12px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--muted-foreground);font-size:17px;line-height:1;}
+  .app-account summary:hover .app-account-chevron{background:var(--background);color:var(--foreground);}
+  .app-account-panel{position:absolute;top:calc(100% + 8px);left:0;width:216px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 24px color-mix(in srgb,var(--foreground) 12%,transparent);z-index:45;}
   .app-account-panel a,.app-account-panel button{display:block;width:100%;padding:10px;border:none;border-radius:8px;background:transparent;text-align:left;color:var(--foreground);font:500 12px var(--font-body);text-decoration:none;cursor:pointer;}
   .app-account-panel a:hover,.app-account-panel button:hover{background:var(--muted);}
-  .app-side-brandrow{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;}
+  .app-side-brandrow{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:0;}
   .app-side-brandrow .app-side-logo{gap:6px;font-size:10px;color:var(--muted-foreground);}
   .app-side-brandrow .app-side-logo .orb{width:12px;height:12px;}
   .app-side-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 8px;margin-bottom:22px;gap:6px;}
@@ -132,7 +135,7 @@ const SHELL_CSS = `
   .app-side-divider{height:1px;background:color-mix(in srgb, var(--foreground) 8%, transparent);margin:10px 10px;}
   .app-side-label{font-family:var(--font-heading);font-size:10px;font-weight:800;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:0.12em;margin:8px 14px 6px;}
   .app-shell.collapsed .app-side-label{display:none;}
-  .app-side-foot{margin-top:auto;padding:18px 0 0;display:flex;flex-direction:column;align-items:stretch;gap:0;}
+  .app-side-foot{margin-top:auto;padding:12px 0 0;display:flex;flex-direction:column;align-items:stretch;gap:0;}
   .app-topbar{display:none;}
   .app-bottomnav{display:none;}
   .app-main{padding-bottom:60px;}
@@ -145,9 +148,10 @@ const SHELL_CSS = `
   .app-shell.collapsed .app-side-logo .word{display:none;}
   .app-shell.collapsed .app-planner{padding:0;border:none;background:transparent;align-items:center;}
   .app-shell.collapsed .app-planner .app-avatar{width:38px;height:38px;font-size:16px;}
-  .app-shell.collapsed .app-planner strong,.app-shell.collapsed .app-planner small,.app-shell.collapsed .app-side-pins,.app-shell.collapsed .app-account-name,.app-shell.collapsed .app-account-chevron,.app-shell.collapsed .app-side-brandrow .brand-name{display:none;}
-  .app-shell.collapsed .app-account summary{justify-content:center;padding:6px 0;}
-  .app-shell.collapsed .app-side-brandrow{flex-direction:column;gap:8px;}
+  .app-shell.collapsed .app-planner strong,.app-shell.collapsed .app-planner small,.app-shell.collapsed .app-side-pins,.app-shell.collapsed .app-account-chevron,.app-shell.collapsed .app-side-brandrow .brand-name{display:none;}
+  .app-shell.collapsed .app-account summary{align-items:center;justify-content:center;padding:6px 0;}
+  .app-shell.collapsed .app-planner .app-account-panel{top:0;left:calc(100% + 10px);}
+  .app-shell.collapsed .app-side-brandrow{flex-direction:row;gap:0;}
   .app-shell.collapsed .app-side-item{justify-content:center;padding:11px 0;}
   .app-shell.collapsed .app-side-item .lbl{display:none;}
   .app-side-foot-actions{display:flex;align-items:center;gap:8px;}
@@ -194,7 +198,8 @@ function OpenStudioItem({ onClick }: { onClick: () => void }) {
 
 export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, hideTopbar, hideBottomNav }: { current?: NavKey; children: ReactNode; hideSideWhenSignedOut?: boolean; hideSide?: boolean; /** The page renders its own mobile masthead. */ hideTopbar?: boolean; hideBottomNav?: boolean }) {
   const [userId, setUserId] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [sidebarState, setSidebarState] = useStored<"open" | "closed">("cc-sidebar", "open", ["open", "closed"]);
+  const collapsed = sidebarState === "closed";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navLabelsQ = usePageContent("site_nav");
   const desktopNav = useMemo(() => buildDesktopNav(navLabelsQ.data ?? {}), [navLabelsQ.data]);
@@ -285,11 +290,32 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
           className="app-side"
           aria-label="Primary"
         >
-          <Link to={userId ? "/profile" : "/auth"} className="app-planner" title="Your profile">
-            {avatar}
-            <strong>{name === "Your" ? "Your planner" : `${name}’s planner`}</strong>
-            <small>Your space to reflect and create</small>
-          </Link>
+          {userId ? (
+            <details className="app-planner app-account" key={pathname}>
+              <summary aria-label="Account menu" title="Account menu">
+                {avatar}
+                <span className="app-planner-copy">
+                  <strong>{name === "Your" ? "Your planner" : `${name}’s planner`}</strong>
+                  <small>Your space to reflect and create</small>
+                </span>
+                <span className="app-account-chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div className="app-account-panel">
+                <Link to="/profile">Profile</Link>
+                <Link to="/notifications">Notifications</Link>
+                {isAdmin && <a href={studioHref()} target="_blank" rel="noopener">Open Studio</a>}
+                <button type="button" onClick={signOut}>Sign out</button>
+              </div>
+            </details>
+          ) : (
+            <Link to="/auth" className="app-planner app-planner-signedout" title="Sign in">
+              {avatar}
+              <span className="app-planner-copy">
+                <strong>Your planner</strong>
+                <small>Your space to reflect and create</small>
+              </span>
+            </Link>
+          )}
           <div className="app-side-scroll">
           <nav aria-label="Main pages">
           {desktopNav.map((n) => {
@@ -316,22 +342,9 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
           </section>}
           </div>
           <div className="app-side-foot">
-            {userId ? (
-              <details className="app-account" key={pathname}>
-                <summary aria-label="Account menu">{avatar}<span className="app-account-name">{name === "Your" ? "Account" : name}</span><span className="app-account-chevron">⌄</span></summary>
-                <div className="app-account-panel">
-                  <Link to="/profile">Profile</Link>
-                  <Link to="/notifications">Notifications</Link>
-                  {isAdmin && <a href={studioHref()} target="_blank" rel="noopener">Open Studio</a>}
-                  <button type="button" onClick={signOut}>Sign out</button>
-                </div>
-              </details>
-            ) : (
-              <Link to="/auth" className="app-signin">Sign in</Link>
-            )}
             <div className="app-side-brandrow">
               <Link to={userId ? "/devotionals" : "/"} className="app-side-logo"><img className="orb" src="/site-icon-192.png" alt="" width={12} height={12} /><span className="brand-name">CoCreate</span></Link>
-              <button type="button" className="app-side-toggle" aria-label={collapsed ? "Expand side menu" : "Collapse side menu"} aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}><svg viewBox="0 0 24 24"><path d={collapsed ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} /></svg></button>
+              <button type="button" className="app-side-toggle" aria-label={collapsed ? "Expand side menu" : "Collapse side menu"} aria-expanded={!collapsed} onClick={() => setSidebarState(collapsed ? "open" : "closed")}><svg viewBox="0 0 24 24"><path d={collapsed ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} /></svg></button>
             </div>
           </div>
         </aside>

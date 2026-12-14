@@ -14,6 +14,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useWordStudies, type WordStudy, type WordRef } from "@/lib/word-bank";
 import { WordSheet, WordCardPanel } from "./WordStudy";
 import { ANNO_CIRCLE, annoPluginKey, annotationRanges, type AnnoKind, type AnnoRange } from "./annotation-mark";
+import { useStored } from "@/lib/stored";
+
+export { useStored } from "@/lib/stored";
 
 export type AnnoRow = {
   id: string; user_id: string; workspace_item_id: string; kind: AnnoKind;
@@ -112,26 +115,6 @@ const STYLES = `
 .an-wlink{display:inline-block;background:none;border:none;padding:0;margin-top:6px;font:inherit;font-size:12px;font-weight:700;color:var(--accent-ink);cursor:pointer;}
 .an-wlink:hover{text-decoration:underline;}
 `;
-
-/** A per-device preference; every mounted reader of the same key stays in step. */
-export function useStored<T extends string>(key: string, fallback: T, allowed: readonly T[]) {
-  const [v, setV] = useState<T>(fallback);
-  useEffect(() => {
-    try { const s = localStorage.getItem(key) as T | null; if (s && allowed.includes(s)) setV(s); } catch { /* ignore */ }
-    const onSet = (e: Event) => {
-      const d = (e as CustomEvent<{ key: string; value: T }>).detail;
-      if (d?.key === key && allowed.includes(d.value)) setV(d.value);
-    };
-    window.addEventListener("cc:stored", onSet);
-    return () => window.removeEventListener("cc:stored", onSet);
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (n: T) => {
-    setV(n);
-    try { localStorage.setItem(key, n); } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent("cc:stored", { detail: { key, value: n } }));
-  };
-  return [v, set] as const;
-}
 
 export function AnnotationLayer({
   editor, itemId, userId, otherPageIds, createRef, children,

@@ -121,9 +121,10 @@ function useRecentStudies() {
 
 const RD_CSS = `
         .rd-wrap{
-          max-width:1280px;margin:0 auto;padding:28px 32px 96px;
+          width:100%;max-width:1280px;margin:0;padding:28px 32px 96px;
           font-family:var(--font-body);color:var(--foreground);
         }
+        @media (min-width:1024px){.rd-wrap{padding-left:36px;padding-right:36px;}}
         .rd-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:36px;}
         .rd-tabs{
           display:inline-flex;background:var(--card);border-radius:999px;padding:5px;

@@ -101,7 +101,8 @@ function CalendarPage() {
 
 
 const CAL_CSS = `
-.cal-wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px;font-family:var(--font-body);color:var(--foreground);}
+.cal-wrap{width:100%;max-width:1200px;margin:0;padding:24px 20px 80px;font-family:var(--font-body);color:var(--foreground);}
+@media (min-width:1024px){.cal-wrap{padding-left:36px;padding-right:36px;}}
 .cal-toggle-row{display:flex;justify-content:flex-start;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
 .cal-hol{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--muted-foreground);cursor:pointer;}
 .cal-hol input{accent-color:var(--foreground);width:15px;height:15px;}

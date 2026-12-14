@@ -181,7 +181,7 @@ const CSS = `
 .de-navavatar:hover{background:var(--tint);}
 .de-navavatar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 @media (min-width:820px){.de-navmenu{display:flex;}}
-.de-shell{max-width:1360px;margin:0 auto;padding:28px 36px 120px;}
+.de-shell{width:100%;max-width:1360px;margin:0;padding:28px 36px 120px;}
 .de-shell-inner{padding:0;}
 .de-headcard{background:transparent;padding:0;margin:0 0 4px;border:none;position:relative;}
 .de-headcard-inner{padding:0;}
