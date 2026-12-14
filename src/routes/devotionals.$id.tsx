@@ -183,6 +183,8 @@ const CSS = `
 @media (min-width:820px){.de-navmenu{display:flex;}}
 .de-shell{width:100%;margin:0;padding:28px 44px 120px;box-sizing:border-box;}
 .de-shell-inner{padding:0;}
+.de-desk{width:100%;min-width:0;}
+@media (min-width:900px){.de-desk{max-width:960px;margin-left:auto;margin-right:auto;}}
 .de-headcard{background:transparent;padding:0;margin:0 0 4px;border:none;position:relative;}
 .de-headcard-inner{padding:0;}
 
@@ -1477,6 +1479,7 @@ function EntryPage() {
               ) : null}
             />
 
+            <div className="de-desk">
             {/* View switcher */}
             {/* View switcher: Entry vs Day + Full week link */}
             <div className={"de-viewrow" + (workspaceMode === "day" ? " day" : "")}>
@@ -1710,7 +1713,7 @@ function EntryPage() {
             </div>
             </>
             )}
-
+            </div>
           </>
 
         )}
