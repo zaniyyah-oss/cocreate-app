@@ -1,17 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useBibleBooks } from "@/components/BookTagger";
 import { useAllTopics } from "@/components/TopicPicker";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { WorkspaceSection, type WorkspaceItem } from "@/components/workspace/WorkspaceSection";
-import { createFolder, invalidateFolders, useStudyFolderList } from "@/components/workspace/StudyFolders";
+import {
+  createFolder,
+  invalidateFolders,
+  useStudyFolderList,
+} from "@/components/workspace/StudyFolders";
 import { byManualOrder, saveReorder } from "@/lib/manual-order";
-import { createStudy, logStudyOpen, shortDate } from "@/lib/study-log";
+import { createStudy, logStudyOpen, shortDate, UNTITLED_STUDY } from "@/lib/study-log";
 import { requestAnnoJump } from "@/lib/anno-jump";
 import { LANG_LABEL, useWordRefs, useWordStudies, type WordRef } from "@/lib/word-bank";
 import { WordCard } from "@/components/workspace/WordStudy";
+import { LIBRARY_CSS } from "@/components/library/styles";
+import { recentPicks, notePreview, chapterCounts, bibleSection } from "@/lib/library-layout";
+import { parseScriptureRef } from "@/lib/scripture-ref";
 
 type Study = WorkspaceItem & { topic_ids?: string[] | null };
 type ListView = "folders" | "books" | "topics" | "words";
@@ -24,7 +31,8 @@ const dayOf = (iso: string) => (iso.length === 10 ? iso : localISO(new Date(iso)
 function relDay(iso: string) {
   const d = dayOf(iso);
   const today = localISO();
-  const y = new Date(); y.setDate(y.getDate() - 1);
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
   if (d === today) return "today";
   if (d === localISO(y)) return "yesterday";
   return shortDate(d);
@@ -116,12 +124,34 @@ const CSS = `
 `;
 
 const FolderIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
   </svg>
 );
 const SearchIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-foreground)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="var(--muted-foreground)"
+    strokeWidth="2"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-3.5-3.5" />
+  </svg>
 );
 
 export function StudyLibrary({
@@ -130,7 +160,9 @@ export function StudyLibrary({
   openId,
   openAnno,
   bibleGrid,
+  screen = "home",
 }: {
+  screen?: "home" | "all" | "bible";
   openAnno?: string;
   userId: string | null;
   ready: boolean;
@@ -139,6 +171,14 @@ export function StudyLibrary({
   bibleGrid: (counts: Record<string, number>) => React.ReactNode;
 }) {
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const params = useSearch({ strict: false }) as {
+    q?: string;
+    folder?: string;
+    sort?: string;
+    book?: string;
+    studied?: string;
+  };
   const uid = userId ?? "";
   const booksQ = useBibleBooks();
   const topicsQ = useAllTopics();
@@ -150,17 +190,30 @@ export function StudyLibrary({
     queryKey: ["workspace-items", uid],
     enabled: !!userId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("workspace_items" as any)
-        .select("*")
-        .eq("user_id", uid)
-        .order("updated_at", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as unknown as WorkspaceItem[];
+      const all: WorkspaceItem[] = [];
+      let offset = 0;
+      for (;;) {
+        const { data, error } = await supabase
+          .from("workspace_items" as any)
+          .select("*")
+          .eq("user_id", uid)
+          .order("updated_at", { ascending: false })
+          .order("id")
+          .range(offset, offset + 199);
+        if (error) throw error;
+        const rows = (data ?? []) as unknown as WorkspaceItem[];
+        if (!rows.length) break;
+        all.push(...rows);
+        offset += rows.length;
+      }
+      return all;
     },
   });
   const studies = useMemo(
-    () => ((itemsQ.data ?? []) as Study[]).filter((i) => i.kind === "study").sort(byManualOrder((a, b) => b.updated_at.localeCompare(a.updated_at))),
+    () =>
+      ((itemsQ.data ?? []) as Study[])
+        .filter((i) => i.kind === "study")
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     [itemsQ.data],
   );
 
@@ -169,7 +222,8 @@ export function StudyLibrary({
     queryKey: ["study-links", "revisits", uid],
     enabled: !!userId,
     queryFn: async () => {
-      const since = new Date(); since.setDate(since.getDate() - 60);
+      const since = new Date();
+      since.setDate(since.getDate() - 60);
       const { data } = await supabase
         .from("entry_study_links" as any)
         .select("workspace_item_id,entry_date,status")
@@ -178,25 +232,35 @@ export function StudyLibrary({
         .gte("entry_date", localISO(since))
         .order("entry_date", { ascending: false });
       const m: Record<string, string> = {};
-      for (const r of (data as any[]) ?? []) if (!m[r.workspace_item_id]) m[r.workspace_item_id] = r.entry_date;
+      for (const r of (data as any[]) ?? [])
+        if (!m[r.workspace_item_id]) m[r.workspace_item_id] = r.entry_date;
       return m;
     },
   });
   const revisits = revisitQ.data ?? {};
 
-  const bookName = (abbr: string) => booksQ.data?.find((b) => b.abbreviation === abbr)?.full_name ?? abbr;
-  const bookOrder = (abbr: string) => booksQ.data?.find((b) => b.abbreviation === abbr)?.sort_order ?? 999;
+  const bookName = (abbr: string) =>
+    booksQ.data?.find((b) => b.abbreviation === abbr)?.full_name ?? abbr;
+  const bookOrder = (abbr: string) =>
+    booksQ.data?.find((b) => b.abbreviation === abbr)?.sort_order ?? 999;
   const topicName = (id: string) => {
     const t = (topicsQ.data ?? []).find((x) => x.id === id);
     return t ? (t.display_name ?? t.name) : "Topic";
   };
-  const folderName = (id: string | null | undefined) => (id ? folders.find((f) => f.id === id)?.name : undefined);
+  const folderName = (id: string | null | undefined) =>
+    id ? folders.find((f) => f.id === id)?.name : undefined;
 
-  const [view, setView] = useState<ListView>("folders");
+  const [view, setView] = useState<ListView>("books");
   const [folderView, setFolderView] = useState<string | null>(null); // folder id or "__none"
   const [bible, setBible] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [q, setQ] = useState("");
+  const q = params.q ?? "";
+  const setQ = (value: string) =>
+    navigate({
+      to: screen === "all" ? "/read/studies" : "/read",
+      search: (prev: any) => ({ ...prev, q: value || undefined }),
+      replace: true,
+    });
   const [showSearch, setShowSearch] = useState(false);
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
@@ -218,7 +282,8 @@ export function StudyLibrary({
     if (annoId) requestAnnoJump(id, annoId);
     setWordSel(null);
     setOpenReq({ id, n: Date.now() });
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches) setFocused(true);
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches)
+      setFocused(true);
     if (!userId) return;
     await logStudyOpen(userId, localISO(), id, "revisited");
     qc.invalidateQueries({ queryKey: ["study-links"] });
@@ -226,18 +291,53 @@ export function StudyLibrary({
 
   const openedFromUrl = useRef<string | null>(null);
   useEffect(() => {
-    if (!openId || openedFromUrl.current === openId || !studies.some((s) => s.id === openId)) return;
+    if (!openId || !userId || openedFromUrl.current === openId) return;
     openedFromUrl.current = openId;
-    void openStudy(openId, openAnno);
-  }, [openId, studies]); // eslint-disable-line react-hooks/exhaustive-deps
+    let cancelled = false;
+    void (async () => {
+      const { data, error } = await supabase
+        .from("workspace_items" as any)
+        .select("*")
+        .eq("user_id", userId)
+        .eq("id", openId)
+        .eq("kind", "study")
+        .single();
+      if (error || !data || cancelled) return;
+      await qc.cancelQueries({ queryKey: ["workspace-items", userId] });
+      qc.setQueryData<WorkspaceItem[]>(["workspace-items", userId], (cur) => [
+        data as unknown as WorkspaceItem,
+        ...(cur ?? []).filter((i) => i.id !== openId),
+      ]);
+      if (!cancelled) await openStudy(openId, openAnno);
+    })();
+    return () => {
+      cancelled = true;
+      openedFromUrl.current = null;
+    };
+  }, [openId, userId]);
 
   const newStudy = async (folderId: string | null = null) => {
     if (!userId || busy) return;
     setBusy(true);
     try {
       const id = await createStudy(userId, localISO(), null, folderId);
-      await refreshItems();
+      const { data, error } = await supabase
+        .from("workspace_items" as any)
+        .select("*")
+        .eq("id", id)
+        .eq("user_id", userId)
+        .single();
+      if (error) throw error;
+      await qc.cancelQueries({ queryKey: ["workspace-items", uid] });
+      qc.setQueryData<WorkspaceItem[]>(["workspace-items", uid], (cur) => [
+        data as unknown as WorkspaceItem,
+        ...(cur ?? []).filter((i) => i.id !== id),
+      ]);
       qc.invalidateQueries({ queryKey: ["study-links"] });
+      if (screen !== "home") {
+        await navigate({ to: "/read", search: { open: id } });
+        return;
+      }
       setOpenReq({ id, n: Date.now() });
       if (window.matchMedia("(max-width: 899px)").matches) setFocused(true);
     } catch (e) {
@@ -254,19 +354,27 @@ export function StudyLibrary({
       invalidateFolders(qc, userId);
       setNewFolderName("");
       setNewFolderOpen(false);
-    } catch (e) { console.error("create folder failed", e); }
+    } catch (e) {
+      console.error("create folder failed", e);
+    }
   };
 
   const renameFolder = async (id: string, name: string) => {
     if (!name.trim()) return;
-    await supabase.from("study_folders" as any).update({ name: name.trim() }).eq("id", id);
+    await supabase
+      .from("study_folders" as any)
+      .update({ name: name.trim() })
+      .eq("id", id);
     invalidateFolders(qc, uid);
     setRenaming(null);
   };
 
   const deleteFolder = async (id: string) => {
     // Studies stay; the folder link is cleared (on delete set null).
-    await supabase.from("study_folders" as any).delete().eq("id", id);
+    await supabase
+      .from("study_folders" as any)
+      .delete()
+      .eq("id", id);
     invalidateFolders(qc, uid);
     refreshItems();
     setConfirmDeleteFolder(false);
@@ -275,8 +383,13 @@ export function StudyLibrary({
 
   const togglePin = async (s: Study) => {
     const next = !s.pinned;
-    qc.setQueryData<WorkspaceItem[]>(["workspace-items", uid], (cur) => (cur ?? []).map((i) => (i.id === s.id ? { ...i, pinned: next } : i)));
-    await supabase.from("workspace_items" as any).update({ pinned: next }).eq("id", s.id);
+    qc.setQueryData<WorkspaceItem[]>(["workspace-items", uid], (cur) =>
+      (cur ?? []).map((i) => (i.id === s.id ? { ...i, pinned: next } : i)),
+    );
+    await supabase
+      .from("workspace_items" as any)
+      .update({ pinned: next })
+      .eq("id", s.id);
   };
 
   // ---- Rail: pinned, then open, then recently edited / revisited (max 6)
@@ -285,13 +398,18 @@ export function StudyLibrary({
     const ed = dayOf(s.updated_at);
     return rv && rv >= ed ? { kind: "revisited", day: rv } : { kind: "edited", day: s.updated_at };
   };
-  const rail = useMemo(() => {
-    const touchKey = (s: Study) => { const t = lastTouch(s); return dayOf(t.day) + s.updated_at; };
-    const rank = (s: Study) => (s.pinned ? 0 : s.status === "open" ? 1 : 2);
-    return [...studies]
-      .sort((a, b) => rank(a) - rank(b) || touchKey(b).localeCompare(touchKey(a)))
-      .slice(0, 6);
-  }, [studies, revisits]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [recentClosed, setRecentClosed] = useState<string[]>([]);
+  const [allVisible, setAllVisible] = useState(48);
+  const moreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (screen !== "all" || !moreRef.current) return;
+    const observer = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) setAllVisible((n) => n + 48);
+    });
+    observer.observe(moreRef.current);
+    return () => observer.disconnect();
+  }, [screen, allVisible, studies.length]);
+  const rail = recentPicks(studies, 4, recentClosed);
 
   // ---- Aggregates
   const byFolder = useMemo(() => {
@@ -316,7 +434,11 @@ export function StudyLibrary({
   const searchResults = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!term) return [];
-    return studies.filter((s) => (s.title ?? "").toLowerCase().includes(term) || (s.body_text ?? "").toLowerCase().includes(term));
+    return studies.filter(
+      (s) =>
+        (s.title ?? "").toLowerCase().includes(term) ||
+        (s.body_text ?? "").toLowerCase().includes(term),
+    );
   }, [q, studies]);
 
   const dragRef = useRef<string | null>(null);
@@ -329,22 +451,42 @@ export function StudyLibrary({
         className={`sl-row${dragOver === s.id ? " dragover" : ""}`}
         onClick={() => openStudy(s.id)}
         draggable={sortable}
-        onDragStart={(e) => { dragRef.current = s.id; e.dataTransfer.effectAllowed = "move"; }}
-        onDragOver={(e) => { if (dragRef.current) { e.preventDefault(); if (dragOver !== s.id) setDragOver(s.id); } }}
-        onDragEnd={() => { dragRef.current = null; setDragOver(null); }}
+        onDragStart={(e) => {
+          dragRef.current = s.id;
+          e.dataTransfer.effectAllowed = "move";
+        }}
+        onDragOver={(e) => {
+          if (dragRef.current) {
+            e.preventDefault();
+            if (dragOver !== s.id) setDragOver(s.id);
+          }
+        }}
+        onDragEnd={() => {
+          dragRef.current = null;
+          setDragOver(null);
+        }}
         onDrop={async (e) => {
           e.preventDefault();
-          const from = dragRef.current; dragRef.current = null; setDragOver(null);
+          const from = dragRef.current;
+          dragRef.current = null;
+          setDragOver(null);
           if (!from) return;
           const ids = await saveReorder(studies, from, s.id);
           if (ids) qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
         }}
       >
         <span className="txt">
-          <div className="nm">{s.status === "open" && <span className="sl-dot" />}{s.title?.trim() || "Untitled study"}</div>
-          <div className="sb">{books ? `${books} · ` : ""}edited {relDay(s.updated_at)}</div>
+          <div className="nm">
+            {s.status === "open" && <span className="sl-dot" />}
+            {s.title?.trim() || "Untitled study"}
+          </div>
+          <div className="sb">
+            {books ? `${books} · ` : ""}edited {relDay(s.updated_at)}
+          </div>
         </span>
-        <span className="ch" aria-hidden>›</span>
+        <span className="ch" aria-hidden>
+          ›
+        </span>
       </button>
     );
   };
@@ -363,13 +505,17 @@ export function StudyLibrary({
   if (ready && !userId) {
     return (
       <div className="sl-empty">
-        <Link to="/auth" style={{ color: "var(--foreground)", fontWeight: 700 }}>Sign in</Link> to see and write your studies.
+        <Link to="/auth" style={{ color: "var(--foreground)", fontWeight: 700 }}>
+          Sign in
+        </Link>{" "}
+        to see and write your studies.
       </div>
     );
   }
 
-  const currentFolder = folderView && folderView !== "__none" ? folders.find((f) => f.id === folderView) : null;
-  const folderStudies = folderView ? byFolder.get(folderView) ?? [] : [];
+  const currentFolder =
+    folderView && folderView !== "__none" ? folders.find((f) => f.id === folderView) : null;
+  const folderStudies = folderView ? (byFolder.get(folderView) ?? []) : [];
 
   // ---- Word bank
   const words = wordsQ.data ?? [];
@@ -377,16 +523,35 @@ export function StudyLibrary({
   const studyById = new Map(studies.map((s) => [s.id, s]));
   const refFolder = (r: WordRef) => studyById.get(r.workspace_item_id)?.folder_id ?? "__none";
   const refsByWord = new Map<string, WordRef[]>();
-  for (const r of linkedRefs) refsByWord.set(r.word_study_id!, [...(refsByWord.get(r.word_study_id!) ?? []), r]);
+  for (const r of linkedRefs)
+    refsByWord.set(r.word_study_id!, [...(refsByWord.get(r.word_study_id!) ?? []), r]);
   const wordFolderCounts = new Map<string, Set<string>>();
-  for (const r of linkedRefs) { const f = refFolder(r); if (f === "__none") continue; wordFolderCounts.set(f, (wordFolderCounts.get(f) ?? new Set()).add(r.word_study_id!)); }
+  for (const r of linkedRefs) {
+    const f = refFolder(r);
+    if (f === "__none") continue;
+    wordFolderCounts.set(f, (wordFolderCounts.get(f) ?? new Set()).add(r.word_study_id!));
+  }
   const wq = wordQ.trim().toLowerCase();
-  const shownWords = words.filter((w) =>
-    (!wordFolder || (refsByWord.get(w.id) ?? []).some((r) => refFolder(r) === wordFolder)) &&
-    (!wq || [w.term, w.original, w.original_script, w.strongs, w.meaning, w.notes_text].some((x) => (x ?? "").toLowerCase().includes(wq))));
-  const selectedWord = view === "words" && !folderView && !q.trim() && !bible ? words.find((w) => w.id === wordSel) : undefined;
-  const folderWords = folderView ? words.filter((w) => (refsByWord.get(w.id) ?? []).some((r) => refFolder(r) === folderView)) : [];
-  const showWord = (id: string) => { setFolderView(null); setView("words"); setWordSel(id); };
+  const shownWords = words.filter(
+    (w) =>
+      (!wordFolder || (refsByWord.get(w.id) ?? []).some((r) => refFolder(r) === wordFolder)) &&
+      (!wq ||
+        [w.term, w.original, w.original_script, w.strongs, w.meaning, w.notes_text].some((x) =>
+          (x ?? "").toLowerCase().includes(wq),
+        )),
+  );
+  const selectedWord =
+    view === "words" && !folderView && !q.trim() && !bible
+      ? words.find((w) => w.id === wordSel)
+      : undefined;
+  const folderWords = folderView
+    ? words.filter((w) => (refsByWord.get(w.id) ?? []).some((r) => refFolder(r) === folderView))
+    : [];
+  const showWord = (id: string) => {
+    setFolderView(null);
+    setView("words");
+    setWordSel(id);
+  };
 
   let left: React.ReactNode;
   if (q.trim()) {
@@ -394,54 +559,123 @@ export function StudyLibrary({
       <>
         <div className="sl-label">Search results · {searchResults.length}</div>
         <div className="sl-list">
-          {searchResults.length === 0 ? <div className="sl-empty">No studies match “{q.trim()}”.</div> : searchResults.map((s) => <StudyRow key={s.id} s={s} sortable={false} />)}
+          {searchResults.length === 0 ? (
+            <div className="sl-empty">No studies match “{q.trim()}”.</div>
+          ) : (
+            searchResults.map((s) => <StudyRow key={s.id} s={s} sortable={false} />)
+          )}
         </div>
       </>
     );
   } else if (bible) {
     left = (
       <>
-        <button type="button" className="sl-back" onClick={() => setBible(false)}>← Read</button>
+        <button type="button" className="sl-back" onClick={() => setBible(false)}>
+          ← Read
+        </button>
         {bibleGrid(bookCounts)}
       </>
     );
   } else if (folderView) {
     left = (
       <>
-        <button type="button" className="sl-back" onClick={() => { setFolderView(null); setMenuOpen(false); }}>← Read</button>
+        <button
+          type="button"
+          className="sl-back"
+          onClick={() => {
+            setFolderView(null);
+            setMenuOpen(false);
+          }}
+        >
+          ← Read
+        </button>
         <div className="sl-fhead">
           <div style={{ minWidth: 0, flex: 1 }}>
             {renaming !== null && currentFolder ? (
               <div className="sl-rename">
-                <input autoFocus value={renaming} onChange={(e) => setRenaming(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") void renameFolder(currentFolder.id, renaming); if (e.key === "Escape") setRenaming(null); }} />
-                <button type="button" className="rd-newstudy" onClick={() => renameFolder(currentFolder.id, renaming)}>Save</button>
+                <input
+                  autoFocus
+                  value={renaming}
+                  onChange={(e) => setRenaming(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void renameFolder(currentFolder.id, renaming);
+                    if (e.key === "Escape") setRenaming(null);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="rd-newstudy"
+                  onClick={() => renameFolder(currentFolder.id, renaming)}
+                >
+                  Save
+                </button>
               </div>
             ) : (
               <h2 className="sl-fname">{currentFolder?.name ?? "Not in a folder"}</h2>
             )}
-            <div className="sl-fcount">{folderStudies.length} {folderStudies.length === 1 ? "study" : "studies"}</div>
+            <div className="sl-fcount">
+              {folderStudies.length} {folderStudies.length === 1 ? "study" : "studies"}
+            </div>
           </div>
           {currentFolder && (
             <div className="sl-menuwrap">
-              <button type="button" className="sl-menubtn" aria-label="Folder options" onClick={() => setMenuOpen((v) => !v)}>⋯</button>
+              <button
+                type="button"
+                className="sl-menubtn"
+                aria-label="Folder options"
+                onClick={() => setMenuOpen((v) => !v)}
+              >
+                ⋯
+              </button>
               {menuOpen && (
                 <div className="sl-menu" role="menu">
-                  <button type="button" onClick={() => { setRenaming(currentFolder.name); setMenuOpen(false); }}>Rename</button>
-                  <button type="button" className="danger" onClick={() => { setConfirmDeleteFolder(true); setMenuOpen(false); }}>Delete folder</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRenaming(currentFolder.name);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Rename
+                  </button>
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={() => {
+                      setConfirmDeleteFolder(true);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Delete folder
+                  </button>
                 </div>
               )}
             </div>
           )}
         </div>
-        <button type="button" className="sl-dashed" onClick={() => newStudy(currentFolder?.id ?? null)} disabled={busy}>
+        <button
+          type="button"
+          className="sl-dashed"
+          onClick={() => newStudy(currentFolder?.id ?? null)}
+          disabled={busy}
+        >
           + New study in this folder
         </button>
         {folderWords.length > 0 && (
           <>
             <div className="sl-group">Words from this study</div>
             <div className="wb-wchips">
-              {folderWords.map((w) => <button key={w.id} type="button" className="wb-wchip" onClick={() => showWord(w.id)}><span className="d" />{w.term}</button>)}
+              {folderWords.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  className="wb-wchip"
+                  onClick={() => showWord(w.id)}
+                >
+                  <span className="d" />
+                  {w.term}
+                </button>
+              ))}
             </div>
           </>
         )}
@@ -449,7 +683,11 @@ export function StudyLibrary({
         {groupByBook(folderStudies).map((g) => (
           <div key={g.k || "none"}>
             <div className="sl-group">{g.k ? bookName(g.k) : "No book"}</div>
-            <div className="sl-list">{g.arr.map((s) => <StudyRow key={s.id} s={s} />)}</div>
+            <div className="sl-list">
+              {g.arr.map((s) => (
+                <StudyRow key={s.id} s={s} />
+              ))}
+            </div>
           </div>
         ))}
       </>
@@ -460,186 +698,672 @@ export function StudyLibrary({
       <>
         <div className="sl-listhead">
           <div className="rd-viewtoggle" role="tablist">
-            {(["folders", "books", "topics", "words"] as ListView[]).map((v) => (
-              <button key={v} type="button" role="tab" className={view === v ? "active" : ""} onClick={() => { setView(v); setExpanded(null); setWordSel(null); }}>
+            {(["books", "topics", "words", "folders"] as ListView[]).map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                className={view === v ? "active" : ""}
+                onClick={() => {
+                  setView(v);
+                  setExpanded(null);
+                  setWordSel(null);
+                }}
+              >
                 {v[0].toUpperCase() + v.slice(1)}
               </button>
             ))}
           </div>
-          <button type="button" className="sl-bible" onClick={() => setBible(true)}>Whole Bible →</button>
+          <button
+            type="button"
+            className="sl-bible"
+            onClick={() => navigate({ to: "/read/bible" })}
+          >
+            Whole Bible →
+          </button>
         </div>
         <div className="sl-list">
           {view === "folders" && (
             <>
               {folders.map((f) => {
                 const list = byFolder.get(f.id) ?? [];
-                const last = list.reduce<string | null>((m, s) => (!m || s.updated_at > m ? s.updated_at : m), null);
+                const last = list.reduce<string | null>(
+                  (m, s) => (!m || s.updated_at > m ? s.updated_at : m),
+                  null,
+                );
                 return (
-                  <button key={f.id} type="button" className="sl-row" onClick={() => setFolderView(f.id)}>
-                    <span className="ico"><FolderIcon /></span>
+                  <button
+                    key={f.id}
+                    type="button"
+                    className="sl-row"
+                    onClick={() => setFolderView(f.id)}
+                  >
+                    <span className="ico">
+                      <FolderIcon />
+                    </span>
                     <span className="txt">
                       <div className="nm">{f.name}</div>
-                      <div className="sb">{list.length} {list.length === 1 ? "study" : "studies"}{last ? ` · edited ${shortDate(last)}` : ""}</div>
+                      <div className="sb">
+                        {list.length} {list.length === 1 ? "study" : "studies"}
+                        {last ? ` · edited ${shortDate(last)}` : ""}
+                      </div>
                     </span>
-                    <span className="ch" aria-hidden>›</span>
+                    <span className="ch" aria-hidden>
+                      ›
+                    </span>
                   </button>
                 );
               })}
-              <button type="button" className="sl-row dashed" onClick={() => setFolderView("__none")}>
-                <span className="txt"><div className="nm">Not in a folder · {unfiled.length} {unfiled.length === 1 ? "study" : "studies"}</div></span>
-                <span className="ch" aria-hidden>›</span>
+              <button
+                type="button"
+                className="sl-row dashed"
+                onClick={() => setFolderView("__none")}
+              >
+                <span className="txt">
+                  <div className="nm">
+                    Not in a folder · {unfiled.length} {unfiled.length === 1 ? "study" : "studies"}
+                  </div>
+                </span>
+                <span className="ch" aria-hidden>
+                  ›
+                </span>
               </button>
             </>
           )}
           {view === "words" && (
             <>
-              <label className="wb-search"><SearchIcon /><input placeholder="Search your words…" value={wordQ} onChange={(e) => setWordQ(e.target.value)} /></label>
+              <label className="wb-search">
+                <SearchIcon />
+                <input
+                  placeholder="Search your words…"
+                  value={wordQ}
+                  onChange={(e) => setWordQ(e.target.value)}
+                />
+              </label>
               <div className="wb-chips">
-                <button type="button" className={`wb-chip${!wordFolder ? " on" : ""}`} onClick={() => setWordFolder(null)}>All {words.length}</button>
-                {folders.filter((f) => wordFolderCounts.has(f.id)).map((f) => (
-                  <button key={f.id} type="button" className={`wb-chip${wordFolder === f.id ? " on" : ""}`} onClick={() => setWordFolder(f.id)}>{f.name} {wordFolderCounts.get(f.id)!.size}</button>
-                ))}
+                <button
+                  type="button"
+                  className={`wb-chip${!wordFolder ? " on" : ""}`}
+                  onClick={() => setWordFolder(null)}
+                >
+                  All {words.length}
+                </button>
+                {folders
+                  .filter((f) => wordFolderCounts.has(f.id))
+                  .map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`wb-chip${wordFolder === f.id ? " on" : ""}`}
+                      onClick={() => setWordFolder(f.id)}
+                    >
+                      {f.name} {wordFolderCounts.get(f.id)!.size}
+                    </button>
+                  ))}
               </div>
-              {words.length === 0 ? <div className="sl-empty">No words yet. In a study, select a word and tap “Study this word”.</div>
-                : shownWords.length === 0 ? <div className="sl-empty">No words match.</div>
-                : shownWords.map((w) => {
+              {words.length === 0 ? (
+                <div className="sl-empty">
+                  No words yet. In a study, select a word and tap “Study this word”.
+                </div>
+              ) : shownWords.length === 0 ? (
+                <div className="sl-empty">No words match.</div>
+              ) : (
+                shownWords.map((w) => {
                   const n = (refsByWord.get(w.id) ?? []).length;
                   return (
-                    <button key={w.id} type="button" className={`wb-row${wordSel === w.id ? " on" : ""}`} onClick={() => setWordSel(w.id)}>
+                    <button
+                      key={w.id}
+                      type="button"
+                      className={`wb-row${wordSel === w.id ? " on" : ""}`}
+                      onClick={() => setWordSel(w.id)}
+                    >
                       <span style={{ minWidth: 0, flex: 1 }}>
                         <div className="tm">{w.term}</div>
-                        <div className="sb">{[w.original, w.strongs, w.language ? LANG_LABEL[w.language] : ""].filter(Boolean).join(" · ") || "—"}</div>
+                        <div className="sb">
+                          {[w.original, w.strongs, w.language ? LANG_LABEL[w.language] : ""]
+                            .filter(Boolean)
+                            .join(" · ") || "—"}
+                        </div>
                       </span>
-                      <span className="pl">{n} {n === 1 ? "place" : "places"}</span>
+                      <span className="pl">
+                        {n} {n === 1 ? "place" : "places"}
+                      </span>
                     </button>
                   );
-                })}
+                })
+              )}
             </>
           )}
-          {view === "books" && (
-            Object.keys(bookCounts).length === 0 ? <div className="sl-empty">No studies are tagged with a book yet.</div> :
-            Object.keys(bookCounts).sort((a, b) => bookOrder(a) - bookOrder(b)).map((abbr) => (
-              <div key={abbr}>
-                <button type="button" className="sl-row" onClick={() => setExpanded(expanded === abbr ? null : abbr)} aria-expanded={expanded === abbr}>
-                  <span className="txt"><div className="nm">{bookName(abbr)}</div></span>
-                  <span className="cnt">{bookCounts[abbr]}</span>
-                  <span className="ch" aria-hidden>{expanded === abbr ? "⌄" : "›"}</span>
-                </button>
-                {expanded === abbr && (
-                  <div className="sl-sub">
-                    {studies.filter((s) => (s.books_of_bible ?? []).includes(abbr)).map((s) => <StudyRow key={s.id} s={s} />)}
+          {view === "books" &&
+            (Object.keys(bookCounts).length === 0 ? (
+              <div className="sl-empty">No studies are tagged with a book yet.</div>
+            ) : (
+              Object.keys(bookCounts)
+                .sort((a, b) => bookOrder(a) - bookOrder(b))
+                .map((abbr) => (
+                  <div key={abbr}>
+                    <button
+                      type="button"
+                      className="sl-row"
+                      onClick={() => setExpanded(expanded === abbr ? null : abbr)}
+                      aria-expanded={expanded === abbr}
+                    >
+                      <span className="txt">
+                        <div className="nm">{bookName(abbr)}</div>
+                      </span>
+                      <span className="cnt">{bookCounts[abbr]}</span>
+                      <span className="ch" aria-hidden>
+                        {expanded === abbr ? "⌄" : "›"}
+                      </span>
+                    </button>
+                    {expanded === abbr && (
+                      <div className="sl-sub">
+                        {studies
+                          .filter((s) => (s.books_of_bible ?? []).includes(abbr))
+                          .map((s) => (
+                            <StudyRow key={s.id} s={s} />
+                          ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            ))
-          )}
-          {view === "topics" && (
-            Object.keys(topicCounts).length === 0 ? <div className="sl-empty">No studies are tagged with a topic yet.</div> :
-            Object.keys(topicCounts).sort((a, b) => topicCounts[b] - topicCounts[a]).map((tid) => (
-              <div key={tid}>
-                <button type="button" className="sl-row" onClick={() => setExpanded(expanded === tid ? null : tid)} aria-expanded={expanded === tid}>
-                  <span className="txt"><div className="nm">{topicName(tid)}</div></span>
-                  <span className="cnt">{topicCounts[tid]}</span>
-                  <span className="ch" aria-hidden>{expanded === tid ? "⌄" : "›"}</span>
-                </button>
-                {expanded === tid && (
-                  <div className="sl-sub">
-                    {studies.filter((s) => (s.topic_ids ?? []).includes(tid)).map((s) => <StudyRow key={s.id} s={s} />)}
+                ))
+            ))}
+          {view === "topics" &&
+            (Object.keys(topicCounts).length === 0 ? (
+              <div className="sl-empty">No studies are tagged with a topic yet.</div>
+            ) : (
+              Object.keys(topicCounts)
+                .sort((a, b) => topicCounts[b] - topicCounts[a])
+                .map((tid) => (
+                  <div key={tid}>
+                    <button
+                      type="button"
+                      className="sl-row"
+                      onClick={() => setExpanded(expanded === tid ? null : tid)}
+                      aria-expanded={expanded === tid}
+                    >
+                      <span className="txt">
+                        <div className="nm">{topicName(tid)}</div>
+                      </span>
+                      <span className="cnt">{topicCounts[tid]}</span>
+                      <span className="ch" aria-hidden>
+                        {expanded === tid ? "⌄" : "›"}
+                      </span>
+                    </button>
+                    {expanded === tid && (
+                      <div className="sl-sub">
+                        {studies
+                          .filter((s) => (s.topic_ids ?? []).includes(tid))
+                          .map((s) => (
+                            <StudyRow key={s.id} s={s} />
+                          ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            ))
-          )}
+                ))
+            ))}
         </div>
       </>
     );
   }
 
-  return (
-    <div className="sl">
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
-
-      <div className="sl-bar">
-        <button type="button" className="rd-newstudy" onClick={() => newStudy(folderView && folderView !== "__none" ? folderView : null)} disabled={busy || !userId}>
-          <span aria-hidden style={{ fontSize: 16, lineHeight: 1 }}>+</span> New study
-        </button>
-        <button type="button" className="sl-outline" onClick={() => setNewFolderOpen((v) => !v)}>+ New folder</button>
-        <button type="button" className="sl-outline sl-searchbtn" aria-label="Search your studies" onClick={() => setShowSearch((v) => !v)}><SearchIcon /></button>
-        <label className={`sl-search${showSearch ? " show" : ""}`}>
-          <SearchIcon />
-          <input placeholder="Search your studies…" value={q} onChange={(e) => setQ(e.target.value)} />
-        </label>
+  const header = (
+    <header className="lib-head">
+      <div>
+        {screen === "home" ? (
+          <div className="lib-label">Read</div>
+        ) : (
+          <Link className="lib-link lib-label" to="/read">
+            ← Read
+          </Link>
+        )}
+        <h1>
+          {screen === "all"
+            ? "All studies"
+            : screen === "bible"
+              ? "The whole Bible"
+              : "Your studies"}
+        </h1>
+        <p>
+          {screen === "all"
+            ? `${studies.length} studies. Newest first, so the ones you’re in the middle of stay close.`
+            : screen === "bible"
+              ? `You’ve studied in ${Object.keys(bookCounts).length} of ${booksQ.data?.length ?? 66} books. Choose a book to see its chapters and your studies.`
+              : "Pick back up where you left off, or begin something new."}
+        </p>
       </div>
-
-      {newFolderOpen && (
-        <div className="sl-newfolder">
-          <input autoFocus placeholder="Folder name" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") void addFolder(); if (e.key === "Escape") setNewFolderOpen(false); }} />
-          <button type="button" className="rd-newstudy" onClick={addFolder} disabled={!newFolderName.trim()}>Create</button>
-        </div>
-      )}
-
-      <div className="sl-label">Pick up where you left off</div>
-      {rail.length === 0 ? (
-        <div className="sl-empty">No studies yet. Start one with “+ New study”.</div>
-      ) : (
-        <div className="sl-rail">
-          {rail.map((s) => {
-            const t = lastTouch(s);
-            const book = s.books_of_bible?.[0];
-            const topicOnly = !book && (s.topic_ids ?? []).length > 0;
-            return (
-              <div key={s.id} className={`sl-card${s.pinned ? " pinned" : ""}`} role="button" tabIndex={0}
-                onClick={() => openStudy(s.id)} onKeyDown={(e) => { if (e.key === "Enter") void openStudy(s.id); }}>
-                <button type="button" className={`sl-star${s.pinned ? " on" : ""}`} aria-label={s.pinned ? "Unstar" : "Star"}
-                  onClick={(e) => { e.stopPropagation(); void togglePin(s); }}>{s.pinned ? "★" : "☆"}</button>
-                {book ? <span className="sl-chip">{bookName(book)}</span> : topicOnly ? <span className="sl-chip topic">Topic</span> : <span className="sl-chip">Study</span>}
-                <div className="sl-card-title">{s.title?.trim() || "Untitled study"}</div>
-                <div className="sl-card-date">
-                  {s.status === "open" ? "Open" : "Filed"} · {t.kind} {relDay(t.day)}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      <div className={`sl-cols${bible ? " wide" : ""}${view === "words" && !folderView && !bible ? " words" : ""}${selectedWord ? " wordsel" : ""}`}>
-        <div className="sl-left">{selectedWord ? (
-          <div className="sl-wordmobile">
-            <button type="button" className="sl-back" onClick={() => setWordSel(null)}>← Words</button>
-            <div className="wb-card"><WordCard userId={uid} word={selectedWord} onOpenRef={(r) => void openStudy(r.workspace_item_id, r.id)} onDeleted={() => setWordSel(null)} /></div>
-          </div>
-        ) : null}
-          <div className="sl-leftlist">{left}</div>
-        </div>
-        {selectedWord && (
-          <div className="sl-wordpane">
-            <div className="wb-card"><WordCard userId={uid} word={selectedWord} onOpenRef={(r) => void openStudy(r.workspace_item_id, r.id)} onDeleted={() => setWordSel(null)} /></div>
+      <div className="lib-actions">
+        {screen !== "bible" && (
+          <>
+            <input
+              className="lib-search"
+              aria-label="Search your studies"
+              placeholder="Search your studies…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+            <button
+              className="lib-btn yellow"
+              onClick={() => newStudy()}
+              disabled={busy || !userId}
+            >
+              + New study
+            </button>
+            <button className="lib-btn" onClick={() => setNewFolderOpen((v) => !v)}>
+              New folder
+            </button>
+          </>
+        )}
+        {screen === "bible" && (
+          <div className="lib-toggle">
+            {["All books", "Books I’ve studied"].map((label, i) => (
+              <button
+                key={label}
+                className={(params.studied === "yes") === !!i ? "active" : ""}
+                onClick={() =>
+                  navigate({
+                    to: "/read/bible",
+                    search: (prev: any) => ({ ...prev, studied: i ? "yes" : undefined }),
+                    replace: true,
+                  })
+                }
+              >
+                {label}
+              </button>
+            ))}
           </div>
         )}
-        <div id="sec-workspace" className="sl-right" style={selectedWord ? { display: "none" } : undefined}>
+      </div>
+    </header>
+  );
+  const folderForm = newFolderOpen && (
+    <div className="sl-newfolder">
+      <input
+        aria-label="Folder name"
+        placeholder="Folder name"
+        value={newFolderName}
+        onChange={(e) => setNewFolderName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") void addFolder();
+        }}
+      />
+      <button className="lib-btn primary" disabled={!newFolderName.trim()} onClick={addFolder}>
+        Create
+      </button>
+    </div>
+  );
+  if (screen === "all") {
+    const sort = params.sort ?? "Recent";
+    const list = studies
+      .filter(
+        (s) =>
+          (!params.folder || (s.folder_id ?? "__none") === params.folder) &&
+          (!q.trim() || `${s.title} ${s.body_text}`.toLowerCase().includes(q.toLowerCase())),
+      )
+      .sort(
+        (a, b) =>
+          Number(!!b.pinned) - Number(!!a.pinned) ||
+          (sort === "A–Z"
+            ? a.title.localeCompare(b.title)
+            : sort === "By book"
+              ? bookOrder(a.books_of_bible?.[0] ?? "") - bookOrder(b.books_of_bible?.[0] ?? "")
+              : b.updated_at.localeCompare(a.updated_at)),
+      );
+    const groups = new Map<string, Study[]>();
+    for (const s of list.slice(0, allVisible)) {
+      const group = s.pinned
+        ? "Starred"
+        : sort === "By book"
+          ? bookName(s.books_of_bible?.[0] ?? "No book")
+          : new Date(s.updated_at).toLocaleDateString(undefined, {
+              month: "long",
+              year: "numeric",
+            });
+      groups.set(group, [...(groups.get(group) ?? []), s]);
+    }
+    return (
+      <div className="lib-page sl">
+        <style>{CSS + LIBRARY_CSS}</style>
+        {header}
+        {folderForm}
+        <div className="lib-subcols">
+          <aside>
+            <div className="lib-label">Folders</div>
+            {[
+              { id: "", name: "All studies" },
+              ...folders,
+              { id: "__none", name: "Not in a folder" },
+            ].map((f) => (
+              <button
+                key={f.id}
+                className={`lib-filter${(params.folder ?? "") === f.id ? " active" : ""}`}
+                onClick={() =>
+                  navigate({
+                    to: "/read/studies",
+                    search: (prev: any) => ({ ...prev, folder: f.id || undefined }),
+                    replace: true,
+                  })
+                }
+              >
+                <span>{f.name}</span>
+                <span>{f.id ? (byFolder.get(f.id)?.length ?? 0) : studies.length}</span>
+              </button>
+            ))}
+            <button className="lib-btn" onClick={() => setNewFolderOpen(true)}>
+              + New folder
+            </button>
+          </aside>
+          <main>
+            <div className="lib-sectionhead">
+              <div className="lib-toggle">
+                {["Recent", "A–Z", "By book"].map((v) => (
+                  <button
+                    key={v}
+                    className={sort === v ? "active" : ""}
+                    onClick={() =>
+                      navigate({
+                        to: "/read/studies",
+                        search: (prev: any) => ({ ...prev, sort: v }),
+                        replace: true,
+                      })
+                    }
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <small className="lib-date">Starred studies stay at the top</small>
+            </div>
+            <div className="lib-list">
+              {[...groups].map(([group, arr]) => (
+                <section key={group}>
+                  <div className="lib-group">{group}</div>
+                  {arr.map((s) => (
+                    <div className="lib-row" key={s.id}>
+                      <button
+                        className="sl-star"
+                        style={{ position: "static" }}
+                        aria-label={`${s.pinned ? "Unstar" : "Star"} ${s.title}`}
+                        onClick={() => togglePin(s)}
+                      >
+                        {s.pinned ? "★" : "☆"}
+                      </button>
+                      <Link className="name lib-link" to="/read" search={{ open: s.id }}>
+                        <strong>{s.title || "Untitled study"}</strong>
+                        <small>
+                          {(s.books_of_bible ?? []).map(bookName).join(", ") || "Study"}
+                        </small>
+                      </Link>
+                      <small>{shortDate(s.updated_at)}</small>
+                      <Link className="lib-link" to="/read" search={{ open: s.id }}>
+                        Resume →
+                      </Link>
+                    </div>
+                  ))}
+                </section>
+              ))}
+              {!list.length && <div className="lib-empty">No studies match this view.</div>}
+            </div>
+            {allVisible < list.length && (
+              <div ref={moreRef}>
+                <button className="lib-btn lib-load" onClick={() => setAllVisible((n) => n + 48)}>
+                  Load more studies
+                </button>
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+    );
+  }
+  if (screen === "bible") {
+    const books = booksQ.data ?? [];
+    const selected =
+      books.find((b) => b.abbreviation === params.book) ??
+      books.find((b) => b.abbreviation === studies[0]?.books_of_bible?.[0]) ??
+      books[0];
+    const index = books.findIndex((b) => b.abbreviation === selected?.abbreviation);
+    const inBook = studies.filter((s) => s.books_of_bible?.includes(selected?.abbreviation ?? ""));
+    const chapters = new Set(
+      inBook
+        .map(
+          (s) =>
+            parseScriptureRef(s.title).chapter ??
+            parseScriptureRef(s.body_text.split("\n")[0]).chapter,
+        )
+        .filter(Boolean),
+    );
+    const start = async (chapter?: number) => {
+      if (!userId || !selected || busy) return;
+      setBusy(true);
+      try {
+        const id = await createStudy(userId, localISO(), null);
+        const { data: saved, error } = await supabase
+          .from("workspace_items" as any)
+          .update({
+            books_of_bible: [selected.abbreviation],
+            title: chapter ? `${selected.full_name} ${chapter}` : UNTITLED_STUDY,
+          })
+          .eq("id", id)
+          .select("*")
+          .single();
+        if (error) throw error;
+        await qc.cancelQueries({ queryKey: ["workspace-items", uid] });
+        qc.setQueryData<WorkspaceItem[]>(["workspace-items", uid], (cur) => [
+          saved as unknown as WorkspaceItem,
+          ...(cur ?? []).filter((i) => i.id !== id),
+        ]);
+        await navigate({ to: "/read", search: { open: id } });
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setBusy(false);
+      }
+    };
+    return (
+      <div className="lib-page">
+        <style>{LIBRARY_CSS}</style>
+        {header}
+        <div className="lib-bible">
+          <div className="lib-card">
+            {["OT", "NT"].map((testament) => (
+              <section key={testament}>
+                <div className="lib-label">
+                  {testament === "OT" ? "Old Testament" : "New Testament"}
+                </div>
+                {[
+                  ...new Set(
+                    books
+                      .map((b, i) => (b.testament === testament ? bibleSection(i) : ""))
+                      .filter(Boolean),
+                  ),
+                ].map((section) => (
+                  <div className="lib-bookgroup" key={section}>
+                    <span>{section}</span>
+                    <div className="lib-books">
+                      {books.map((b, i) =>
+                        b.testament === testament &&
+                        bibleSection(i) === section &&
+                        (params.studied !== "yes" || bookCounts[b.abbreviation]) ? (
+                          <button
+                            key={b.abbreviation}
+                            className={`lib-book${bookCounts[b.abbreviation] ? " studied" : ""}${selected?.abbreviation === b.abbreviation ? " active" : ""}`}
+                            onClick={() =>
+                              navigate({
+                                to: "/read/bible",
+                                search: (prev: any) => ({ ...prev, book: b.abbreviation }),
+                                replace: true,
+                              })
+                            }
+                          >
+                            {b.full_name}
+                            {bookCounts[b.abbreviation] ? ` · ${bookCounts[b.abbreviation]}` : ""}
+                          </button>
+                        ) : null,
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </section>
+            ))}
+            <p className="lib-date">Outlined books have studies · Navy is your selected book</p>
+          </div>
+          <div className="lib-card">
+            <div className="lib-label">
+              {bibleSection(index)} · {chapterCounts[index] ?? 0} chapters
+            </div>
+            <h2>{selected?.full_name}</h2>
+            <div className="lib-chapters">
+              {Array.from({ length: chapterCounts[index] ?? 0 }, (_, i) => (
+                <button
+                  key={i}
+                  disabled={busy}
+                  className={chapters.has(i + 1) ? "studied" : ""}
+                  onClick={() => start(i + 1)}
+                  aria-label={`Start study in ${selected?.full_name} ${i + 1}`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+            <p className="lib-date">
+              Chapters with a study are outlined. Tap a chapter to start a study there.
+            </p>
+            <div className="lib-label">Your studies in {selected?.full_name}</div>
+            {inBook.map((s) => (
+              <div className="lib-row" key={s.id}>
+                <span className="name">
+                  <strong>{s.title}</strong>
+                  <small>edited {shortDate(s.updated_at)}</small>
+                </span>
+                <Link className="lib-link" to="/read" search={{ open: s.id }}>
+                  Resume →
+                </Link>
+              </div>
+            ))}
+            <button className="lib-btn yellow" disabled={busy || !selected} onClick={() => start()}>
+              + Start a study in {selected?.full_name}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="lib-page sl">
+      <style>
+        {CSS +
+          LIBRARY_CSS +
+          `
+  .sl-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,1fr);gap:22px}.sl-right{grid-column:1;grid-row:1}.sl-left{grid-column:2;grid-row:1}.sl-right .ws-root{margin:0;min-height:360px}.sl-right .ws-badge.study{background:var(--primary);color:var(--primary-foreground)}.sl-right .ws-desc.study{display:none}.sl-right .ws-empty-body{min-height:275px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;font-size:13px;line-height:1.6}.sl-right:has(.ws-empty-body) .ws-head{margin-bottom:0}.sl-row{border:0;border-bottom:1px solid var(--border);border-radius:0;padding:13px 0}.sl-list{border:1px solid var(--border);border-radius:14px;padding:0 14px;background:var(--card)}.sl-listhead .rd-viewtoggle{flex-wrap:wrap}.rd-viewtoggle{display:flex;width:fit-content;border:1px solid var(--border);border-radius:999px;background:var(--card);padding:3px;max-width:100%}.rd-viewtoggle button{border:0;background:none;color:var(--muted-foreground);font-family:inherit;border-radius:999px;cursor:pointer;padding:7px 10px;font-size:12px;text-transform:none;letter-spacing:0}.sl-right .ws-tabsrow{border:0;flex-wrap:wrap}.sl-right .ws-notetabs{flex-wrap:wrap;overflow:visible}.sl-right .ws-notetab[data-clip]{visibility:visible}.sl-right .ws-opencount{display:none}.sl-right .ws-tabsrow.one .ws-notetab{display:flex}.sl-right .ws-notetab{border:1px solid var(--border);border-radius:999px;padding:5px 10px;margin-bottom:5px}.sl-right .ws-notetab.active{background:var(--lib-lav)}.sl-outline,.rd-newstudy{min-height:34px;padding:6px 15px;font-size:13px}.sl-chip{padding:0;background:none;color:var(--muted-foreground);letter-spacing:.12em;text-transform:uppercase;font-size:10px;font-weight:700}.rd-viewtoggle button.active{background:var(--primary);color:var(--primary-foreground)}.sl-right .ws-head{align-items:center}.sl-listhead>.sl-bible{display:none}
+  @media(max-width:1000px){.sl-cols{grid-template-columns:1fr}.sl-right,.sl-left{grid-column:1;grid-row:auto}.sl-right{grid-row:1}.sl-left{grid-row:2}}
+  `}
+      </style>
+      {header}
+      {folderForm}
+      <div className="lib-sectionhead">
+        <div className="lib-label">Pick back up</div>
+        <Link className="lib-link" to="/read/studies">
+          All {studies.length} studies →
+        </Link>
+      </div>
+      {!rail.length ? (
+        <div className="sl-empty">No studies yet. Start one with “+ New study”.</div>
+      ) : (
+        <div className="lib-recent">
+          {rail.map((s) => (
+            <article className="lib-card" key={s.id}>
+              <div className="lib-sectionhead" style={{ margin: 0 }}>
+                <span className="lib-label">{bookName(s.books_of_bible?.[0] ?? "Study")}</span>
+                {s.status === "open" && <span className="lib-open">OPEN</span>}
+              </div>
+              <h3 className="lib-title" style={{ WebkitLineClamp: 1 }}>
+                {s.title || "Untitled study"}
+              </h3>
+              <span className="lib-date">edited {shortDate(s.updated_at)}</span>
+              <p className="lib-preview">
+                {notePreview(s.body_text, true)
+                  ? `You left off: ${notePreview(s.body_text, true)}`
+                  : "No writing yet."}
+              </p>
+              <button
+                className={`lib-btn${s.status === "open" ? " primary" : rail[0]?.id === s.id ? " yellow" : ""}`}
+                style={{ marginTop: "auto" }}
+                onClick={() => openStudy(s.id)}
+              >
+                {s.status === "open" ? "Go to study" : "Resume study"}
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+      <div className="sl-cols">
+        <aside className="sl-left">
+          <div className="lib-sectionhead">
+            <div className="lib-label">Library</div>
+            <Link className="lib-link" to="/read/bible">
+              Whole Bible →
+            </Link>
+          </div>
+          {left}
+          <div className="lib-topics">
+            <div className="lib-label">Topics you keep coming back to</div>
+            {Object.keys(topicCounts)
+              .sort((a, b) => topicCounts[b] - topicCounts[a])
+              .slice(0, 4)
+              .map((id) => (
+                <button
+                  className="lib-btn"
+                  key={id}
+                  onClick={() => {
+                    setView("topics");
+                    setExpanded(id);
+                  }}
+                >
+                  {topicName(id)}
+                </button>
+              ))}
+          </div>
+        </aside>
+        <div className="sl-right" id="sec-workspace">
           {userId && (
-            <WorkspaceSection
-              mode="studies"
-              userId={uid}
-              ensureEntry={async () => null}
-              currentEntryId={null}
-              openRequest={openReq}
-              logDate={localISO()}
-              isFocused={focused}
-              onToggleFocus={() => setFocused((v) => !v)}
-            />
+            <>
+              <WorkspaceSection
+                mode="studies"
+                libraryDesign
+                onLibraryClose={(id) =>
+                  setRecentClosed((cur) => [id, ...cur.filter((x) => x !== id)])
+                }
+                userId={uid}
+                ensureEntry={async () => null}
+                currentEntryId={null}
+                openRequest={openReq}
+                logDate={localISO()}
+                isFocused={focused}
+                onToggleFocus={() => setFocused((v) => !v)}
+              />
+            </>
+          )}
+          {selectedWord && (
+            <div className="wb-card">
+              <WordCard
+                userId={uid}
+                word={selectedWord}
+                onOpenRef={(r) => void openStudy(r.workspace_item_id, r.id)}
+                onDeleted={() => setWordSel(null)}
+              />
+            </div>
           )}
         </div>
       </div>
-
       <DeleteConfirmModal
         open={confirmDeleteFolder}
         title="Delete this folder?"
         message="The folder is removed. Its studies are kept and become unfiled."
         onCancel={() => setConfirmDeleteFolder(false)}
-        onConfirm={() => { if (currentFolder) void deleteFolder(currentFolder.id); }}
+        onConfirm={() => {
+          if (currentFolder) void deleteFolder(currentFolder.id);
+        }}
       />
     </div>
   );

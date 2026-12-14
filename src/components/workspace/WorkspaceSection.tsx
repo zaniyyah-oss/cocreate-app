@@ -407,6 +407,8 @@ export function WorkspaceSection({
   openRequest = null,
   logDate,
   mode = "workspace",
+  libraryDesign = false,
+  onLibraryClose,
 }: {
   userId: string;
   ensureEntry: () => Promise<string | null>;
@@ -424,6 +426,8 @@ export function WorkspaceSection({
   logDate?: string;
   /** "studies" = Read page study workspace: open studies only, no notes. */
   mode?: "workspace" | "studies";
+  libraryDesign?: boolean;
+  onLibraryClose?: (id:string)=>void;
 }) {
   const studiesOnly = mode === "studies";
   const isHistory = !!historyEntryId;
@@ -581,9 +585,15 @@ export function WorkspaceSection({
   });
 
   /** The open note's own actions, so the tab sheet can file it away after flushing its save. */
-  const noteApiRef = useRef<{ fileAway: () => Promise<void> } | null>(null);
+  const noteApiRef = useRef<{ fileAway: () => Promise<void>; flush: () => Promise<void> } | null>(null);
   const closeNote = async (n: WorkspaceItem) => {
     if (guest) { onGuestGate?.("save"); return; }
+    if(libraryDesign){
+      if(n.id===activeId)await noteApiRef.current?.flush();
+      const {error}=await supabase.from("workspace_items" as any).update({status:"closed",closed_at:new Date().toISOString()}).eq("id",n.id);
+      if(error){console.error("close study failed",error);return;}
+      onLibraryClose?.(n.id);qc.invalidateQueries({queryKey:["workspace-items",userId]});return;
+    }
     if (n.id === activeId && noteApiRef.current) { await noteApiRef.current.fileAway(); return; }
     const empty = n.kind === "study" && isEmptyStudy(n.title, n.body_text);
     const q = supabase.from("workspace_items" as any);
@@ -856,6 +866,7 @@ export function WorkspaceSection({
             >
               {n.kind === "study" && <span className="ws-sdot" aria-label="Study" />}
               {n.title?.trim() || "Untitled"}
+              {libraryDesign && <span role="button" tabIndex={0} aria-label={`Close ${n.title?.trim() || "Untitled"}`} onClick={e=>{e.stopPropagation();void closeNote(n);}} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();void closeNote(n);}}}>×</span>}
             </button>
           ))}
         </div>
@@ -871,7 +882,7 @@ export function WorkspaceSection({
         <div className="ws-empty-body">Loading…</div>
       ) : !activeNote ? (
         <div className="ws-empty-body">
-          {studiesOnly ? "No studies open. Tap any study above to open it here." : isHistory ? "No notes were created on this day." : "No open notes. Start a new one to begin."}
+          {libraryDesign ? <><strong style={{color:"var(--foreground)",marginBottom:8}}>Nothing open right now</strong><span>Choose Resume on a study above, or open a book, topic or word from your library. Studies you open show up here as tabs.</span></> : studiesOnly ? "No studies open. Tap any study above to open it here." : isHistory ? "No notes were created on this day." : "No open notes. Start a new one to begin."}
         </div>
       ) : (
         <NoteBody key={activeNote.id} apiRef={noteApiRef} item={activeNote} logDate={logDate} folderName={activeNote.folder_id ? folderNames[activeNote.folder_id] : undefined} bookName={bookName} studiesMode={studiesOnly} isFocused={isFocused} onToggleFocus={onToggleFocus} userId={userId} guest={guest} onGuestGate={onGuestGate} onTitleChange={() => { /* live tab label */ }} onGuestUpdate={(patch) => setGuestItems((cur) => cur.map((i) => (i.id === activeNote.id ? { ...i, ...patch, updated_at: new Date().toISOString() } : i)))} />
@@ -1040,7 +1051,7 @@ function NoteBody({
   onToggleFocus,
   apiRef,
 }: {
-  apiRef?: MutableRefObject<{ fileAway: () => Promise<void> } | null>;
+  apiRef?: MutableRefObject<{ fileAway: () => Promise<void>; flush: () => Promise<void> } | null>;
   studiesMode?: boolean;
   isFocused?: boolean;
   onToggleFocus?: () => void;
@@ -1248,7 +1259,7 @@ function NoteBody({
   fileAwayRef.current = fileAway;
   useEffect(() => {
     if (!apiRef) return;
-    apiRef.current = { fileAway: () => fileAwayRef.current() };
+    apiRef.current = { fileAway: () => fileAwayRef.current(), flush: () => flushSave() };
     return () => { apiRef.current = null; };
   }, [apiRef]);
 

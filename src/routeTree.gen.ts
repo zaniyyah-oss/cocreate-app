@@ -49,10 +49,14 @@ import { Route as DevotionalsIndexRouteImport } from './routes/devotionals.index
 import { Route as DevotionalsIdRouteImport } from './routes/devotionals.$id'
 import { Route as EssaysIdRouteImport } from './routes/essays.$id'
 import { Route as ExploreDevotionalsRouteImport } from './routes/explore_.devotionals'
+import { Route as NotesAllRouteImport } from './routes/notes_.all'
+import { Route as NotesTodosRouteImport } from './routes/notes_.todos'
 import { Route as PlansNewRouteImport } from './routes/plans.new'
 import { Route as PodcastsIdRouteImport } from './routes/podcasts.$id'
 import { Route as PreviewTokenRouteImport } from './routes/preview.$token'
 import { Route as ReadAbbrRouteImport } from './routes/read.$abbr'
+import { Route as ReadBibleRouteImport } from './routes/read_.bible'
+import { Route as ReadStudiesRouteImport } from './routes/read_.studies'
 import { Route as SeriesSlugRouteImport } from './routes/series.$slug'
 import { Route as StudioIndexRouteImport } from './routes/studio.index'
 import { Route as StudioClipsRouteImport } from './routes/studio.clips'
@@ -276,6 +280,16 @@ const ExploreDevotionalsRoute = ExploreDevotionalsRouteImport.update({
   path: '/explore/devotionals',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotesAllRoute = NotesAllRouteImport.update({
+  id: '/notes_/all',
+  path: '/notes/all',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotesTodosRoute = NotesTodosRouteImport.update({
+  id: '/notes_/todos',
+  path: '/notes/todos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlansNewRoute = PlansNewRouteImport.update({
   id: '/plans/new',
   path: '/plans/new',
@@ -295,6 +309,16 @@ const ReadAbbrRoute = ReadAbbrRouteImport.update({
   id: '/$abbr',
   path: '/$abbr',
   getParentRoute: () => ReadRoute,
+} as any)
+const ReadBibleRoute = ReadBibleRouteImport.update({
+  id: '/read_/bible',
+  path: '/read/bible',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReadStudiesRoute = ReadStudiesRouteImport.update({
+  id: '/read_/studies',
+  path: '/read/studies',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SeriesSlugRoute = SeriesSlugRouteImport.update({
   id: '/series/$slug',
@@ -446,10 +470,14 @@ export interface FileRoutesByFullPath {
   '/devotionals/$id': typeof DevotionalsIdRoute
   '/essays/$id': typeof EssaysIdRoute
   '/explore/devotionals': typeof ExploreDevotionalsRoute
+  '/notes/all': typeof NotesAllRoute
+  '/notes/todos': typeof NotesTodosRoute
   '/plans/new': typeof PlansNewRoute
   '/podcasts/$id': typeof PodcastsIdRoute
   '/preview/$token': typeof PreviewTokenRoute
   '/read/$abbr': typeof ReadAbbrRoute
+  '/read/bible': typeof ReadBibleRoute
+  '/read/studies': typeof ReadStudiesRoute
   '/series/$slug': typeof SeriesSlugRoute
   '/studio/clips': typeof StudioClipsRoute
   '/studio/comments': typeof StudioCommentsRoute
@@ -510,10 +538,14 @@ export interface FileRoutesByTo {
   '/devotionals/$id': typeof DevotionalsIdRoute
   '/essays/$id': typeof EssaysIdRoute
   '/explore/devotionals': typeof ExploreDevotionalsRoute
+  '/notes/all': typeof NotesAllRoute
+  '/notes/todos': typeof NotesTodosRoute
   '/plans/new': typeof PlansNewRoute
   '/podcasts/$id': typeof PodcastsIdRoute
   '/preview/$token': typeof PreviewTokenRoute
   '/read/$abbr': typeof ReadAbbrRoute
+  '/read/bible': typeof ReadBibleRoute
+  '/read/studies': typeof ReadStudiesRoute
   '/series/$slug': typeof SeriesSlugRoute
   '/studio/clips': typeof StudioClipsRoute
   '/studio/comments': typeof StudioCommentsRoute
@@ -579,10 +611,14 @@ export interface FileRoutesById {
   '/devotionals/$id': typeof DevotionalsIdRoute
   '/essays/$id': typeof EssaysIdRoute
   '/explore_/devotionals': typeof ExploreDevotionalsRoute
+  '/notes_/all': typeof NotesAllRoute
+  '/notes_/todos': typeof NotesTodosRoute
   '/plans/new': typeof PlansNewRoute
   '/podcasts/$id': typeof PodcastsIdRoute
   '/preview/$token': typeof PreviewTokenRoute
   '/read/$abbr': typeof ReadAbbrRoute
+  '/read_/bible': typeof ReadBibleRoute
+  '/read_/studies': typeof ReadStudiesRoute
   '/series/$slug': typeof SeriesSlugRoute
   '/studio/clips': typeof StudioClipsRoute
   '/studio/comments': typeof StudioCommentsRoute
@@ -649,10 +685,14 @@ export interface FileRouteTypes {
     | '/devotionals/$id'
     | '/essays/$id'
     | '/explore/devotionals'
+    | '/notes/all'
+    | '/notes/todos'
     | '/plans/new'
     | '/podcasts/$id'
     | '/preview/$token'
     | '/read/$abbr'
+    | '/read/bible'
+    | '/read/studies'
     | '/series/$slug'
     | '/studio/clips'
     | '/studio/comments'
@@ -713,10 +753,14 @@ export interface FileRouteTypes {
     | '/devotionals/$id'
     | '/essays/$id'
     | '/explore/devotionals'
+    | '/notes/all'
+    | '/notes/todos'
     | '/plans/new'
     | '/podcasts/$id'
     | '/preview/$token'
     | '/read/$abbr'
+    | '/read/bible'
+    | '/read/studies'
     | '/series/$slug'
     | '/studio/clips'
     | '/studio/comments'
@@ -781,10 +825,14 @@ export interface FileRouteTypes {
     | '/devotionals/$id'
     | '/essays/$id'
     | '/explore_/devotionals'
+    | '/notes_/all'
+    | '/notes_/todos'
     | '/plans/new'
     | '/podcasts/$id'
     | '/preview/$token'
     | '/read/$abbr'
+    | '/read_/bible'
+    | '/read_/studies'
     | '/series/$slug'
     | '/studio/clips'
     | '/studio/comments'
@@ -844,9 +892,13 @@ export interface RootRouteChildren {
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   EssaysIdRoute: typeof EssaysIdRoute
   ExploreDevotionalsRoute: typeof ExploreDevotionalsRoute
+  NotesAllRoute: typeof NotesAllRoute
+  NotesTodosRoute: typeof NotesTodosRoute
   PlansNewRoute: typeof PlansNewRoute
   PodcastsIdRoute: typeof PodcastsIdRoute
   PreviewTokenRoute: typeof PreviewTokenRoute
+  ReadBibleRoute: typeof ReadBibleRoute
+  ReadStudiesRoute: typeof ReadStudiesRoute
   SeriesSlugRoute: typeof SeriesSlugRoute
   TeachingsIdRoute: typeof TeachingsIdRoute
   TopicsSlugRoute: typeof TopicsSlugRoute
@@ -1137,6 +1189,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExploreDevotionalsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notes_/all': {
+      id: '/notes_/all'
+      path: '/notes/all'
+      fullPath: '/notes/all'
+      preLoaderRoute: typeof NotesAllRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notes_/todos': {
+      id: '/notes_/todos'
+      path: '/notes/todos'
+      fullPath: '/notes/todos'
+      preLoaderRoute: typeof NotesTodosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plans/new': {
       id: '/plans/new'
       path: '/plans/new'
@@ -1164,6 +1230,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/read/$abbr'
       preLoaderRoute: typeof ReadAbbrRouteImport
       parentRoute: typeof ReadRoute
+    }
+    '/read_/bible': {
+      id: '/read_/bible'
+      path: '/read/bible'
+      fullPath: '/read/bible'
+      preLoaderRoute: typeof ReadBibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/read_/studies': {
+      id: '/read_/studies'
+      path: '/read/studies'
+      fullPath: '/read/studies'
+      preLoaderRoute: typeof ReadStudiesRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/series/$slug': {
       id: '/series/$slug'
@@ -1449,9 +1529,13 @@ const rootRouteChildren: RootRouteChildren = {
   CollectionsSlugRoute: CollectionsSlugRoute,
   EssaysIdRoute: EssaysIdRoute,
   ExploreDevotionalsRoute: ExploreDevotionalsRoute,
+  NotesAllRoute: NotesAllRoute,
+  NotesTodosRoute: NotesTodosRoute,
   PlansNewRoute: PlansNewRoute,
   PodcastsIdRoute: PodcastsIdRoute,
   PreviewTokenRoute: PreviewTokenRoute,
+  ReadBibleRoute: ReadBibleRoute,
+  ReadStudiesRoute: ReadStudiesRoute,
   SeriesSlugRoute: SeriesSlugRoute,
   TeachingsIdRoute: TeachingsIdRoute,
   TopicsSlugRoute: TopicsSlugRoute,
