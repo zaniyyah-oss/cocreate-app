@@ -37,3 +37,14 @@ export function eventDateError(start: string, end: string, startTime: string, en
   if (end === start && startTime && endTime && endTime <= startTime) return "End time must be after start time.";
   return null;
 }
+/** Day list order: all-day items first, then earliest to latest; ties keep their saved order. */
+export function sortDayEvents<T extends { start_time?: string | null }>(events: T[]): T[] {
+  return events
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => {
+      const at = a.event.start_time || "";
+      const bt = b.event.start_time || "";
+      return at === bt ? a.index - b.index : at < bt ? -1 : 1;
+    })
+    .map((row) => row.event);
+}

@@ -32,7 +32,7 @@ import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { AppShell, studioHref } from "@/components/AppShell";
 import { MobileWorkspaceTop, EditedTodayRow } from "@/components/workspace/MobileWorkspaceTop";
 import { isEventOver } from "@/lib/event-over";
-import { eventDateError, eventsByDay } from "@/lib/event-span";
+import { eventDateError, eventsByDay, sortDayEvents } from "@/lib/event-span";
 import { SectionTabs } from "@/components/workspace/SectionTabs";
 import { ExpandIcon } from "@/components/workspace/ExpandIcon";
 import type { EditedItem } from "@/lib/edited-today";
@@ -2693,7 +2693,7 @@ function TodayEventsBanner({ userId, dateISO, variant = "pills" }: { userId: str
   // Timed events drop off once they're over; the clock is re-read every minute.
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(t); }, []);
-  const events = (evMap.get(dateISO) ?? []).filter(e => (e.item_type ?? "event") === "event" && !e.hide_from_workspace && !isEventOver(e, dateISO, now));
+  const events = sortDayEvents((evMap.get(dateISO) ?? []).filter(e => (e.item_type ?? "event") === "event" && !e.hide_from_workspace && !isEventOver(e, dateISO, now)));
   const [addOpen, setAddOpen] = useState(false);
   const [editEvent, setEditEventRaw] = useState<UserEvent | null>(null);
   const [recurEdit, setRecurEdit] = useState<RecurringTask | null>(null);

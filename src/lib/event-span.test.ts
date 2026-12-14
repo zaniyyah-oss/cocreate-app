@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventDateError, eventsByDay } from "./event-span";
+import { eventDateError, eventsByDay, sortDayEvents } from "./event-span";
 
 describe("multi-day events", () => {
   const event = { event_date: "2026-12-30", end_date: "2027-01-02", start_time: null, end_time: null };
@@ -26,5 +26,15 @@ describe("multi-day events", () => {
   it("allows earlier end times on later dates, not on the same day", () => {
     expect(eventDateError("2026-12-13", "2026-12-14", "18:00", "09:00")).toBeNull();
     expect(eventDateError("2026-12-13", "2026-12-13", "18:00", "09:00")).toBe("End time must be after start time.");
+  });
+  it("lists all-day events first, then earliest to latest, whatever order they were created in", () => {
+    const created = [
+      { title: "Dinner", start_time: "18:30:00" },
+      { title: "Spirit Week", start_time: null },
+      { title: "Workout", start_time: "04:30:00" },
+      { title: "Hair", start_time: "15:30:00" },
+      { title: "Holiday" },
+    ];
+    expect(sortDayEvents(created).map((e) => e.title)).toEqual(["Spirit Week", "Holiday", "Workout", "Hair", "Dinner"]);
   });
 });

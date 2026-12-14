@@ -326,3 +326,6 @@ html[data-mode="night"] .ws-editor-content mark span[style*="color"] { color: #1
 /* Focus overlay open: nothing of the page behind may show, even under the status bar. */
 html.cc-focus-open .app-shell { visibility: hidden; }
 html.cc-focus-open .app-shell :is(.ws-root.is-full, [role="dialog"], [aria-modal="true"]) { visibility: visible; }
+
+/* An open dialog, sheet or menu locks the page; pinned bars drop under its layer so they never cover it. */
+body[data-scroll-locked] :is(.de-tabs, .app-bottomnav, .app-topbar) { z-index: 30; }
