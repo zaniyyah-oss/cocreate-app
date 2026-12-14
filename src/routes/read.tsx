@@ -121,10 +121,10 @@ function useRecentStudies() {
 
 const RD_CSS = `
         .rd-wrap{
-          width:100%;max-width:1280px;margin:0;padding:28px 32px 96px;
+          width:100%;margin:0;box-sizing:border-box;padding:28px 32px 96px;
           font-family:var(--font-body);color:var(--foreground);
         }
-        @media (min-width:1024px){.rd-wrap{padding-left:36px;padding-right:36px;}}
+        @media (min-width:1024px){.rd-wrap{padding-left:44px;padding-right:44px;}}
         .rd-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:36px;}
         .rd-tabs{
           display:inline-flex;background:var(--card);border-radius:999px;padding:5px;
@@ -299,7 +299,7 @@ const RD_CSS = `
         .rd-listsort{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
         .rd-listsort select{appearance:none;-webkit-appearance:none;border:1.5px solid var(--border);background:var(--card);border-radius:999px;padding:6px 28px 6px 12px;font-family:inherit;font-size:12px;font-weight:700;color:var(--foreground);cursor:pointer;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%23181A4D' d='M6 8L0 0h12z'/></svg>");background-repeat:no-repeat;background-position:right 10px center;background-size:9px 6px;letter-spacing:normal;text-transform:none;}
 
-        .rd-recent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+        .rd-recent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
         @media (max-width:900px){.rd-recent-grid{grid-template-columns:1fr;}}
         .rd-card{
           background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:20px 22px;
