@@ -184,7 +184,7 @@ const CSS = `
 .de-shell{width:100%;margin:0;padding:28px 44px 120px;box-sizing:border-box;}
 .de-shell-inner{padding:0;}
 .de-desk{width:100%;min-width:0;}
-@media (min-width:900px){.de-desk{width:80%;margin-left:auto;margin-right:auto;}}
+@media (min-width:900px){.de-desk{width:90%;margin-left:auto;margin-right:auto;}}
 .de-headcard{background:transparent;padding:0;margin:0 0 4px;border:none;position:relative;}
 .de-headcard-inner{padding:0;}
 
