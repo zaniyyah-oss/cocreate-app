@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { pinOffset } from "@/lib/pin-offset";
+import { sectionAtReadingEdge } from "@/lib/section-position";
 
 /** Mobile-only section tabs for the Workspace page: sticky, scroll-spied, tap to jump. */
 
@@ -32,8 +33,6 @@ export function SectionTabs() {
   const probeRef = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState<string>(TABS[0].id);
   const [stuck, setStuck] = useState(false);
-  /** While a tap's smooth scroll is running, the tapped tab stays active. */
-  const lockRef = useRef(0);
 
   // Pinned state: the marker sits just above the bar and leaves the screen when the bar pins.
   useEffect(() => {
@@ -59,29 +58,40 @@ export function SectionTabs() {
     return () => { window.removeEventListener("resize", measure); window.removeEventListener("orientationchange", measure); };
   }, []);
 
-  // Scroll-spy: the active tab is the first section crossing a band just under the bar.
+  // Track the actual reading edge, not the first intersection in a broad band.
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
-    const visible = new Set<string>();
-    let io: IntersectionObserver | null = null;
-    const start = () => {
-      io?.disconnect();
-      const h = nav.offsetHeight;
-      if (!h) return; // hidden on desktop
-      const top = Math.round(nav.getBoundingClientRect().height + 12);
-      io = new IntersectionObserver((entries) => {
-        for (const e of entries) { if (e.isIntersecting) visible.add(e.target.id); else visible.delete(e.target.id); }
-        if (Date.now() < lockRef.current) return;
-        const first = TABS.find((t) => visible.has(t.id));
-        if (first) setActive(first.id);
-      }, { rootMargin: `-${top}px 0px -55% 0px`, threshold: 0 });
-      for (const t of TABS) { const el = document.getElementById(t.id); if (el) io.observe(el); }
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      if (!nav.offsetHeight) return; // hidden on desktop
+      const edge = nav.getBoundingClientRect().bottom + 12;
+      const sections = TABS.flatMap((tab) => {
+        const el = document.getElementById(tab.id);
+        return el ? [{ id: tab.id, bottom: el.getBoundingClientRect().bottom }] : [];
+      });
+      const next = sectionAtReadingEdge(sections, edge);
+      if (next) setActive(next);
     };
-    start();
-    const ro = new ResizeObserver(start);
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const ro = new ResizeObserver(schedule);
     ro.observe(nav);
-    return () => { io?.disconnect(); ro.disconnect(); };
+    const content = nav.closest(".de-shell-inner");
+    if (content) ro.observe(content);
+    for (const tab of TABS) {
+      const el = document.getElementById(tab.id);
+      if (el) ro.observe(el);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      ro.disconnect();
+    };
   }, []);
 
   const jump = (id: string) => {
@@ -89,7 +99,6 @@ export function SectionTabs() {
     const nav = navRef.current;
     if (!el || !nav) return;
     setActive(id);
-    lockRef.current = Date.now() + 900;
     const safe = parseFloat(getComputedStyle(nav).top) || 0;
     const y = el.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - safe - 10;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
