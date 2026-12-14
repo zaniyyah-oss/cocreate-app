@@ -993,6 +993,7 @@ export type Database = {
           entry_title: string | null
           further_reading_text: string | null
           id: string
+          is_starred: boolean
           pray_items: NonNullable<Json>
           pray_text: string | null
           reflect_text: string | null
@@ -1019,6 +1020,7 @@ export type Database = {
           entry_title?: string | null
           further_reading_text?: string | null
           id?: string
+          is_starred?: boolean
           pray_items?: NonNullable<Json>
           pray_text?: string | null
           reflect_text?: string | null
@@ -1044,6 +1046,7 @@ export type Database = {
           entry_title?: string | null
           further_reading_text?: string | null
           id?: string
+          is_starred?: boolean
           pray_items?: NonNullable<Json>
           pray_text?: string | null
           reflect_text?: string | null
@@ -3279,6 +3282,28 @@ export type Database = {
       }
     }
     Functions: {
+      calendar_entry_days: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          entry_date: string
+          has_prayer: boolean
+          has_where: boolean
+          id: string
+          is_starred: boolean
+          photo_paths: string[]
+          preview: string
+          search_text: string
+          template_id: string
+          title: string
+        }[]
+      }
+      calendar_entry_months: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          entries: number
+          month: string
+        }[]
+      }
       comments_review_count: {
         Args: Record<PropertyKey, never>
         Returns: number

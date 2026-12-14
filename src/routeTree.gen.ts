@@ -44,6 +44,10 @@ import { Route as AdminInvitesRouteImport } from './routes/admin.invites'
 import { Route as AdminNewRouteImport } from './routes/admin.new'
 import { Route as AdminPageContentRouteImport } from './routes/admin.page-content'
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
+import { Route as CalendarDayRouteImport } from './routes/calendar_.day'
+import { Route as CalendarEntriesRouteImport } from './routes/calendar_.entries'
+import { Route as CalendarMonthRouteImport } from './routes/calendar_.month'
+import { Route as CalendarWeekRouteImport } from './routes/calendar_.week'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
 import { Route as DevotionalsIndexRouteImport } from './routes/devotionals.index'
 import { Route as DevotionalsIdRouteImport } from './routes/devotionals.$id'
@@ -253,6 +257,26 @@ const AdminPageContentRoute = AdminPageContentRouteImport.update({
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth_/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarDayRoute = CalendarDayRouteImport.update({
+  id: '/calendar_/day',
+  path: '/calendar/day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarEntriesRoute = CalendarEntriesRouteImport.update({
+  id: '/calendar_/entries',
+  path: '/calendar/entries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarMonthRoute = CalendarMonthRouteImport.update({
+  id: '/calendar_/month',
+  path: '/calendar/month',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarWeekRoute = CalendarWeekRouteImport.update({
+  id: '/calendar_/week',
+  path: '/calendar/week',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
@@ -466,6 +490,10 @@ export interface FileRoutesByFullPath {
   '/admin/new': typeof AdminNewRoute
   '/admin/page-content': typeof AdminPageContentRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/calendar/day': typeof CalendarDayRoute
+  '/calendar/entries': typeof CalendarEntriesRoute
+  '/calendar/month': typeof CalendarMonthRoute
+  '/calendar/week': typeof CalendarWeekRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/devotionals/$id': typeof DevotionalsIdRoute
   '/essays/$id': typeof EssaysIdRoute
@@ -534,6 +562,10 @@ export interface FileRoutesByTo {
   '/admin/new': typeof AdminNewRoute
   '/admin/page-content': typeof AdminPageContentRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/calendar/day': typeof CalendarDayRoute
+  '/calendar/entries': typeof CalendarEntriesRoute
+  '/calendar/month': typeof CalendarMonthRoute
+  '/calendar/week': typeof CalendarWeekRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/devotionals/$id': typeof DevotionalsIdRoute
   '/essays/$id': typeof EssaysIdRoute
@@ -607,6 +639,10 @@ export interface FileRoutesById {
   '/admin/new': typeof AdminNewRoute
   '/admin/page-content': typeof AdminPageContentRoute
   '/auth_/callback': typeof AuthCallbackRoute
+  '/calendar_/day': typeof CalendarDayRoute
+  '/calendar_/entries': typeof CalendarEntriesRoute
+  '/calendar_/month': typeof CalendarMonthRoute
+  '/calendar_/week': typeof CalendarWeekRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/devotionals/$id': typeof DevotionalsIdRoute
   '/essays/$id': typeof EssaysIdRoute
@@ -681,6 +717,10 @@ export interface FileRouteTypes {
     | '/admin/new'
     | '/admin/page-content'
     | '/auth/callback'
+    | '/calendar/day'
+    | '/calendar/entries'
+    | '/calendar/month'
+    | '/calendar/week'
     | '/collections/$slug'
     | '/devotionals/$id'
     | '/essays/$id'
@@ -749,6 +789,10 @@ export interface FileRouteTypes {
     | '/admin/new'
     | '/admin/page-content'
     | '/auth/callback'
+    | '/calendar/day'
+    | '/calendar/entries'
+    | '/calendar/month'
+    | '/calendar/week'
     | '/collections/$slug'
     | '/devotionals/$id'
     | '/essays/$id'
@@ -821,6 +865,10 @@ export interface FileRouteTypes {
     | '/admin/new'
     | '/admin/page-content'
     | '/auth_/callback'
+    | '/calendar_/day'
+    | '/calendar_/entries'
+    | '/calendar_/month'
+    | '/calendar_/week'
     | '/collections/$slug'
     | '/devotionals/$id'
     | '/essays/$id'
@@ -889,6 +937,10 @@ export interface RootRouteChildren {
   UpNextRoute: typeof UpNextRoute
   WatchRoute: typeof WatchRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  CalendarDayRoute: typeof CalendarDayRoute
+  CalendarEntriesRoute: typeof CalendarEntriesRoute
+  CalendarMonthRoute: typeof CalendarMonthRoute
+  CalendarWeekRoute: typeof CalendarWeekRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   EssaysIdRoute: typeof EssaysIdRoute
   ExploreDevotionalsRoute: typeof ExploreDevotionalsRoute
@@ -1152,6 +1204,34 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar_/day': {
+      id: '/calendar_/day'
+      path: '/calendar/day'
+      fullPath: '/calendar/day'
+      preLoaderRoute: typeof CalendarDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar_/entries': {
+      id: '/calendar_/entries'
+      path: '/calendar/entries'
+      fullPath: '/calendar/entries'
+      preLoaderRoute: typeof CalendarEntriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar_/month': {
+      id: '/calendar_/month'
+      path: '/calendar/month'
+      fullPath: '/calendar/month'
+      preLoaderRoute: typeof CalendarMonthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar_/week': {
+      id: '/calendar_/week'
+      path: '/calendar/week'
+      fullPath: '/calendar/week'
+      preLoaderRoute: typeof CalendarWeekRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections/$slug': {
@@ -1526,6 +1606,10 @@ const rootRouteChildren: RootRouteChildren = {
   UpNextRoute: UpNextRoute,
   WatchRoute: WatchRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  CalendarDayRoute: CalendarDayRoute,
+  CalendarEntriesRoute: CalendarEntriesRoute,
+  CalendarMonthRoute: CalendarMonthRoute,
+  CalendarWeekRoute: CalendarWeekRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
   EssaysIdRoute: EssaysIdRoute,
   ExploreDevotionalsRoute: ExploreDevotionalsRoute,

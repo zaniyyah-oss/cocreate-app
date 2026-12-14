@@ -2229,7 +2229,7 @@ function recurFromId(id: string, tasksById: Map<string, RecurringTask>): Recurri
 }
 
 /** One-off events plus recurring events expanded over the range (ids "recur:<taskId>@<originalDate>"). */
-function useEventsWithRecurring(userId: string | null, startISO: string, endISO: string) {
+export function useEventsWithRecurring(userId: string | null, startISO: string, endISO: string) {
   const eventsQ = useUserEvents(userId, startISO, endISO);
   const recurQ = useRecurringTasks(userId);
   const showHolidays = useShowHolidays();

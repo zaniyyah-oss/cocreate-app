@@ -1,6 +1,5 @@
 # Current work
-- [x] Redesign Read with recent study cards, inline workspace and right-hand library.
-- [x] Add All studies and Whole Bible subpages.
-- [x] Redesign Notes with seven recent cards, inline tabs, library and bounded weekly tasks.
-- [x] Add All notes and All to-dos subpages with explicit task planning controls.
-- [x] Verify desktop/phone layouts, document preservation and task rules; run tests and validation.
+- [x] Build Calendar's shared header and side panel with date-preserving views.
+- [x] Apply Day schedule, Week columns and Month grid with soft event styles and connected tasks.
+- [x] Add Your entries with search, month jumps, filters, stars and On this day.
+- [x] Verify real entries, task completion, event editing, narrow layouts and tests.
