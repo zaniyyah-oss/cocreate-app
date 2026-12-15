@@ -12,4 +12,25 @@ export const CALENDAR_CSS = `
 .ccal-scheduled>.ccal-duration{display:flex;flex-direction:column;gap:1px;box-sizing:border-box;border:1px solid var(--ev);border-left:4px solid var(--ev);border-radius:10px;padding:4px 8px;overflow:auto;font-size:12px;line-height:1.4;min-height:28px;background:color-mix(in srgb,var(--ev) 20%,var(--card));margin:0;pointer-events:auto}.ccal-duration strong{font-size:12px;overflow-wrap:anywhere}.ccal-duration small{font-size:10px;font-weight:600}.ccal-eventnotes{font-size:10px;line-height:1.3;font-weight:400;color:var(--muted-foreground)}.ccal-now{position:absolute;left:48px;right:0;border-top:2px solid var(--underline);z-index:2;pointer-events:none}.ccal-now:before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--underline)}.ccal-now span{position:absolute;right:calc(100% + 6px);top:-9px;white-space:nowrap;font-size:10px;font-weight:700;color:var(--underline);background:var(--card)}.ccal-form label{display:flex;flex-direction:column;gap:6px;color:var(--foreground)}
 
 @media(min-width:1000px) and (max-width:1399px){.ccal-body{grid-template-columns:minmax(0,1fr)}.ccal-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ccal-side .ccal-key{grid-column:1/-1}.ccal-week{grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible}.ccal-daybody{grid-template-columns:minmax(0,1fr) 205px}.ccal-dayextras{display:block}}
+.ccal-dots,.ccal-legend,.ccal-selday,.ccal-allrow{display:none}
+@media(max-width:639px){
+.ccal[data-view=month] .ccal-month{gap:5px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 10px;margin-bottom:16px}
+.ccal-dowrest{display:none}
+.ccal[data-view=month] .ccal-cell{height:50px;min-height:0;border-radius:10px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);border:1px solid var(--border);color:var(--foreground)}
+.ccal[data-view=month] .ccal-cell>:not(.ccal-cellhead):not(.ccal-dots){display:none}
+.ccal[data-view=month] .ccal-cellhead{margin:0}.ccal[data-view=month] .ccal-entrytag{display:none}
+.ccal[data-view=month] .ccal-cell .ccal-daynum{font-size:14px;font-weight:700;padding:0;background:none;color:inherit;line-height:1}
+.ccal[data-view=month] .ccal-cell.has-entry{background:var(--document-topic);border-color:transparent}
+.ccal[data-view=month] .ccal-cell.other{background:none;border-color:transparent;color:color-mix(in srgb,var(--muted-foreground) 50%,var(--background))}
+.ccal[data-view=month] .ccal-cell.other .ccal-daynum{font-weight:500}
+.ccal[data-view=month] .ccal-cell.today,.ccal[data-view=month] .ccal-cell.selected{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.ccal[data-view=month] .ccal-dots{display:flex;gap:3px;height:4px}.ccal-dots i{width:4px;height:4px;border-radius:99px}
+.ccal-legend{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:var(--muted-foreground);border-top:1px solid var(--border);padding:10px 4px 0;margin-top:5px}
+.ccal-legend span{display:flex;align-items:center;gap:6px}.ccal-legend b{width:12px;height:12px;border-radius:3px;background:var(--document-topic)}.ccal-legend i{width:5px;height:5px;border-radius:99px;background:var(--teal-ink)}
+.ccal-selday{display:block}.ccal-selday .ccal-label{color:var(--foreground)}.ccal-selday .ccal-link{font-size:13px}
+.ccal-selentry{background:var(--document-topic);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ccal-selday .ccal-event{padding:7px 9px;font-size:13px}.ccal-selday .ccal-tasks{margin-top:10px}
+.ccal[data-view=month] :is(.ccal-minicard,.ccal-entrycount,.ccal-key){display:none}
+.ccal[data-view=month] .ccal-allrow{display:flex;justify-content:space-between;align-items:center;background:var(--document-topic);border-radius:14px;padding:16px 18px;font-size:14px;font-weight:700;color:var(--foreground);text-decoration:none}
+}
 `;

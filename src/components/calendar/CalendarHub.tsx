@@ -246,6 +246,9 @@ export function CalendarHub({
       </span>
     </button>
   );
+  // Phones select the day in place (the card under the grid shows it); wider screens open Day.
+  const pickDay = (day: string) =>
+    onChange(window.matchMedia("(max-width:639px)").matches ? "month" : "day", day);
   const step = (n: number) => {
     const d = dateAt(date);
     if (view === "month") d.setMonth(d.getMonth() + n, 1);
@@ -274,7 +277,7 @@ export function CalendarHub({
   const old = tasks.tasks.some((t) => t.day < week[0]! && !isChecklistDone(t.item));
   const selTask = tasks.tasks.find((t) => t.item.id === selectedTask);
   return (
-    <div className="ccal">
+    <div className="ccal" data-view={view}>
       <style dangerouslySetInnerHTML={{ __html: CALENDAR_CSS }} />
       <header className="ccal-head">
         <div>
@@ -453,7 +456,8 @@ export function CalendarHub({
             <div className="ccal-month">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                 <div className="ccal-dow" key={d}>
-                  {d}
+                  {d[0]}
+                  <span className="ccal-dowrest">{d.slice(1)}</span>
                 </div>
               ))}
               {month.map((day) => {
@@ -468,13 +472,18 @@ export function CalendarHub({
                     aria-label={`Open ${dateAt(day).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`}
                     key={day}
                     className={
-                      "ccal-cell" + (day === today ? " today" : "") + (other ? " other" : "")
+                      "ccal-cell" +
+                      (day === today ? " today" : "") +
+                      (day === date ? " selected" : "") +
+                      (e ? " has-entry" : "") +
+                      (other ? " other" : "")
                     }
-                    onClick={() => onChange("day", day)}
+                    aria-current={day === date ? "date" : undefined}
+                    onClick={() => pickDay(day)}
                     onKeyDown={(k) => {
                       if (k.key === "Enter" || k.key === " ") {
                         k.preventDefault();
-                        onChange("day", day);
+                        pickDay(day);
                       }
                     }}
                   >
@@ -482,6 +491,13 @@ export function CalendarHub({
                       <span className="ccal-daynum">{dateAt(day).getDate()}</span>
                       {e && <span className="ccal-entrytag">✓ Entry</span>}
                     </div>
+                    {ev.length > 0 && (
+                      <span className="ccal-dots" aria-hidden="true">
+                        {ev.slice(0, 3).map((x) => (
+                          <i key={x.id} style={{ background: `var(--ce-${calendarEventKind(x)})` }} />
+                        ))}
+                      </span>
+                    )}
                     <PlanLabel userId={userId} date={day} />
                     {ev.slice(0, 2).map(renderEvent)}
                     {ev.length > 2 && <div className="ccal-more">+{ev.length - 2} more</div>}
@@ -500,11 +516,48 @@ export function CalendarHub({
                   </div>
                 );
               })}
+              <div className="ccal-legend">
+                <span>
+                  <b />
+                  Tinted = you wrote an entry
+                </span>
+                <span>
+                  <i />
+                  Dots = events
+                </span>
+              </div>
             </div>
+          )}
+          {view === "month" && (
+            <section className="ccal-card ccal-selday" aria-label="Selected day">
+              <div className="ccal-rowhead">
+                <span className="ccal-label">
+                  {selected.toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </span>
+                <button className="ccal-link" onClick={() => onChange("day", date)}>
+                  Open day →
+                </button>
+              </div>
+              {entry && (
+                <p className="ccal-selentry">
+                  <b>✓ Entry</b>
+                  {(entry.preview || entry.title) && <> · {entry.preview || entry.title}</>}
+                </p>
+              )}
+              {allToday.map(renderEvent)}
+              {taskRows(date).length > 0 && renderTasks(taskRows(date), "selected day")}
+              {!entry && !allToday.length && !taskRows(date).length && (
+                <p className="ccal-small">Nothing written or planned for this day yet.</p>
+              )}
+            </section>
           )}
         </main>
         <aside className="ccal-side" aria-label="Calendar side panel">
-          <section className="ccal-card">
+          <section className="ccal-card ccal-minicard">
             <div className="ccal-minihead">
               <span>
                 {dateAt(miniMonth + "-01").toLocaleDateString("en-US", {
@@ -574,7 +627,11 @@ export function CalendarHub({
               </Link>
             )}
           </section>
-          <section className="ccal-card tint">
+          <Link className="ccal-allrow" to="/calendar/entries">
+            <span>View all entries</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+          <section className="ccal-card tint ccal-entrycount">
             <span className="ccal-label">Your entries</span>
             <strong>
               {monthlyCount} day{monthlyCount === 1 ? "" : "s"} this month
