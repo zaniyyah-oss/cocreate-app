@@ -21,7 +21,7 @@ const CSS = `
 .mw-gdate{display:block;font-size:12.5px;line-height:1.4;color:var(--muted-foreground);}
 .mw-greet .mw-heading{margin:2px 0 0;font-size:22px;line-height:1.25;cursor:default;}
 .mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.mw-mtitle{display:block;max-width:100%;margin:8px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:13.5px;font-weight:500;line-height:1.45;color:var(--muted-foreground);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mw-mtitle{display:block;max-width:100%;margin:8px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:13.5px;font-weight:500;line-height:1.45;color:var(--muted-foreground);cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
 .mw-eyebrow{font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .mw-avatar{width:44px;height:44px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex-shrink:0;}
 .mw-avatar img{width:100%;height:100%;object-fit:cover;}
@@ -222,7 +222,7 @@ export function MobileWorkspaceTop({
             {hasTitle ? (
               <>
                 <button type="button" className="mw-mtitle" onClick={() => setEditing(true)} aria-label={`${title} — edit title`} title={title}>
-                  {title}
+                  {title}{subtitle.trim() && ` ${subtitle.trim()}`}
                 </button>
               </>
             ) : (
