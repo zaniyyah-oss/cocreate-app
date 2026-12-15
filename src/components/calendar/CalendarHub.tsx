@@ -309,7 +309,7 @@ export function CalendarHub({
               </button>
             </div>
             <details className="ccal-daymenu">
-              <summary role="button" aria-label="More calendar actions">•••</summary>
+              <summary role="button" aria-label="More calendar actions">+</summary>
               <div className="ccal-daymenuitems">
                 <button
                   className="ccal-btn"

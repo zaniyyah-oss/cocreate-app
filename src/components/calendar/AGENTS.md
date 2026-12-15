@@ -6,3 +6,4 @@
 - Workspace and Calendar Day share duration/overlap geometry in `src/lib/event-layout.ts`; Calendar Day shows saved colors and notes, while Week/Month keep compact chips.
 - Phone Month (≤639px) is a CSS variant of the same cells: tiles, dots, selected-day card and slimmer panel are hidden on wider screens; only the tap target differs, selecting in place on phones and opening Day elsewhere.
 - Phone Day (≤639px) is also a CSS variant: compact date controls and a week strip precede entry, due tasks and the shared duration schedule; all-day items move into Schedule and the side panel becomes View all entries. Desktop Day keeps its original grid.
+- All phone Calendar views share one two-row header in CALENDAR_CSS: fixed-height date title, previous/Today/next and Add above an equal full-width toggle; hide subtitles and keep holidays inside Add, so changing views cannot move controls. Desktop uses the original markup/styles.

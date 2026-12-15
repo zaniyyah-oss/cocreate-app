@@ -1,3 +1,3 @@
 # Current work
-- [x] Apply the missing phone Calendar Day redesign with compact navigation, a week strip, ordered day cards and the entries link.
-- [x] Verify phone date/actions, unchanged Week/Month and desktop Day, and no horizontal overflow.
+- [x] Unify phone Calendar date controls and top-right Add menu above a full-width view switcher.
+- [x] Check all three views, date navigation, Add actions, narrow screens and unchanged desktop.
