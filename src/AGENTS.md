@@ -30,3 +30,5 @@
 - Calendar event colors are presentation-only semantic tints from calendarEventKind; keep custom stored types/colors intact and all editing through AddEventDialog/RecurringTaskDialog. Week columns use bounded text; intermediate widths put the panel below so seven equal columns remain readable.
 
 - Workspace SectionTabs measures section bottoms against the sticky bar’s actual reading edge on scroll and resize, using sectionAtReadingEdge; never use a broad first-intersection band or timed tap lock, so highlights follow visible content in both directions.
+
+- Workspace and Calendar Day duration/overlap geometry share `src/lib/event-layout.ts` (with each view’s hour height), so timed events cannot drift into separate positioning rules. Calendar Day uses saved event colors and notes; Week/Month retain compact category chips.

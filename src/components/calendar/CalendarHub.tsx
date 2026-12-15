@@ -26,6 +26,7 @@ import {
 } from "@/lib/calendar-layout";
 import { ensureLinks, photoUrl } from "@/lib/gallery-storage";
 import { CALENDAR_CSS } from "./styles";
+import { layoutTimedEvents } from "@/lib/event-layout";
 import { useCalendarEntries, useCalendarTasks, type CalendarTask } from "./data";
 
 export function EntryPhotos({ paths }: { paths: string[] }) {
@@ -382,7 +383,7 @@ export function CalendarHub({
                 <Schedule
                   date={date}
                   items={allToday.filter((e) => e.start_time)}
-                  renderEvent={renderEvent}
+                  onEdit={edit}
                   onAdd={(time) => addEvent(date, "event", time)}
                 />
                 <div className="ccal-dayextras">
@@ -787,17 +788,30 @@ function dateAtTime(t: string) {
 function Schedule({
   date,
   items,
-  renderEvent,
+  onEdit,
   onAdd,
 }: {
   date: string;
   items: UserEvent[];
-  renderEvent: (e: UserEvent) => React.ReactNode;
+  onEdit: (e: UserEvent) => void;
   onAdd: (time: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    if (ref.current) ref.current.scrollTop = 7 * 40;
+    const refresh = () => setNow(new Date());
+    refresh();
+    const clock = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(clock);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  useEffect(() => {
+    if (ref.current) ref.current.scrollTop = 7 * 56;
   }, [date]);
   return (
     <section className="ccal-card ccal-schedule">
@@ -817,27 +831,32 @@ function Schedule({
               <span>{dateAtTime(String(i) + ":00")}</span>
             </button>
           ))}
+          {now && calendarDate(now) === date && (
+            <div className="ccal-now" role="separator" aria-label="Current time" style={{ top: (now.getHours() + now.getMinutes() / 60) * 56 }}>
+              <span>{dateAtTime(`${now.getHours()}:${now.getMinutes()}`)}</span>
+            </div>
+          )}
           <div className="ccal-scheduled">
-            {items.map((e, i) => {
-              const [h, m] = e.start_time!.split(":").map(Number);
-              const top = (h! + (m ?? 0) / 60) * 40;
-              const overlaps =
-                items.filter((x) => x !== e && x.start_time === e.start_time).length + 1;
-              const col = items.slice(0, i).filter((x) => x.start_time === e.start_time).length;
-              return (
-                <div
-                  key={e.id}
-                  style={{
-                    position: "absolute",
-                    top,
-                    left: `${(col * 100) / overlaps}%`,
-                    width: `${100 / overlaps}%`,
-                  }}
-                >
-                  {renderEvent(e)}
-                </div>
-              );
-            })}
+            {layoutTimedEvents(items, 56).map((e) => (
+              <button
+                key={e.id}
+                type="button"
+                className="ccal-event ccal-duration"
+                data-kind={calendarEventKind(e)}
+                style={{
+                  top: e._top,
+                  height: e._height,
+                  left: `calc(${e._col * 100 / e._cols}% + 2px)`,
+                  width: `calc(${100 / e._cols}% - 4px)`,
+                  ...(e.color ? { "--ev": e.color } : {}),
+                } as React.CSSProperties}
+                onClick={() => onEdit(e)}
+              >
+                <strong>{e.title?.trim() || (e.event_type === "bible_study" ? "Bible study" : e.event_type === "prayer_meeting" ? "Prayer meeting" : e.event_type === "mentor_meeting" ? "Discipleship" : "Event")}</strong>
+                <small>{dateAtTime(e.start_time!)}{e.end_time && ` – ${dateAtTime(e.end_time)}`}</small>
+                {e.notes && <span className="ccal-eventnotes">{e.notes}</span>}
+              </button>
+            ))}
           </div>
         </div>
       </div>

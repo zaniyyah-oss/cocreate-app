@@ -18,6 +18,8 @@ import {
 import { useShowHolidays, holidaysInRange } from "@/lib/us-holidays";
 import { planTimeline } from "@/lib/day-timeline";
 import { eventsByDay } from "@/lib/event-span";
+import { layoutTimedEvents, type PositionedEvent as TimedEvent } from "@/lib/event-layout";
+type PositionedEvent = TimedEvent<UserEvent>;
 
 function isoDate(d: Date): string {
   const y = d.getFullYear();
@@ -64,60 +66,6 @@ function toMin(t: string): number {
   return h * 60 + (m || 0);
 }
 
-type PositionedEvent = UserEvent & { _top: number; _height: number; _col: number; _cols: number };
-
-function layoutTimedEvents(events: UserEvent[]): PositionedEvent[] {
-  const startMin = START_HOUR * 60;
-  const endMin = END_HOUR * 60;
-  const items = events
-    .filter(e => !!e.start_time)
-    .map(e => {
-      const s = toMin(e.start_time!.slice(0, 5));
-      const rawEnd = e.end_time ? toMin(e.end_time.slice(0, 5)) : s + 60;
-      const end = Math.max(rawEnd, s + 20);
-      return { ev: e, s, end };
-    })
-    .filter(x => x.end > startMin && x.s < endMin)
-    .sort((a, b) => a.s - b.s || a.end - b.end);
-
-  const positioned: PositionedEvent[] = [];
-  let cluster: typeof items = [];
-  let clusterEnd = -Infinity;
-
-  const flush = () => {
-    if (!cluster.length) return;
-    const cols: number[] = [];
-    const assigned: { item: typeof cluster[number]; col: number }[] = [];
-    for (const it of cluster) {
-      let col = cols.findIndex(endM => endM <= it.s);
-      if (col === -1) { col = cols.length; cols.push(it.end); }
-      else cols[col] = it.end;
-      assigned.push({ item: it, col });
-    }
-    const totalCols = cols.length;
-    for (const { item, col } of assigned) {
-      const clampedS = Math.max(item.s, startMin);
-      const clampedE = Math.min(item.end, endMin);
-      positioned.push({
-        ...item.ev,
-        _top: ((clampedS - startMin) / 60) * HOUR_HEIGHT,
-        _height: Math.max(28, ((clampedE - clampedS) / 60) * HOUR_HEIGHT),
-        _col: col,
-        _cols: totalCols,
-      });
-    }
-    cluster = [];
-    clusterEnd = -Infinity;
-  };
-
-  for (const it of items) {
-    if (it.s >= clusterEnd) flush();
-    cluster.push(it);
-    clusterEnd = Math.max(clusterEnd, it.end);
-  }
-  flush();
-  return positioned;
-}
 
 type Props = {
   userId: string | null;
