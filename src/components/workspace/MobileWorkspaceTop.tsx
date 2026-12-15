@@ -22,7 +22,8 @@ const CSS = `
 .mw-greet .mw-heading{margin:2px 0 0;font-size:22px;line-height:1.25;cursor:default;}
 .mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
 .mw-mtitle{display:block;max-width:100%;margin:10px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:16px;font-weight:400;line-height:1.45;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;}
-.mw-mtitle strong{font-weight:700;}
+.mw-mtitle strong{display:block;font-weight:700;}
+.mw-mrest{display:block;margin-top:4px;font-size:14px;font-weight:400;line-height:1.5;color:var(--muted-foreground);}
 .mw-eyebrow{font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .mw-avatar{width:44px;height:44px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex-shrink:0;}
 .mw-avatar img{width:100%;height:100%;object-fit:cover;}
@@ -223,7 +224,7 @@ export function MobileWorkspaceTop({
             {hasTitle ? (
               <>
                 <button type="button" className="mw-mtitle" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>
-                  <strong>{title}</strong>{subtitle.trim() && <span className="mw-mrest"> {subtitle}</span>}
+                  <strong>{title}</strong>{subtitle.trim() && <span className="mw-mrest">{subtitle}</span>}
                 </button>
               </>
             ) : (

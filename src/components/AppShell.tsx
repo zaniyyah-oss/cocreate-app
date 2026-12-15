@@ -85,8 +85,7 @@ const SHELL_CSS = `
 .app-bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted-foreground);text-decoration:none;width:48px;height:44px;border-radius:14px;transition:color .15s, background .15s;}
 .app-bottomnav a.active{color:var(--nav-active-fg);background:transparent;}
 .app-bottomnav a:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.app-bottomnav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-.app-bottomnav svg.nav-solid{fill:currentColor;stroke:none;}
+.app-bottomnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .app-bottomnav span{font-size:9.5px;font-weight:700;letter-spacing:0.02em;}
 
 @media (max-width:1023px){
