@@ -211,6 +211,13 @@
       "when": 1797282846731,
       "tag": "0029_calendar_readable_previews",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797356283030,
+      "tag": "0030_profile_space_name",
+      "breakpoints": true
     }
   ]
 }

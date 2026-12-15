@@ -1,7 +1,9 @@
 import { STUDIO_ORIGIN } from "@/lib/studio-host";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { SPACE_NAME_MAX, SPACE_TAGLINE_MAX, DEFAULT_SPACE_NAME, DEFAULT_SPACE_TAGLINE, cleanSpaceText, firstName, spaceTagline, spaceTitle } from "@/lib/space-name";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { usePageContent } from "@/lib/page-content";
@@ -104,7 +106,16 @@ const SHELL_CSS = `
   .app-avatar img{width:100%;height:100%;object-fit:cover;}
   .app-planner-copy{display:flex;flex-direction:column;gap:9px;min-width:0;}
   .app-planner strong{font-family:var(--font-heading);font-size:16px;font-weight:800;line-height:1.4;overflow-wrap:anywhere;}
-  .app-planner small{font-size:11px;color:var(--muted-foreground);}
+  .app-planner small{font-size:11px;color:var(--muted-foreground);overflow-wrap:anywhere;}
+  .app-space-edit{display:flex;flex-direction:column;gap:10px;}
+  .app-space-edit label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted-foreground);}
+  .app-space-edit input,.app-space-edit textarea{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:9px;background:var(--background);color:var(--foreground);font:500 13px var(--font-body);resize:none;}
+  .app-space-edit input{font-family:var(--font-heading);font-weight:800;font-size:14px;}
+  .app-space-edit input:focus-visible,.app-space-edit textarea:focus-visible{outline:2px solid var(--ring);outline-offset:1px;}
+  .app-space-actions{display:flex;justify-content:flex-end;gap:6px;}
+  .app-space-actions button{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--foreground);font:600 12px var(--font-body);cursor:pointer;}
+  .app-space-actions button.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground);}
+  .app-space-actions button:disabled{opacity:.6;}
   .app-side-scroll{min-height:0;overflow-y:auto;flex:1;}
   .app-side-pins{margin-top:24px;}
   .app-side-pin{display:flex;align-items:center;gap:10px;padding:9px 12px;text-decoration:none;color:var(--foreground);font-size:11.5px;border-radius:10px;}
@@ -267,6 +278,20 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
     },
   });
   const name = profileQ.data?.name?.trim() || "Your";
+  const qc = useQueryClient();
+  const first = firstName(profileQ.data?.name);
+  const [spaceEdit, setSpaceEdit] = useState<{ name: string; tagline: string } | null>(null);
+  const [spaceSaving, setSpaceSaving] = useState(false);
+  const saveSpace = async () => {
+    if (!spaceEdit || !userId) return;
+    const patch = { space_name: cleanSpaceText(spaceEdit.name, SPACE_NAME_MAX), space_tagline: cleanSpaceText(spaceEdit.tagline, SPACE_TAGLINE_MAX) };
+    setSpaceSaving(true);
+    const { error } = await supabase.from("profiles").update(patch).eq("id", userId);
+    setSpaceSaving(false);
+    if (error) { toast.error("Couldn’t save your space name. Please try again."); return; }
+    qc.setQueryData(["profile", userId], (old: typeof profileQ.data) => (old ? { ...old, ...patch } : old));
+    setSpaceEdit(null);
+  };
   const avatar = <span className="app-avatar">{profileQ.data?.avatar_url ? <img src={profileQ.data.avatar_url} alt="" /> : name.slice(0, 1).toUpperCase()}</span>;
   const pinned = (itemsQ.data ?? []).filter((item) => item.pinned);
 
@@ -310,17 +335,34 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
           className="app-side"
           aria-label="Primary"
         >
-          {userId ? (
+          {userId && spaceEdit && !collapsed ? (
+            <form className="app-planner app-space-edit" onSubmit={(e) => { e.preventDefault(); void saveSpace(); }} onKeyDown={(e) => { if (e.key === "Escape") setSpaceEdit(null); }}>
+              {avatar}
+              <label>
+                <span>{first ? `${first}’s…` : "Your…"}</span>
+                <input autoFocus aria-label="Name of your space" value={spaceEdit.name} maxLength={SPACE_NAME_MAX} placeholder={DEFAULT_SPACE_NAME} onChange={(e) => setSpaceEdit({ ...spaceEdit, name: e.target.value })} />
+              </label>
+              <label>
+                <span>Line underneath</span>
+                <textarea aria-label="Line under your space name" rows={2} value={spaceEdit.tagline} maxLength={SPACE_TAGLINE_MAX} placeholder={DEFAULT_SPACE_TAGLINE} onChange={(e) => setSpaceEdit({ ...spaceEdit, tagline: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void saveSpace(); } }} />
+              </label>
+              <div className="app-space-actions">
+                <button type="button" onClick={() => setSpaceEdit(null)}>Cancel</button>
+                <button type="submit" className="primary" disabled={spaceSaving}>{spaceSaving ? "Saving…" : "Save"}</button>
+              </div>
+            </form>
+          ) : userId ? (
             <details className="app-planner app-account" key={pathname}>
               <summary aria-label="Account menu" title="Account menu">
                 {avatar}
                 <span className="app-planner-copy">
-                  <strong>{name === "Your" ? "Your planner" : `${name}’s planner`}</strong>
-                  <small>Your space to reflect and create</small>
+                  <strong>{spaceTitle(profileQ.data?.name, profileQ.data?.space_name)}</strong>
+                  <small>{spaceTagline(profileQ.data?.space_tagline)}</small>
                 </span>
                 <span className="app-account-chevron" aria-hidden="true">⌄</span>
               </summary>
               <div className="app-account-panel">
+                <button type="button" onClick={() => setSpaceEdit({ name: profileQ.data?.space_name ?? "", tagline: profileQ.data?.space_tagline ?? "" })}>Rename your space</button>
                 <Link to="/profile">Profile</Link>
                 <Link to="/notifications">Notifications</Link>
                 {isAdmin && <a href={studioHref()} target="_blank" rel="noopener">Open Studio</a>}

@@ -2191,6 +2191,8 @@ export type Database = {
           member_since: string
           name: string | null
           skin: string
+          space_name: string | null
+          space_tagline: string | null
           streak_count: number
           theme_mode: string
           updated_at: string
@@ -2204,6 +2206,8 @@ export type Database = {
           member_since?: string
           name?: string | null
           skin?: string
+          space_name?: string | null
+          space_tagline?: string | null
           streak_count?: number
           theme_mode?: string
           updated_at?: string
@@ -2216,6 +2220,8 @@ export type Database = {
           member_since?: string
           name?: string | null
           skin?: string
+          space_name?: string | null
+          space_tagline?: string | null
           streak_count?: number
           theme_mode?: string
           updated_at?: string

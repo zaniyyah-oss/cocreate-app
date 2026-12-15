@@ -21,7 +21,13 @@ const CSS = `
 .mw-gdate{display:block;font-size:12.5px;line-height:1.4;color:var(--muted-foreground);}
 .mw-greet .mw-heading{margin:2px 0 0;font-size:22px;line-height:1.25;cursor:default;}
 .mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.mw-mtitle{display:block;max-width:100%;margin:8px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:13.5px;font-weight:500;line-height:1.45;color:var(--muted-foreground);cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
+.mw-mtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:16px;font-weight:600;line-height:1.35;color:var(--foreground);cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
+/* Phones: the caption and its editor sit under the date, not under the avatar (44px + 12px gap). */
+@media (max-width:1023px){
+  .mw-head.has-avatar > .mw-m,.mw-head.has-avatar > .mw-edit{margin-left:56px;}
+  .mw-head > .mw-edit{margin-top:6px;}
+  .mw-edit .de-title-input{margin:0 0 8px;font-size:16px;font-weight:600;line-height:1.35;}
+}
 .mw-eyebrow{font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .mw-avatar{width:44px;height:44px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex-shrink:0;}
 .mw-avatar img{width:100%;height:100%;object-fit:cover;}
@@ -75,13 +81,13 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
   span.mw-d{display:inline;}
   .mw-eyerow{min-height:0;}
   .mw-date{font-family:var(--font-heading);margin:6px 0 0;font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mw-dtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:15px;font-weight:500;line-height:1.45;color:var(--muted-foreground);cursor:pointer;overflow-wrap:anywhere;}
-  .mw-dtitle:hover{color:var(--foreground);}
-  .mw-dtitle.add{opacity:.75;}
+  .mw-dtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:17px;font-weight:600;line-height:1.35;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;max-width:560px;}
+  .mw-dtitle.add{font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--muted-foreground);opacity:.75;}
+  .mw-dtitle.add:hover{color:var(--foreground);}
   .mw-dtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
   .mw-top .mw-sub{margin:2px 0 0;font-size:13px;}
-  .mw-edit{max-width:560px;}
-  .mw-edit .de-title-input{font-size:17px;font-weight:600;}
+  .mw-edit{max-width:560px;margin-top:6px;}
+  .mw-edit .de-title-input{margin:0 0 8px;font-size:17px;font-weight:600;line-height:1.35;}
   .mw-evslot{margin-top:16px;}
   .mw-evslot .mw-events{margin-top:0;max-width:560px;}
   .mw-edslot{margin-top:18px;width:max-content;max-width:min(616px,100%);min-width:0;}
@@ -170,7 +176,7 @@ export function MobileWorkspaceTop({
   return (
     <div className="mw-top">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <div className="mw-head">
+      <div className={`mw-head${userId ? " has-avatar" : ""}`}>
       <div className="mw-eyerow" ref={menuRef}>
         {userId && (
           <button type="button" className="mw-avatar" aria-label="Account menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
