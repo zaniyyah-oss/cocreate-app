@@ -20,10 +20,9 @@ const CSS = `
 .mw-greet{flex:1;min-width:0;}
 .mw-gdate{display:block;font-size:12.5px;line-height:1.4;color:var(--muted-foreground);}
 .mw-greet .mw-heading{margin:2px 0 0;font-size:22px;line-height:1.25;cursor:default;}
-.mw-bell{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--foreground);flex-shrink:0;text-decoration:none;}
-.mw-bell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.mw-bell:focus-visible,.mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.mw-mtitle{display:block;max-width:100%;margin:10px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:15px;font-weight:600;line-height:1.45;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;}
+.mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.mw-mtitle{display:block;max-width:100%;margin:10px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:16px;font-weight:400;line-height:1.45;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;}
+.mw-mtitle strong{font-weight:700;}
 .mw-eyebrow{font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
 .mw-avatar{width:44px;height:44px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex-shrink:0;}
 .mw-avatar img{width:100%;height:100%;object-fit:cover;}
@@ -165,7 +164,6 @@ export function MobileWorkspaceTop({
     },
   });
 
-  const longDate = isoToDate(dateISO).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 
   const isToday = dateISO === isoOf(new Date());
   const heroDate = isoToDate(dateISO).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
@@ -183,15 +181,10 @@ export function MobileWorkspaceTop({
           </button>
         )}
         <div className="mw-greet mw-m">
-          <span className="mw-gdate">{isToday ? heroDate : dayRelation(dateISO)}</span>
-          <h1 className="mw-heading">{isToday ? greetingFor(new Date().getHours(), profileQ.data?.name) : longDate}</h1>
+          <span className="mw-gdate">{isToday ? greetingFor(new Date().getHours()) : dayRelation(dateISO)}</span>
+          <h1 className="mw-heading">{heroDate}</h1>
         </div>
         <span className="mw-eyebrow mw-d">{dayRelation(dateISO)}</span>
-        {userId && (
-          <Link to="/notifications" className="mw-bell mw-m" aria-label="Notifications">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
-          </Link>
-        )}
         {menuOpen && (
           <div className="mw-menu" role="menu">
             <Link to="/profile" role="menuitem">Profile</Link>
@@ -229,8 +222,9 @@ export function MobileWorkspaceTop({
           <div className="mw-m">
             {hasTitle ? (
               <>
-                <button type="button" className="mw-mtitle" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>{title}</button>
-                {subtitle.trim() && <p className="mw-sub">{subtitle}</p>}
+                <button type="button" className="mw-mtitle" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>
+                  <strong>{title}</strong>{subtitle.trim() && <span className="mw-mrest"> {subtitle}</span>}
+                </button>
               </>
             ) : (
               <button type="button" className="mw-add" onClick={() => setEditing(true)}>+ Add a title</button>
