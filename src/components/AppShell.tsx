@@ -61,6 +61,17 @@ const SHELL_CSS = `
 .app-topbar-menu-item svg{width:20px;height:20px;stroke:var(--foreground);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
 .app-topbar-menu-item:hover{background:var(--background);}
 
+/* Signed-in phone header: page name left, search + account photo right (same account menu as the desktop planner card). */
+.app-topbar.personal{position:relative;background:var(--background);border-bottom:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 2px;gap:12px;}
+.app-topbar.on-content{--background:#FFFFFF;--card:#FFFFFF;--foreground:#181A4D;--border:#E6E3DC;--muted-foreground:#5F5D55;--muted:#F6F5F1;}
+.app-top-title{flex:1;min-width:0;margin:0;font-family:var(--font-heading);font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-.02em;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.app-top-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--foreground);text-decoration:none;cursor:pointer;flex-shrink:0;}
+.app-top-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.app-top-avatar{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:none;border-radius:50%;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-size:16px;font-weight:800;overflow:hidden;cursor:pointer;flex-shrink:0;}
+  .app-top-avatar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.app-top-avatar img{width:100%;height:100%;object-fit:cover;}
+.app-top-btn:focus-visible,.app-top-avatar:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+
 .app-side{display:none;}
 .app-main-wrap{min-width:0;display:flex;flex-direction:column;}
 .app-main{flex:1;min-width:0;padding-bottom:calc(84px + env(safe-area-inset-bottom,0));}
@@ -74,7 +85,7 @@ const SHELL_CSS = `
 .app-bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted-foreground);text-decoration:none;width:48px;height:44px;border-radius:14px;transition:color .15s, background .15s;}
 .app-bottomnav a.active{color:var(--nav-active-fg);background:transparent;}
 .app-bottomnav a:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.app-bottomnav svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.app-bottomnav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
 .app-bottomnav svg.nav-solid{fill:currentColor;stroke:none;}
 .app-bottomnav span{font-size:9.5px;font-weight:700;letter-spacing:0.02em;}
 
@@ -196,8 +207,13 @@ function OpenStudioItem({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, hideTopbar, hideBottomNav }: { current?: NavKey; children: ReactNode; hideSideWhenSignedOut?: boolean; hideSide?: boolean; /** The page renders its own mobile masthead. */ hideTopbar?: boolean; hideBottomNav?: boolean }) {
-  const [userId, setUserId] = useState<string | null>(null);
+/** Last known sign-in state, kept across page changes so the phone header never flashes the signed-out bar. */
+let knownUser: string | null | undefined;
+
+export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, hideTopbar, hideBottomNav, title, topbarTone }: { current?: NavKey; /** Phone header title; defaults to the active section's name. */ title?: string; /** "content" pins the phone header to the public content palette. */ topbarTone?: "content"; children: ReactNode; hideSideWhenSignedOut?: boolean; hideSide?: boolean; /** The page renders its own mobile masthead. */ hideTopbar?: boolean; hideBottomNav?: boolean }) {
+  const [userId, setUserIdState] = useState<string | null>(knownUser ?? null);
+  const [authReady, setAuthReady] = useState(knownUser !== undefined);
+  const setUserId = (id: string | null) => { knownUser = id; setUserIdState(id); setAuthReady(true); };
   const [sidebarState, setSidebarState] = useStored<"open" | "closed">("cc-sidebar", "open", ["open", "closed"]);
   const collapsed = sidebarState === "closed";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -261,6 +277,11 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
     if (item.to === "/") return pathname === "/";
     return pathname === item.to || pathname.startsWith(item.to + "/");
   };
+
+  const activeNav = desktopNav.find((n) => isActive(n));
+  const topTitle = title ?? activeNav?.label ?? (current === "profile" ? "Profile" : current === "messages" ? "Messages" : current === "library" || current === "saved" ? "Saved" : "CoCreate");
+  const pageSearch = pathname === "/read" || pathname.startsWith("/read/") || pathname === "/notes" || pathname.startsWith("/notes/");
+  const searchIcon = <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>;
 
   const isWorkspace = pathname === "/devotionals" || pathname.startsWith("/devotionals/");
   const isNotes = pathname === "/notes";
@@ -352,46 +373,50 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
         {/* Main column */}
         <div className="app-main-wrap">
           {!hideSide && !hideTopbar && (
-            <header className="app-topbar">
-              <div className="app-topbar-brand-wrap">
-                <Link to={userId ? "/devotionals" : "/"} className="app-brand">
-                  <div className="mark">C</div><div className="word">CoCreate</div>
-                </Link>
-              </div>
+            !authReady ? <div className="app-topbar personal" style={{ minHeight: 58 }} aria-hidden="true" /> : userId ? (
+            <header className={`app-topbar personal${topbarTone === "content" ? " on-content" : ""}`}>
+              <div className="app-top-title" role="heading" aria-level={1}>{topTitle}</div>
               <div className="app-topbar-actions" ref={menuRef}>
-                {userId ? (
-                  <>
-                    <button
-                      type="button"
-                      className="app-topbar-hamburger"
-                      onClick={() => setMenuOpen((o) => !o)}
-                      aria-label="Menu"
-                      aria-expanded={menuOpen}
-                    >
-                      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                {pageSearch ? (
+                  <button type="button" className="app-top-btn" aria-label="Search this page" onClick={() => window.dispatchEvent(new Event("cc:page-search"))}>{searchIcon}</button>
+                ) : pathname === "/calendar" ? (
+                  <Link to="/calendar/entries" className="app-top-btn" aria-label="Search your entries">{searchIcon}</Link>
+                ) : pathname === "/search" || pathname === "/calendar/entries" ? null : (
+                  <Link to="/search" className="app-top-btn" aria-label="Search">{searchIcon}</Link>
+                )}
+                <button type="button" className="app-top-avatar" onClick={() => setMenuOpen((o) => !o)} aria-label="Account menu" aria-expanded={menuOpen}>
+                  {profileQ.data?.avatar_url ? <img src={profileQ.data.avatar_url} alt="" /> : name === "Your" ? ICON.profile : name.slice(0, 1).toUpperCase()}
+                </button>
+                {menuOpen && (
+                  <div className="app-topbar-menu-panel" role="menu">
+                    <Link to="/profile" className="app-topbar-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                      {ICON.profile}<span>Profile</span>
+                    </Link>
+                    <Link to="/notifications" className="app-topbar-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
+                      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+                      <span>Notifications</span>
+                    </Link>
+                    {isAdmin && <OpenStudioItem onClick={() => setMenuOpen(false)} />}
+                    <button type="button" className="app-topbar-menu-item" role="menuitem" onClick={() => { setMenuOpen(false); signOut(); }}>
+                      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+                      <span>Sign out</span>
                     </button>
-                    {menuOpen && (
-                      <div className="app-topbar-menu-panel" role="menu">
-                        <Link to="/profile" className="app-topbar-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
-                          {ICON.profile}<span>Profile</span>
-                        </Link>
-                        <Link to="/notifications" className="app-topbar-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
-                          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
-                          <span>Notifications</span>
-                        </Link>
-                        {isAdmin && <OpenStudioItem onClick={() => setMenuOpen(false)} />}
-                        <button type="button" className="app-topbar-menu-item" role="menuitem" onClick={() => { setMenuOpen(false); signOut(); }}>
-                          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
-                          <span>Sign out</span>
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Link to="/auth" className="app-signin">Sign in</Link>
+                  </div>
                 )}
               </div>
             </header>
+            ) : (
+            <header className="app-topbar">
+              <div className="app-topbar-brand-wrap">
+                <Link to="/" className="app-brand">
+                  <div className="mark">C</div><div className="word">CoCreate</div>
+                </Link>
+              </div>
+              <div className="app-topbar-actions">
+                <Link to="/auth" className="app-signin">Sign in</Link>
+              </div>
+            </header>
+            )
           )}
           <main className="app-main">{children}</main>
 

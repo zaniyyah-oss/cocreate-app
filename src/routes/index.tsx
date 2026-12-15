@@ -155,10 +155,10 @@ function HomePage() {
   const d = home.data;
 
   return (
-    <AppShell current="explore" hideSide={!signedIn || !!at} hideTopbar hideBottomNav={!!at && viewer !== "in"}>
+    <AppShell current="explore" hideSide={!signedIn || !!at} hideTopbar={!signedIn || !!at} topbarTone="content" hideBottomNav={!!at && viewer !== "in"}>
       <style dangerouslySetInnerHTML={{ __html: HOME_CSS + STAGED_CSS }} />
       <div className="content-site ch">
-        <Header signedIn={signedIn} />
+        <Header signedIn={signedIn} inApp={signedIn && !at} />
         <InfoBar currentSeries={d?.currentSeries} now={at ? d?.now : undefined} />
         {d && (
           <>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePageSearch } from "@/lib/page-search";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +32,7 @@ export function NotesHub({
     todo?: string;
   };
   const q = params.q ?? "";
+  const { searchRef, searchOpen, closeSearch } = usePageSearch();
   const tag = params.tag ?? "";
   const docsQ = useQuery({
     queryKey: ["notes-docs-all", userId],
@@ -222,7 +224,7 @@ export function NotesHub({
  .lib-page.notes .nt-panel:not(.is-focus){height:auto;min-height:300px;border:0}.lib-page.notes .nt-panel:not(.is-focus) .nt-panel-header{padding:8px 0}.lib-page.notes .nt-panel:not(.is-focus) .nt-backbtn{display:none}.lib-page.notes .nt-panel:not(.is-focus) .nt-panel-body{padding:12px 0}.lib-page.notes .nt-panel:not(.is-focus) .nt-p-title{display:none}.lib-page.notes .nt-panel-title-input{font-size:22px}.lib-page.notes .nt-panel:not(.is-focus) .nt-panel-close{display:none}.lib-page.notes .nt-edit-btn{padding:6px 12px;font-size:12px}.lib-page.notes .nt-panel-title-input,.lib-page.notes .nt-p-title{font-family:var(--font-body)}.lib-page.notes .nt-panel-tag{background:none;padding:0;color:var(--muted-foreground);font-size:10px}.lib-page.notes .tds-cover{width:auto;background:var(--primary);color:var(--primary-foreground);padding:8px 18px;border-radius:999px;font-size:13px;min-height:34px}.lib-page.notes .tds-del{color:var(--lib-rust)}.lib-page.notes .nt-panel-header-info{min-width:0}.lib-page.notes .tds-title{overflow-wrap:anywhere}
  `}
       </style>
-      <header className="lib-head">
+      <header className={`lib-head${screen === "home" ? " home" : ""}${searchOpen || q ? " search-open" : ""}`}>
         <div>
           {screen === "home" ? (
             <div className="lib-label">Notes</div>
@@ -244,6 +246,8 @@ export function NotesHub({
         </div>
         <div className="lib-actions">
           <input
+            ref={searchRef}
+            onBlur={() => { if (!q) closeSearch(); }}
             className="lib-search"
             placeholder={screen === "all" ? "Search titles and text…" : "Search notes and to-dos…"}
             aria-label={screen === "all" ? "Search titles and text" : "Search notes and to-dos"}

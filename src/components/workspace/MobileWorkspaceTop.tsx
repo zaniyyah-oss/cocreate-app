@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { buildCarousel, editedAgo, type EditedItem, type TodayStart } from "@/lib/edited-today";
 import { getActivePlanForDate } from "@/lib/plans.functions";
+import { greetingFor } from "@/lib/greeting";
 
 /** Top of the Workspace page: day header, today's events and "Edited today". One markup, two layouts (phone stack / desktop date hero with still cards). */
 
@@ -15,12 +16,19 @@ const CSS = `
 @media (max-width:1023px){
   .mw-top{padding-top:calc(6px + env(safe-area-inset-top,0px));}
 }
-.mw-eyerow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;position:relative;}
+.mw-eyerow{display:flex;align-items:center;gap:12px;min-height:44px;position:relative;}
+.mw-greet{flex:1;min-width:0;}
+.mw-gdate{display:block;font-size:12.5px;line-height:1.4;color:var(--muted-foreground);}
+.mw-greet .mw-heading{margin:2px 0 0;font-size:22px;line-height:1.25;cursor:default;}
+.mw-bell{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--foreground);flex-shrink:0;text-decoration:none;}
+.mw-bell svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.mw-bell:focus-visible,.mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.mw-mtitle{display:block;max-width:100%;margin:10px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-body);font-size:15px;font-weight:600;line-height:1.45;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;}
 .mw-eyebrow{font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);}
-.mw-avatar{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--primary);color:var(--primary-foreground);font-family:inherit;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex-shrink:0;}
+.mw-avatar{width:44px;height:44px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-foreground);font-family:var(--font-heading);font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;padding:0;cursor:pointer;flex-shrink:0;}
 .mw-avatar img{width:100%;height:100%;object-fit:cover;}
 .mw-avatar:focus-visible,.mw-add:focus-visible,.mw-heading:focus-visible,.mw-resume:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.mw-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:200px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.18);}
+.mw-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:200px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.18);}
 .mw-menu a,.mw-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:none;border-radius:11px;background:transparent;color:var(--foreground);font-family:inherit;font-size:14px;font-weight:600;text-align:left;text-decoration:none;cursor:pointer;}
 .mw-menu a:hover,.mw-menu button:hover{background:var(--muted);}
 .mw-heading{display:block;width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;}
@@ -64,7 +72,7 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
 /* Desktop: date hero on the left, "Edited today" as three still cards on the right, events below. */
 @media (min-width:1024px){
   .mw-top{margin:0 0 22px;display:grid;grid-template-columns:minmax(0,1fr);row-gap:0;}
-  .mw-m,.mw-top .mw-avatar,.mw-top .mw-menu,.mw-dots{display:none;}
+  .mw-m,a.mw-m,.mw-top .mw-avatar,.mw-top .mw-menu,.mw-dots{display:none;}
   .mw-d{display:block;}
   span.mw-d{display:inline;}
   .mw-eyerow{min-height:0;}
@@ -159,6 +167,7 @@ export function MobileWorkspaceTop({
 
   const longDate = isoToDate(dateISO).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 
+  const isToday = dateISO === isoOf(new Date());
   const heroDate = isoToDate(dateISO).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
   return (
@@ -166,14 +175,22 @@ export function MobileWorkspaceTop({
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="mw-head">
       <div className="mw-eyerow" ref={menuRef}>
-        <span className="mw-eyebrow mw-m">{dayEyebrow(dateISO, hasTitle)}</span>
-        <span className="mw-eyebrow mw-d">{dayRelation(dateISO)}</span>
         {userId && (
           <button type="button" className="mw-avatar" aria-label="Account menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
-            {profileQ.data?.avatar ? <img src={profileQ.data.avatar} alt="" /> : initials(profileQ.data?.name, profileQ.data?.email) || (
+            {profileQ.data?.avatar ? <img src={profileQ.data.avatar} alt="" /> : initials(profileQ.data?.name, profileQ.data?.email).slice(0, 1) || (
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" /></svg>
             )}
           </button>
+        )}
+        <div className="mw-greet mw-m">
+          <span className="mw-gdate">{isToday ? heroDate : dayRelation(dateISO)}</span>
+          <h1 className="mw-heading">{isToday ? greetingFor(new Date().getHours(), profileQ.data?.name) : longDate}</h1>
+        </div>
+        <span className="mw-eyebrow mw-d">{dayRelation(dateISO)}</span>
+        {userId && (
+          <Link to="/notifications" className="mw-bell mw-m" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+          </Link>
         )}
         {menuOpen && (
           <div className="mw-menu" role="menu">
@@ -212,16 +229,11 @@ export function MobileWorkspaceTop({
           <div className="mw-m">
             {hasTitle ? (
               <>
-                <h1 style={{ margin: 0 }}>
-                  <button type="button" className="mw-heading" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>{title}</button>
-                </h1>
+                <button type="button" className="mw-mtitle" onClick={() => setEditing(true)} aria-label={`${title} — edit title`}>{title}</button>
                 {subtitle.trim() && <p className="mw-sub">{subtitle}</p>}
               </>
             ) : (
-              <>
-                <h1 className="mw-heading" style={{ cursor: "default" }}>{longDate}</h1>
-                <button type="button" className="mw-add" onClick={() => setEditing(true)}>+ Add a title</button>
-              </>
+              <button type="button" className="mw-add" onClick={() => setEditing(true)}>+ Add a title</button>
             )}
           </div>
           <div className="mw-d">

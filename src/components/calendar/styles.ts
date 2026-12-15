@@ -52,4 +52,5 @@ export const CALENDAR_CSS = `
 .ccal[data-view=day] .ccal-side>:not(.ccal-allrow){display:none}.ccal[data-view=day] .ccal-allrow{display:flex;justify-content:space-between;align-items:center;background:var(--document-topic);border-radius:14px;padding:16px 18px;font-size:14px;font-weight:700;color:var(--foreground);text-decoration:none}
 
 }
+@media(max-width:1023px){.ccal .ccal-head .ccal-label{display:none}}
 `;

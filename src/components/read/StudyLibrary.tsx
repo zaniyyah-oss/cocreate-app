@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePageSearch } from "@/lib/page-search";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -255,6 +256,7 @@ export function StudyLibrary({
   const [bible, setBible] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const q = params.q ?? "";
+  const { searchRef, searchOpen, closeSearch } = usePageSearch();
   const setQ = (value: string) =>
     navigate({
       to: screen === "all" ? "/read/studies" : "/read",
@@ -908,7 +910,7 @@ export function StudyLibrary({
   }
 
   const header = (
-    <header className="lib-head">
+    <header className={`lib-head${screen === "home" ? " home" : ""}${searchOpen || q ? " search-open" : ""}`}>
       <div>
         {screen === "home" ? (
           <div className="lib-label">Read</div>
@@ -936,7 +938,9 @@ export function StudyLibrary({
         {screen !== "bible" && (
           <>
             <input
-              className="lib-search"
+              ref={searchRef}
+            onBlur={() => { if (!q) closeSearch(); }}
+            className="lib-search"
               aria-label="Search your studies"
               placeholder="Search your studies…"
               value={q}

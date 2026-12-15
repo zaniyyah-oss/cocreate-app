@@ -29,7 +29,7 @@ export function Logo({ tile = true, size = 19 }: { tile?: boolean; size?: number
   );
 }
 
-export function Header({ signedIn }: { signedIn: boolean }) {
+export function Header({ signedIn, inApp }: { signedIn: boolean; /** Inside the signed-in app the phone header above already carries the page name, search and account. */ inApp?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   const [desktop, setDesktop] = useState(false);
@@ -46,7 +46,7 @@ export function Header({ signedIn }: { signedIn: boolean }) {
     return () => document.removeEventListener("mousedown", h);
   }, [open]);
   return (
-    <header className="ch-head">
+    <header className={`ch-head${inApp ? " in-app" : ""}`}>
       <div className="wrap bar">
         <Logo tile={!(signedIn && desktop)} />
         <nav aria-label="Content" className="ch-nav">

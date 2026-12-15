@@ -84,6 +84,11 @@ export const HOME_CSS = `
 .ch-foot{margin-top:96px;padding-top:40px;padding-bottom:56px;border-top:1px solid var(--cs-line);display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;}
 .ch-foot nav{display:flex;flex-wrap:wrap;gap:22px;}
 .ch-foot nav a{font-size:13.5px;color:var(--cs-ink);}
+@media (max-width:1023px){
+  .ch-head.in-app .bar{display:none;}
+  .ch-head.in-app .ch-nav2{display:flex;gap:22px;overflow-x:auto;padding:0 16px;scrollbar-width:none;border-top:none;}
+  .ch-head.in-app .ch-nav2 a{display:inline-flex;align-items:center;min-height:44px;font-size:14.5px;font-weight:500;color:var(--cs-ink);white-space:nowrap;}
+}
 @media (max-width:767px){
   .ch .wrap{padding-left:16px;padding-right:16px;}
   .ch-head .bar{gap:8px;min-height:60px;}
