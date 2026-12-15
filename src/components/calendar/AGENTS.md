@@ -1,0 +1,8 @@
+# Calendar rules
+- Full-page Day/Week/Month share `CalendarHub.tsx`, one URL-controlled focused date and one side panel; `/calendar/day|week|month` redirect there and `/calendar/entries` is the standalone archive. Workspace's embedded CalendarDayView stays separate.
+- `calendar_entry_days()` and `calendar_entry_months()` are owner-scoped security-invoker summaries: one saved-content day drives dots, badges, counts and archive, with readable JSON text extraction and SQL search/pagination. Existing history/deletion rules stay separate.
+- Task controls share the notes-todos cache and resolveDayEntry/updateEntryTodos; focus completion uses setFocusDone, recurring completion uses the displayed date, and tasks never roll forward automatically. Toggles give immediate feedback and disable conflicting clicks while saving.
+- Event colors are semantic presentation tints from calendarEventKind; stored custom types/colors stay valid and editing stays in AddEventDialog/RecurringTaskDialog. Week text is bounded and intermediate widths stack the panel to keep seven columns readable.
+- Workspace and Calendar Day share duration/overlap geometry in `src/lib/event-layout.ts`; Calendar Day shows saved colors and notes, while Week/Month keep compact chips.
+- Phone Month (≤639px) is a CSS variant of the same cells: tiles, dots, selected-day card and slimmer panel are hidden on wider screens; only the tap target differs, selecting in place on phones and opening Day elsewhere.
+- Phone Day (≤639px) is also a CSS variant: compact date controls and a week strip precede entry, due tasks and the shared duration schedule; all-day items move into Schedule and the side panel becomes View all entries. Desktop Day keeps its original grid.

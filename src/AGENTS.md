@@ -24,14 +24,8 @@
 - NotesHub keeps the existing DocPanel/DocPages save path in `components/library/NotePanel.tsx`, opens inline by default, and stores only open-tab IDs as a per-device UI preference; recent pick limits and Monday–Sunday task grouping live in tested `lib/library-layout.ts`.
 - TodosView supports bounded weekly review and full planner variants while all writes use resolveDayEntry/updateEntryTodos; older tasks only move on explicit action, details retain their own deletion confirmation, and bulk/row deletion confirms separately before writing.
 
-- Calendar's full-page Day/Week/Month use `components/calendar/CalendarHub.tsx` with one URL-controlled focused date and shared panel; `/calendar/day|week|month` redirect to that state and `/calendar/entries` is a standalone archive, leaving Workspace's embedded CalendarDayView unchanged.
-- `calendar_entry_days()` and `calendar_entry_months()` are security-invoker owner-scoped SQL summaries: one saved-content day drives Calendar dots, badges, counts and archive; readable task/prayer text is extracted from JSON, with search/pagination in SQL and stars on devotional_entries. Existing history/deletion rules remain separate.
-- Calendar task controls use the shared notes-todos cache and resolveDayEntry/updateEntryTodos; focus completion uses setFocusDone, recurring occurrences use their displayed date for completion, and no task rolls forward automatically. Task toggles hold immediate feedback while saving and disable conflicting clicks.
-- Calendar event colors are presentation-only semantic tints from calendarEventKind; keep custom stored types/colors intact and all editing through AddEventDialog/RecurringTaskDialog. Week columns use bounded text; intermediate widths put the panel below so seven equal columns remain readable.
+- Calendar implementation rules live in `components/calendar/AGENTS.md`.
 
 - Workspace SectionTabs measures section bottoms against the sticky bar’s actual reading edge on scroll and resize, using sectionAtReadingEdge; never use a broad first-intersection band or timed tap lock, so highlights follow visible content in both directions.
 
-- Workspace and Calendar Day duration/overlap geometry share `src/lib/event-layout.ts` (with each view’s hour height), so timed events cannot drift into separate positioning rules. Calendar Day uses saved event colors and notes; Week/Month retain compact category chips.
-
-- Calendar Month on phones (≤639px) is a CSS variant of the same cells (`.ccal[data-view=month]` rules): tiles, dots, selected-day card and the slimmer panel are extra markup hidden on wider screens, and only the tap target differs (`pickDay` selects in place on phones, opens Day elsewhere), so desktop Month never forks.
 - Library grids that stack on narrow screens use `minmax(0,1fr)` columns with `min-width:0` children, so long note titles truncate instead of widening the page.

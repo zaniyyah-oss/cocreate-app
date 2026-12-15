@@ -283,7 +283,16 @@ export function CalendarHub({
         <div>
           <span className="ccal-label">Calendar</span>
           <div className="ccal-title">
-            <h1>{title}</h1>
+            <h1>
+              <span className="ccal-titlefull">{title}</span>
+              <span className="ccal-titlecompact">
+                {selected.toLocaleDateString("en-US", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+            </h1>
             <div className="ccal-step">
               <button
                 className="ccal-btn arrow"
@@ -299,6 +308,39 @@ export function CalendarHub({
                 ›
               </button>
             </div>
+            <details className="ccal-daymenu">
+              <summary role="button" aria-label="More calendar actions">•••</summary>
+              <div className="ccal-daymenuitems">
+                <button
+                  className="ccal-btn"
+                  disabled={!userId || !templateId}
+                  onClick={(e) => {
+                    setTaskDate(date);
+                    e.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
+                >
+                  + To-do
+                </button>
+                <button
+                  className="ccal-btn primary"
+                  disabled={!userId}
+                  onClick={(e) => {
+                    setEventChoices(date);
+                    e.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
+                >
+                  + Event
+                </button>
+                <label className="ccal-hol">
+                  <input
+                    type="checkbox"
+                    checked={showHol}
+                    onChange={(e) => setShowHolidays(e.target.checked)}
+                  />
+                  US holidays
+                </label>
+              </div>
+            </details>
           </div>
           <p className="ccal-sub">{subtitle}</p>
         </div>
@@ -356,10 +398,31 @@ export function CalendarHub({
         <main className="ccal-main">
           {view === "day" ? (
             <>
+              <nav className="ccal-weekstrip" aria-label="Choose a day this week">
+                {week.map((day) => {
+                  const d = dateAt(day);
+                  return (
+                    <button
+                      key={day}
+                      className={"ccal-ws-day" + (day === date ? " selected" : "")}
+                      aria-label={`Open ${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}`}
+                      aria-current={day === date ? "date" : undefined}
+                      onClick={() => onChange("day", day)}
+                    >
+                      <small>{d.toLocaleDateString("en-US", { weekday: "narrow" })}</small>
+                      <span>{d.getDate()}</span>
+                      {entries.has(day) && <i aria-label="Workspace entry" />}
+                    </button>
+                  );
+                })}
+              </nav>
               <div className="ccal-card ccal-entry">
                 <div className="ccal-entrycopy">
                   {entry && <span className="ccal-chip">Entry started</span>}
-                  <span className="ccal-label" style={{ display: "inline", marginLeft: 8 }}>
+                  <span
+                    className="ccal-label"
+                    style={{ display: "inline", marginLeft: entry ? 8 : 0 }}
+                  >
                     Today's workspace
                   </span>
                   <h2>
@@ -386,19 +449,32 @@ export function CalendarHub({
                 <Schedule
                   date={date}
                   items={allToday.filter((e) => e.start_time)}
+                  allDay={
+                    <>
+                      <PlanLabel userId={userId} date={date} />
+                      {allToday.filter((e) => !e.start_time).map(renderEvent)}
+                    </>
+                  }
                   onEdit={edit}
                   onAdd={(time) => addEvent(date, "event", time)}
                 />
                 <div className="ccal-dayextras">
-                  <section className="ccal-card">
-                    <span className="ccal-label">Due {date === today ? "today" : "this day"}</span>
+                  <section className="ccal-card ccal-due">
+                    <div className="ccal-rowhead">
+                      <span className="ccal-label">
+                        Due {date === today ? "today" : "this day"}
+                      </span>
+                      <Link className="ccal-link ccal-duelink" to="/notes/todos">
+                        All to-dos →
+                      </Link>
+                    </div>
                     {renderTasks(taskRows(date), "day")}
                     {!taskRows(date).length && <p className="ccal-small">Nothing due.</p>}
                     <button className="ccal-add" onClick={() => setTaskDate(date)}>
                       + Add a to-do for {date === today ? "today" : "this day"}
                     </button>
                   </section>
-                  <section className="ccal-card">
+                  <section className="ccal-card ccal-allday">
                     <span className="ccal-label">All day</span>
                     <PlanLabel userId={userId} date={date} />
                     {allToday.filter((e) => !e.start_time).map(renderEvent)}
@@ -845,11 +921,13 @@ function dateAtTime(t: string) {
 function Schedule({
   date,
   items,
+  allDay,
   onEdit,
   onAdd,
 }: {
   date: string;
   items: UserEvent[];
+  allDay: React.ReactNode;
   onEdit: (e: UserEvent) => void;
   onAdd: (time: string) => void;
 }) {
@@ -876,6 +954,7 @@ function Schedule({
         <span className="ccal-label">Schedule</span>
         <span className="ccal-small">7 AM – 9 PM · scroll for more</span>
       </div>
+      <div className="ccal-scheduleallday">{allDay}</div>
       <div className="ccal-scroll" ref={ref}>
         <div className="ccal-hours">
           {Array.from({ length: 24 }, (_, i) => (

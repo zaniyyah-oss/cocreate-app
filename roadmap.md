@@ -1,3 +1,3 @@
 # Current work
-- [x] Align Calendar Day event blocks with Workspace duration, time ranges, notes and saved colors.
-- [x] Verify duration/overlap tests and desktop/phone event editing.
+- [x] Apply the missing phone Calendar Day redesign with compact navigation, a week strip, ordered day cards and the entries link.
+- [x] Verify phone date/actions, unchanged Week/Month and desktop Day, and no horizontal overflow.
