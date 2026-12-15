@@ -1,3 +1,3 @@
 # Current work
-- [x] Unify phone Calendar date controls and top-right Add menu above a full-width view switcher.
-- [x] Check all three views, date navigation, Add actions, narrow screens and unchanged desktop.
+- [x] Match Day event colors to Week/Month without changing event data or Workspace.
+- [x] Check matching colors and preserved duration/details on phone and desktop.

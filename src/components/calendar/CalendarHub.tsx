@@ -984,7 +984,6 @@ function Schedule({
                   height: e._height,
                   left: `calc(${e._col * 100 / e._cols}% + 2px)`,
                   width: `calc(${100 / e._cols}% - 4px)`,
-                  ...(e.color ? { "--ev": e.color } : {}),
                 } as React.CSSProperties}
                 onClick={() => onEdit(e)}
               >
