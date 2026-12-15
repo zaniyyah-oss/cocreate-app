@@ -34,3 +34,4 @@
 - Workspace and Calendar Day duration/overlap geometry share `src/lib/event-layout.ts` (with each view’s hour height), so timed events cannot drift into separate positioning rules. Calendar Day uses saved event colors and notes; Week/Month retain compact category chips.
 
 - Calendar Month on phones (≤639px) is a CSS variant of the same cells (`.ccal[data-view=month]` rules): tiles, dots, selected-day card and the slimmer panel are extra markup hidden on wider screens, and only the tap target differs (`pickDay` selects in place on phones, opens Day elsewhere), so desktop Month never forks.
+- Library grids that stack on narrow screens use `minmax(0,1fr)` columns with `min-width:0` children, so long note titles truncate instead of widening the page.
