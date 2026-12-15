@@ -21,7 +21,7 @@ const CSS = `
 .mw-gdate{display:block;font-size:12.5px;line-height:1.4;color:var(--muted-foreground);}
 .mw-greet .mw-heading{margin:2px 0 0;font-size:22px;line-height:1.25;cursor:default;}
 .mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.mw-mtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:16px;font-weight:600;line-height:1.35;color:var(--foreground);cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
+.mw-mtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:16px;font-weight:600;line-height:1.35;color:var(--muted-foreground);cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
 /* Phones: the caption and its editor sit under the date, not under the avatar (44px + 12px gap). */
 @media (max-width:1023px){
   .mw-head.has-avatar > .mw-m,.mw-head.has-avatar > .mw-edit{margin-left:56px;}
@@ -81,7 +81,7 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
   span.mw-d{display:inline;}
   .mw-eyerow{min-height:0;}
   .mw-date{font-family:var(--font-heading);margin:6px 0 0;font-size:32px;font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .mw-dtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:17px;font-weight:600;line-height:1.35;color:var(--foreground);cursor:pointer;overflow-wrap:anywhere;max-width:560px;}
+  .mw-dtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:17px;font-weight:600;line-height:1.35;color:var(--muted-foreground);cursor:pointer;overflow-wrap:anywhere;max-width:560px;}
   .mw-dtitle.add{font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--muted-foreground);opacity:.75;}
   .mw-dtitle.add:hover{color:var(--foreground);}
   .mw-dtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
