@@ -59,7 +59,7 @@ const STYLES = `
 .an-quote{font-size:11.5px;color:color-mix(in srgb, var(--foreground) 55%, transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;font-style:italic;}
 .an-body{font-size:13px;line-height:1.45;color:var(--foreground);margin-top:5px;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow-y:auto;overscroll-behavior-y:contain;}
 .an-body.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.an-body ul{margin:2px 0;padding-left:18px;}.an-body li{margin:0;}.an-body p{margin:0;}
+.an-body ul{margin:2px 0;padding-left:18px;list-style:disc outside;}.an-body li{margin:0;}.an-body p{margin:0;}
 .an-tb{display:flex;gap:3px;margin-top:6px;}
 .an-tb button{border:1px solid var(--border);background:var(--card);border-radius:6px;min-width:26px;height:24px;font:inherit;font-size:12px;color:var(--foreground);cursor:pointer;padding:0 6px;}
 .an-tb button:hover{background:color-mix(in srgb, var(--foreground) 6%, transparent);}
