@@ -2494,6 +2494,7 @@ export type Database = {
       }
       saved_prayers: {
         Row: {
+          categories: string[]
           created_at: string
           id: string
           notes: string | null
@@ -2503,6 +2504,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          categories?: string[]
           created_at?: string
           id?: string
           notes?: string | null
@@ -2511,6 +2513,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          categories?: string[]
           created_at?: string
           id?: string
           notes?: string | null

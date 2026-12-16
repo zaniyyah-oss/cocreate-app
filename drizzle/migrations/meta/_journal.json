@@ -232,6 +232,13 @@
       "when": 1797416463977,
       "tag": "0032_saved_prayers_policy_speed",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797429995833,
+      "tag": "0033_saved_prayer_categories",
+      "breakpoints": true
     }
   ]
 }

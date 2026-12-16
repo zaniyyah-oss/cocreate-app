@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { normalizePrayers } from "@/lib/prayer-list";
-import { isHearted, isOnDay, prayerFromSaved, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
+import { isHearted, isOnDay, normalizePrayerCategories, prayerCategoryChoices, prayerFromSaved, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
 
-const saved: SavedPrayer = { id: "s1", title: "Pray for Mom", notes: "Her appointment", created_at: "2026-12-01T00:00:00Z" };
+const saved: SavedPrayer = { id: "s1", title: "Pray for Mom", notes: "Her appointment", created_at: "2026-12-01T00:00:00Z", categories: ["Family"] };
 
 describe("saved prayers", () => {
+  it("keeps multiple topics without duplicate labels", () => {
+    expect(normalizePrayerCategories([" Family ", "family", "Mind", "", "My   children"])).toEqual(["Family", "Mind", "My children"]);
+  });
+  it("offers Family, Mind and the user's own saved categories", () => {
+    expect(prayerCategoryChoices([saved, { ...saved, categories: ["Work", "Family"] }])).toEqual(["Family", "Mind", "Work"]);
+  });
+  it("removing categories does not remove the saved prayer wording or details", () => {
+    const changed = { ...saved, categories: normalizePrayerCategories([]) };
+    expect(changed).toEqual({ ...saved, categories: [] });
+    expect(savedFieldsFrom(prayerFromSaved(changed, "2026-12-16", "p1"))).toEqual({ title: "Pray for Mom", notes: "Her appointment" });
+  });
   it("hearting keeps the prayer and its description", () => {
     expect(savedFieldsFrom({ text: "  Pray for Mom ", notes: " Her appointment " })).toEqual({ title: "Pray for Mom", notes: "Her appointment" });
     expect(savedFieldsFrom({ text: "Pray for Mom", notes: null })).toEqual({ title: "Pray for Mom", notes: null });

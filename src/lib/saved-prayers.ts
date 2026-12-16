@@ -6,7 +6,22 @@ export type SavedPrayer = {
   title: string;
   notes: string | null;
   created_at: string;
+  categories: string[];
 };
+
+/** Keep topic labels tidy and avoid duplicate categories with different casing. */
+export function normalizePrayerCategories(values: readonly string[]): string[] {
+  const result: string[] = [];
+  for (const value of values) {
+    const label = value.trim().replace(/\s+/g, " ");
+    if (label && !result.some((other) => other.toLocaleLowerCase() === label.toLocaleLowerCase())) result.push(label);
+  }
+  return result;
+}
+
+export function prayerCategoryChoices(prayers: readonly SavedPrayer[]): string[] {
+  return normalizePrayerCategories(["Family", "Mind", ...prayers.flatMap((prayer) => prayer.categories ?? [])]).sort((a, b) => a.localeCompare(b));
+}
 
 export const SAVED_TITLE_MAX = 500;
 export const SAVED_NOTES_MAX = 20000;

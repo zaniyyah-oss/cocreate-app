@@ -5,9 +5,10 @@ import { GhostRow } from "@/components/workspace/GhostRow";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ghostText, setPrayerCovered, splitPrayers, type PrayerItem } from "@/lib/prayer-list";
-import { isHearted, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
+import { isHearted, prayerCategoryChoices, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
 import { createSavedPrayer, deleteSavedPrayer, savedPrayersKey, updateSavedPrayer, useSavedPrayers } from "@/lib/saved-prayers-data";
 import { HeartIcon } from "@/components/workspace/SavedPrayers";
+import { PrayerCategories } from "@/components/workspace/PrayerCategories";
 import { addDaysISO } from "@/components/workspace/TodoChecklist";
 
 /* Ink used on the olive Pray color, same as the PRAY badge. */
@@ -295,6 +296,9 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate, to
           onRemove={() => remove(openItem.id)}
           hearted={isHearted(openItem, savedIds)}
           heartBusy={heartBusy}
+          savedPrayer={savedQ.data?.find((prayer) => prayer.id === openItem.saved_id)}
+          userId={userId}
+          categoryChoices={prayerCategoryChoices(savedQ.data ?? [])}
           onHeart={() => { void heart(openItem.id); }}
           day={date}
           todayISO={todayISO ?? date}
@@ -314,7 +318,10 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate, to
   );
 }
 
-function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hearted, heartBusy, onHeart, day, todayISO, onMove }: {
+function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hearted, heartBusy, onHeart, day, todayISO, onMove, savedPrayer, userId, categoryChoices }: {
+  savedPrayer: SavedPrayer | undefined;
+  userId: string;
+  categoryChoices: string[];
   hearted: boolean;
   heartBusy: boolean;
   onHeart: () => void;
@@ -441,6 +448,7 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hear
               {moveErr && <div className="prs-moveerr" role="alert">Couldn't move it. It's still on this day — please try again.</div>}
             </div>
           )}
+          {savedPrayer && <PrayerCategories prayer={savedPrayer} userId={userId} choices={categoryChoices} />}
         </div>
         <div className="prs-foot">
           <button type="button" className="prs-cover" onClick={() => { flush(); onCover(); onClose(); }}>

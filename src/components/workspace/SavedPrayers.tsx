@@ -4,8 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import type { PrayerItem } from "@/lib/prayer-list";
-import { isOnDay, prayerFromSaved, type SavedPrayer } from "@/lib/saved-prayers";
+import { isOnDay, prayerCategoryChoices, prayerFromSaved, type SavedPrayer } from "@/lib/saved-prayers";
 import { deleteSavedPrayer, savedPrayersKey, useSavedPrayers } from "@/lib/saved-prayers-data";
+import { PrayerCategories } from "@/components/workspace/PrayerCategories";
 
 const CSS = `
 .sp-btn{background:transparent;border:1px solid var(--border);color:var(--foreground);font-family:var(--font-body);font-weight:600;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none;}
@@ -30,6 +31,9 @@ const CSS = `
 .sp-badge{display:inline-block;background:var(--sec-pray);color:var(--accent-foreground);font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:6px;}
 .sp-done{border:none;background:transparent;color:var(--foreground);font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer;min-height:40px;padding:0 4px;}
 .sp-hint{padding:0 20px 8px;font-size:12.5px;color:var(--muted-foreground);line-height:1.45;flex-shrink:0;}
+.sp-filter{display:flex;align-items:center;gap:12px;padding:4px 20px 12px;font-size:12px;color:var(--muted-foreground);}
+.sp-filter select{flex:1;min-width:0;background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:9px;padding:9px;font:inherit;}
+.sp-item>.p-cat{grid-column:1 / -1;margin-top:4px;}
 .sp-body{flex:1;min-height:0;overflow-y:auto;padding:4px 20px calc(18px + env(safe-area-inset-bottom));}
 .sp-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--border);}
 .sp-item:last-child{border-bottom:none;}
@@ -93,6 +97,8 @@ function SavedPrayersSheet({ userId, items, date, onAdd, onClose }: {
 }) {
   const qc = useQueryClient();
   const q = useSavedPrayers(userId);
+  const [category, setCategory] = useState("");
+  const filteredQ = useSavedPrayers(userId, category || undefined);
   const [removing, setRemoving] = useState<SavedPrayer | null>(null);
   const [busy, setBusy] = useState(false);
   const closeRef = useRef(onClose);
@@ -114,6 +120,7 @@ function SavedPrayersSheet({ userId, items, date, onAdd, onClose }: {
     try {
       await deleteSavedPrayer(removing.id);
       qc.setQueryData<SavedPrayer[]>(savedPrayersKey(userId), (cur) => (cur ?? []).filter((s) => s.id !== removing.id));
+      await qc.invalidateQueries({ queryKey: savedPrayersKey(userId) });
       setRemoving(null);
     } catch {
       toast.error("Couldn't remove that saved prayer. Please try again.");
@@ -124,6 +131,8 @@ function SavedPrayersSheet({ userId, items, date, onAdd, onClose }: {
 
   if (typeof document === "undefined") return null;
   const list = q.data ?? [];
+  const choices = prayerCategoryChoices(list);
+  const visibleList = filteredQ.data ?? [];
 
   return createPortal(
     <>
@@ -135,18 +144,21 @@ function SavedPrayersSheet({ userId, items, date, onAdd, onClose }: {
           <button type="button" className="sp-done" onClick={onClose}>Done</button>
         </div>
         {list.length > 0 && <div className="sp-hint">Add one to this day to pray it again.</div>}
+        {list.length > 0 && <label className="sp-filter">Category<select aria-label="Filter saved prayers by category" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">All prayers</option>{choices.map((choice) => <option key={choice} value={choice}>{choice}</option>)}</select></label>}
         <div className="sp-body">
-          {q.isLoading ? (
+          {q.isLoading || filteredQ.isLoading ? (
             <div className="sp-empty">Loading…</div>
-          ) : q.isError ? (
+          ) : q.isError || filteredQ.isError ? (
             <div className="sp-empty">Couldn't load your saved prayers. Close this and try again.</div>
           ) : list.length === 0 ? (
             <div className="sp-empty">
               <HeartIcon />
               Nothing saved yet. Open a prayer point and tap the heart to keep it here.
             </div>
+          ) : visibleList.length === 0 ? (
+            <div className="sp-empty">No saved prayers in {category} yet. Choose All prayers to add categories to your saved prayers.</div>
           ) : (
-            list.map((s) => {
+            visibleList.map((s) => {
               const on = isOnDay(s.id, items);
               return (
                 <div key={s.id} className="sp-item" data-saved-id={s.id}>
@@ -164,6 +176,7 @@ function SavedPrayersSheet({ userId, items, date, onAdd, onClose }: {
                     </button>
                     <button type="button" className="sp-rm" aria-label={`Remove ${s.title} from saved prayers`} onClick={() => setRemoving(s)}>Remove</button>
                   </div>
+                  <PrayerCategories prayer={s} userId={userId} choices={choices} />
                 </div>
               );
             })
