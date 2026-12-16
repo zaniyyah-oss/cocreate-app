@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayHasContent } from "./study-delete";
-import { ADD_ANOTHER, PRAY_EXAMPLES, TODO_EXAMPLES, ghostText, normalizePrayers, splitPrayers } from "./prayer-list";
+import { ADD_ANOTHER, PRAY_EXAMPLES, TODO_EXAMPLES, ghostText, normalizePrayers, setPrayerCovered, splitPrayers } from "./prayer-list";
 
 describe("ghost row text", () => {
   it("shows one example per day and rotates through the set", () => {
@@ -47,5 +47,24 @@ describe("deleting a study", () => {
   it("keeps the day when it only holds prayer points", () => {
     expect(dayHasContent({ pray_items: [{ id: "x", text: "Mom", done: false }] })).toBe(true);
     expect(dayHasContent({ pray_items: [], todo_items: [], pray_text: "<p></p>" })).toBe(false);
+  });
+});
+
+describe("prayer details completion", () => {
+  const items = [{ id: "a", text: "Pray for family", done: false, notes: "Keep this description", saved_id: "saved-a" }];
+  it("keeps a checkbox-covered prayer covered when the details return action is pressed", () => {
+    const checked = setPrayerCovered(items, "a", true);
+    const returned = setPrayerCovered(checked, "a", true);
+    expect(splitPrayers(returned).open).toEqual([]);
+    expect(splitPrayers(returned).covered).toEqual([{ ...items[0], done: true }]);
+    expect(items[0]?.done).toBe(false);
+  });
+  it("covers an open prayer with the green button", () => {
+    expect(splitPrayers(setPrayerCovered(items, "a", true)).covered.map((item) => item.id)).toEqual(["a"]);
+  });
+  it("lets the checkbox move a covered prayer back to open", () => {
+    const reopened = setPrayerCovered(setPrayerCovered(items, "a", true), "a", false);
+    expect(splitPrayers(reopened).open).toEqual(items);
+    expect(splitPrayers(reopened).covered).toEqual([]);
   });
 });

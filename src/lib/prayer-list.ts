@@ -45,6 +45,11 @@ export function splitPrayers<T extends { done: boolean }>(items: T[]): { open: T
   return { open: items.filter((i) => !i.done), covered: items.filter((i) => i.done) };
 }
 
+/** Explicit completion is idempotent: returning from details must never toggle a covered point open. */
+export function setPrayerCovered(items: PrayerItem[], id: string, done: boolean): PrayerItem[] {
+  return items.map((item) => item.id === id ? { ...item, done } : item);
+}
+
 /** Read whatever is stored into a clean list, dropping anything that isn't a prayer. */
 export function normalizePrayers(raw: unknown): PrayerItem[] {
   if (!Array.isArray(raw)) return [];

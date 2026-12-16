@@ -4,7 +4,7 @@ import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { GhostRow } from "@/components/workspace/GhostRow";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ghostText, splitPrayers, type PrayerItem } from "@/lib/prayer-list";
+import { ghostText, setPrayerCovered, splitPrayers, type PrayerItem } from "@/lib/prayer-list";
 import { isHearted, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
 import { createSavedPrayer, deleteSavedPrayer, savedPrayersKey, updateSavedPrayer, useSavedPrayers } from "@/lib/saved-prayers-data";
 import { HeartIcon } from "@/components/workspace/SavedPrayers";
@@ -123,11 +123,15 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: 
     emit(cur.map((i) => (i.id === id ? { ...i, ...p } : i)));
     if ("text" in p || "notes" in p) scheduleSyncRef.current(id);
   };
+  const setCovered = (id: string, done: boolean) => {
+    if (!itemsRef.current.some((i) => i.id === id)) return;
+    setMovedId(id);
+    emit(setPrayerCovered(itemsRef.current, id, done));
+  };
   const toggle = (id: string) => {
     const it = itemsRef.current.find((i) => i.id === id);
     if (!it) return;
-    setMovedId(id);
-    patch(id, { done: !it.done });
+    setCovered(id, !it.done);
   };
   useEffect(() => {
     if (!movedId) return;
@@ -241,6 +245,7 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: 
           onClose={() => setOpenId(null)}
           onPatch={(p) => patch(openItem.id, p)}
           onToggle={() => toggle(openItem.id)}
+          onCover={() => setCovered(openItem.id, true)}
           onRemove={() => remove(openItem.id)}
           hearted={isHearted(openItem, savedIds)}
           heartBusy={heartBusy}
@@ -260,7 +265,7 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: 
   );
 }
 
-function PrayerSheet({ item, onClose, onPatch, onToggle, onRemove, hearted, heartBusy, onHeart }: {
+function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hearted, heartBusy, onHeart }: {
   hearted: boolean;
   heartBusy: boolean;
   onHeart: () => void;
@@ -268,6 +273,7 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onRemove, hearted, hear
   onClose: () => void;
   onPatch: (p: Partial<PrayerItem>) => void;
   onToggle: () => void;
+  onCover: () => void;
   onRemove: () => void;
 }) {
   const [notes, setNotes] = useState(item.notes ?? "");
@@ -352,8 +358,8 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onRemove, hearted, hear
           />
         </div>
         <div className="prs-foot">
-          <button type="button" className="prs-cover" onClick={() => { flush(); onToggle(); onClose(); }}>
-            {item.done ? "Move back to open" : "✓ Mark as covered"}
+          <button type="button" className="prs-cover" onClick={() => { flush(); onCover(); onClose(); }}>
+            {item.done ? "Back to prayer points" : "✓ Mark as covered"}
           </button>
           <button type="button" className="prs-del" onClick={() => setConfirmDel(true)}>Delete prayer point</button>
         </div>
