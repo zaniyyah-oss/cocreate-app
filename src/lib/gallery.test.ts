@@ -50,3 +50,16 @@ describe("photo gallery rules", () => {
     expect(rowCaption([ph(1)], 0, "")).toBe("");
   });
 });
+
+import { keepOriginalImage } from "./gallery";
+describe("single picture upload", () => {
+  it("converts iPhone photos even when the browser reports no type", () => {
+    expect(keepOriginalImage({ type: "", name: "IMG_1.HEIC", size: 1000 })).toBe(false);
+    expect(keepOriginalImage({ type: "image/heic", name: "a", size: 1000 })).toBe(false);
+  });
+  it("keeps small ordinary pictures and shrinks large ones", () => {
+    expect(keepOriginalImage({ type: "image/png", name: "a.png", size: 500_000 })).toBe(true);
+    expect(keepOriginalImage({ type: "image/jpeg", name: "a.jpg", size: 6_000_000 })).toBe(false);
+    expect(keepOriginalImage({ type: "image/gif", name: "a.gif", size: 6_000_000 })).toBe(true);
+  });
+});

@@ -23,7 +23,7 @@ import { Indent, indentSmart, outdentSmart } from "./indent-extension";
 import { DEFAULT_QUOTE_LINE_COLOR, QuoteStyle, safeQuoteLineColor } from "./quote-style";
 import { Callout } from "./callout-node";
 import { PhotoGallery, insertGallery } from "./gallery-node";
-import { isImageFile } from "@/lib/gallery";
+import { isImageFile, keepOriginalImage } from "@/lib/gallery";
 import { TaskList, TaskItem } from "@tiptap/extension-list";
 import { Extension } from "@tiptap/core";
 
@@ -293,7 +293,7 @@ export function WorkspaceEditor({
             const file = item.getAsFile();
             if (file) {
               event.preventDefault();
-              uploadAndInsertImage(view, file, userId);
+              void uploadAndInsertImage(() => editorRef.current?.view ?? view, file);
               return true;
             }
           }
@@ -308,10 +308,10 @@ export function WorkspaceEditor({
           void insertGallery(editorRef.current, dropped);
           return true;
         }
-        const image = files.find((f) => f.type.startsWith("image/"));
+        const image = files.find(isImageFile);
         if (image) {
           event.preventDefault();
-          uploadAndInsertImage(view, image, userId);
+          void uploadAndInsertImage(() => editorRef.current?.view ?? view, image);
           return true;
         }
         return false;
@@ -662,8 +662,8 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
-    const url = await uploadImage(f, userId);
-    if (url) editor.chain().focus().setImage({ src: url }).run();
+    const url = await uploadImage(f);
+    if (url && !editor.isDestroyed) editor.chain().focus().setImage({ src: url }).run();
   };
 
   const onGalleryFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -912,7 +912,7 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
         <span className="ws-mtb-gap" />
         <button type="button" className={`ws-mtb-dd${menu === "more" ? " on" : ""}`} aria-label="More formatting" aria-expanded={menu === "more"} onClick={() => toggle("more")}>Aa {I.chevron}</button>
         <button type="button" className={`ws-tb-btn${menu === "insert" ? " on" : ""}`} aria-label="Insert" aria-expanded={menu === "insert"} onClick={() => toggle("insert")}>{I.plus}</button>
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+        <input ref={fileRef} type="file" accept="image/*,.heic,.heif" hidden onChange={onFile} />
         {galleryInput}
       </div>,
       document.body,
@@ -1083,20 +1083,33 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
         </>
       )}
 
-      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+      <input ref={fileRef} type="file" accept="image/*,.heic,.heif" hidden onChange={onFile} />
       {galleryInput}
     </div>
   );
 }
 
 
-async function uploadImage(file: File, userId: string): Promise<string | null> {
+async function uploadImage(file: File): Promise<string | null> {
   try {
-    const ext = file.name.split(".").pop() ?? "png";
-    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+    // Ask the session who is signed in: the id handed down by the page can still be empty right after it opens.
+    const { data: auth } = await supabase.auth.getSession();
+    const uid = auth.session?.user.id;
+    if (!uid) { alert("Please sign in to add pictures."); return null; }
+    let body: Blob = file;
+    let type = file.type;
+    let ext = (file.name.split(".").pop() ?? "png").toLowerCase();
+    if (!keepOriginalImage(file)) {
+      // iPhone (HEIC) and large photos: convert and shrink like gallery photos do.
+      const { prepareImage } = await import("@/lib/gallery-storage");
+      body = (await prepareImage(file)).blob;
+      type = "image/jpeg";
+      ext = "jpg";
+    }
+    const path = `${uid}/${crypto.randomUUID()}.${ext}`;
     const { error: upErr } = await supabase.storage
       .from("workspace-media")
-      .upload(path, file, { upsert: false, contentType: file.type });
+      .upload(path, body, { upsert: false, contentType: type });
     if (upErr) throw upErr;
     const { data, error } = await supabase.storage
       .from("workspace-media")
@@ -1105,14 +1118,17 @@ async function uploadImage(file: File, userId: string): Promise<string | null> {
     return data.signedUrl;
   } catch (e) {
     console.error("workspace image upload failed", e);
-    alert("Image upload failed. Please try again.");
+    alert("That picture couldn't be added. Please try again, or try a different file.");
     return null;
   }
 }
 
-async function uploadAndInsertImage(view: any, file: File, userId: string) {
-  const url = await uploadImage(file, userId);
+async function uploadAndInsertImage(currentView: () => any, file: File) {
+  const url = await uploadImage(file);
   if (!url) return;
+  // The upload can take a few seconds: insert into the editor as it is now, not as it was when the picture was dropped.
+  const view = currentView();
+  if (!view || view.isDestroyed) return;
   const { state, dispatch } = view;
   const node = state.schema.nodes.image.create({ src: url });
   dispatch(state.tr.replaceSelectionWith(node));

@@ -82,3 +82,11 @@ export function rowCaption(photos: GalleryPhoto[], active: number, galleryCaptio
 export function isImageFile(file: { type: string; name: string }): boolean {
   return file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name);
 }
+
+/** A single picture is stored as picked only when every browser can show it and it is small; otherwise it is converted and shrunk first. */
+export const KEEP_ORIGINAL_MAX_BYTES = 2 * 1024 * 1024;
+export function keepOriginalImage(file: { type: string; name: string; size: number }): boolean {
+  if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) return false;
+  if (file.type === "image/gif" || file.type === "image/svg+xml") return true; // shrinking would freeze or blur these
+  return /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= KEEP_ORIGINAL_MAX_BYTES;
+}
