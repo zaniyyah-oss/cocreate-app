@@ -218,6 +218,20 @@
       "when": 1797356283030,
       "tag": "0030_profile_space_name",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797416423568,
+      "tag": "0031_saved_prayers",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797416463977,
+      "tag": "0032_saved_prayers_policy_speed",
+      "breakpoints": true
     }
   ]
 }

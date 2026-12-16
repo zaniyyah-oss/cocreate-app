@@ -8,6 +8,8 @@ export type PrayerItem = {
   notes?: string | null;
   /** Day (YYYY-MM-DD) the prayer was added. */
   added_on?: string | null;
+  /** The saved prayer this point is hearted as / was added from (see saved-prayers.ts). */
+  saved_id?: string | null;
 };
 
 export const PRAY_EXAMPLES = [
@@ -57,6 +59,7 @@ export function normalizePrayers(raw: unknown): PrayerItem[] {
       done: o["done"] === true,
       notes: typeof o["notes"] === "string" ? o["notes"] : null,
       added_on: typeof o["added_on"] === "string" ? o["added_on"] : null,
+      ...(typeof o["saved_id"] === "string" ? { saved_id: o["saved_id"] } : {}),
     });
   }
   return out;

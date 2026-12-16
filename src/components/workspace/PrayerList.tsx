@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { GhostRow } from "@/components/workspace/GhostRow";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { ghostText, splitPrayers, type PrayerItem } from "@/lib/prayer-list";
+import { isHearted, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
+import { createSavedPrayer, deleteSavedPrayer, savedPrayersKey, updateSavedPrayer, useSavedPrayers } from "@/lib/saved-prayers-data";
+import { HeartIcon } from "@/components/workspace/SavedPrayers";
 
 /* Ink used on the olive Pray color, same as the PRAY badge. */
 const NAVY = "var(--accent-foreground)";
@@ -36,6 +41,12 @@ const CSS = `
 }
 .prs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 6px;flex-shrink:0;}
 .prs-badge{display:inline-block;background:var(--sec-pray);color:${NAVY};font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border-radius:6px;}
+.prs-acts{display:inline-flex;align-items:center;gap:6px;}
+.prs-heart{width:40px;height:40px;padding:0;border:none;background:transparent;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--muted-foreground);}
+.prs-heart svg{width:20px;height:20px;}
+.prs-heart[aria-pressed="true"]{color:var(--foreground);}
+.prs-heart:hover{background:var(--muted);}
+.prs-heart[disabled]{opacity:0.5;cursor:default;}
 .prs-done{border:none;background:transparent;color:var(--foreground);font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer;min-height:40px;padding:0 4px;}
 .prs-body{flex:1;min-height:0;overflow-y:auto;padding:10px 20px 14px;display:flex;flex-direction:column;}
 .prs-titlerow{display:flex;gap:12px;align-items:flex-start;}
@@ -90,7 +101,10 @@ function AutoText({ value, onChange, className, ariaLabel }: { value: string; on
  * The Pray section's list: open prayers, the ghost "add" row, then a
  * "Covered · N" group for checked prayers. Each row opens a notes sheet.
  */
-export function PrayerList({ items, date, onChange }: {
+export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: {
+  /** Signed-in user; empty for guests, whose hearts ask them to sign up instead. */
+  userId?: string;
+  onGuestGate?: () => void;
   items: PrayerItem[];
   /** The day being viewed (YYYY-MM-DD). */
   date: string;
@@ -107,6 +121,7 @@ export function PrayerList({ items, date, onChange }: {
     const cur = itemsRef.current;
     if (!cur.some((i) => i.id === id)) return;
     emit(cur.map((i) => (i.id === id ? { ...i, ...p } : i)));
+    if ("text" in p || "notes" in p) scheduleSyncRef.current(id);
   };
   const toggle = (id: string) => {
     const it = itemsRef.current.find((i) => i.id === id);
@@ -123,6 +138,75 @@ export function PrayerList({ items, date, onChange }: {
   const add = (text: string) =>
     emit([...itemsRef.current, { id: crypto.randomUUID(), text, done: false, notes: null, added_on: date }]);
   const remove = (id: string) => emit(itemsRef.current.filter((i) => i.id !== id));
+
+  /* Saved prayers: a hearted point is linked by saved_id and keeps its saved copy in step with edits. */
+  const qc = useQueryClient();
+  const savedQ = useSavedPrayers(userId);
+  const savedIds = savedQ.data ? new Set(savedQ.data.map((s) => s.id)) : undefined;
+  const savedIdsRef = useRef(savedIds);
+  savedIdsRef.current = savedIds;
+  const [heartBusy, setHeartBusy] = useState(false);
+  const [unsaveId, setUnsaveId] = useState<string | null>(null);
+  const syncTimers = useRef(new Map<string, number>());
+  const syncSaved = (id: string) => {
+    syncTimers.current.delete(id);
+    const it = itemsRef.current.find((i) => i.id === id);
+    if (!it?.saved_id || !isHearted(it, savedIdsRef.current)) return;
+    const fields = savedFieldsFrom(it);
+    if (!fields) return;
+    const savedId = it.saved_id;
+    updateSavedPrayer(savedId, fields)
+      .then(() => qc.setQueryData<SavedPrayer[]>(savedPrayersKey(userId), (cur) => cur?.map((s) => (s.id === savedId ? { ...s, ...fields } : s))))
+      .catch(() => { /* the day's own copy is already saved; the next edit retries */ });
+  };
+  const scheduleSync = (id: string) => {
+    const t = syncTimers.current.get(id);
+    if (t) window.clearTimeout(t);
+    syncTimers.current.set(id, window.setTimeout(() => syncSaved(id), 900));
+  };
+  const scheduleSyncRef = useRef(scheduleSync);
+  scheduleSyncRef.current = scheduleSync;
+  const syncSavedRef = useRef(syncSaved);
+  syncSavedRef.current = syncSaved;
+  useEffect(() => {
+    const timers = syncTimers.current;
+    return () => { for (const [id, t] of timers) { window.clearTimeout(t); syncSavedRef.current(id); } timers.clear(); };
+  }, []);
+
+  const heart = async (id: string) => {
+    if (!userId) { onGuestGate?.(); return; }
+    const it = itemsRef.current.find((i) => i.id === id);
+    if (!it || heartBusy) return;
+    if (isHearted(it, savedIdsRef.current)) { setUnsaveId(id); return; }
+    const fields = savedFieldsFrom(it);
+    if (!fields) { toast("Write the prayer first, then save it."); return; }
+    setHeartBusy(true);
+    try {
+      const row = await createSavedPrayer(userId, fields);
+      qc.setQueryData<SavedPrayer[]>(savedPrayersKey(userId), (cur) => [row, ...(cur ?? []).filter((s) => s.id !== row.id)]);
+      patch(id, { saved_id: row.id });
+    } catch {
+      toast.error("Couldn't save that prayer. Please try again.");
+    } finally {
+      setHeartBusy(false);
+    }
+  };
+  const confirmUnsave = async () => {
+    const it = itemsRef.current.find((i) => i.id === unsaveId);
+    const savedId = it?.saved_id;
+    if (!it || !savedId) { setUnsaveId(null); return; }
+    setHeartBusy(true);
+    try {
+      await deleteSavedPrayer(savedId);
+      qc.setQueryData<SavedPrayer[]>(savedPrayersKey(userId), (cur) => (cur ?? []).filter((s) => s.id !== savedId));
+      patch(it.id, { saved_id: null });
+      setUnsaveId(null);
+    } catch {
+      toast.error("Couldn't remove that saved prayer. Please try again.");
+    } finally {
+      setHeartBusy(false);
+    }
+  };
 
   const { open, covered } = splitPrayers(items);
   const openItem = items.find((i) => i.id === openId) ?? null;
@@ -158,13 +242,28 @@ export function PrayerList({ items, date, onChange }: {
           onPatch={(p) => patch(openItem.id, p)}
           onToggle={() => toggle(openItem.id)}
           onRemove={() => remove(openItem.id)}
+          hearted={isHearted(openItem, savedIds)}
+          heartBusy={heartBusy}
+          onHeart={() => { void heart(openItem.id); }}
         />
       )}
+      <DeleteConfirmModal
+        open={!!unsaveId}
+        title="Remove from saved prayers?"
+        message="This prayer point stays on this day. It just won't be in your saved prayers anymore."
+        confirmLabel="Remove"
+        busy={heartBusy}
+        onCancel={() => setUnsaveId(null)}
+        onConfirm={() => { void confirmUnsave(); }}
+      />
     </div>
   );
 }
 
-function PrayerSheet({ item, onClose, onPatch, onToggle, onRemove }: {
+function PrayerSheet({ item, onClose, onPatch, onToggle, onRemove, hearted, heartBusy, onHeart }: {
+  hearted: boolean;
+  heartBusy: boolean;
+  onHeart: () => void;
   item: PrayerItem;
   onClose: () => void;
   onPatch: (p: Partial<PrayerItem>) => void;
@@ -223,14 +322,26 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onRemove }: {
         <div className="prs-grab" />
         <div className="prs-head">
           <span className="prs-badge">Prayer point</span>
-          <button type="button" className="prs-done" onClick={close}>Done</button>
+          <span className="prs-acts">
+            <button
+              type="button"
+              className="prs-heart"
+              aria-pressed={hearted}
+              aria-label={hearted ? "Remove from saved prayers" : "Save this prayer"}
+              disabled={heartBusy}
+              onClick={() => { flush(); onHeart(); }}
+            >
+              <HeartIcon filled={hearted} />
+            </button>
+            <button type="button" className="prs-done" onClick={close}>Done</button>
+          </span>
         </div>
         <div className="prs-body">
           <div className="prs-titlerow">
             <CheckBox large checked={item.done} onToggle={onToggle} label={item.done ? "Move back to open" : "Mark as covered"} />
             <AutoText className={`prs-title${item.done ? " covered" : ""}`} ariaLabel="Prayer point title" value={item.text} onChange={(v) => onPatch({ text: v })} />
           </div>
-          <div className="prs-meta">{added ? `Added ${added} · saves as you type` : "Saves as you type"}</div>
+          <div className="prs-meta">{added ? `Added ${added} · saves as you type` : "Saves as you type"}{hearted ? " · in your saved prayers" : ""}</div>
           <textarea
             className="prs-notes"
             aria-label="Prayer point notes"

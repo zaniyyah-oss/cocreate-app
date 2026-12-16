@@ -25,6 +25,7 @@ import type { Editor } from "@tiptap/react";
 import { ReadStudyLog } from "@/components/workspace/ReadStudyLog";
 import { TodoChecklist } from "@/components/workspace/TodoChecklist";
 import { PrayerList } from "@/components/workspace/PrayerList";
+import { SavedPrayersButton } from "@/components/workspace/SavedPrayers";
 import { normalizePrayers, type PrayerItem } from "@/lib/prayer-list";
 import { syncFocusTodo, removeFocusTodo } from "@/lib/focus-tasks";
 import { resolveDayEntry } from "@/lib/day-entry";
@@ -1604,7 +1605,16 @@ function EntryPage() {
                   <div id="sec-pray" className={`de-block de-anchor de-pray-card ${focusSection === "pray" ? "is-full" : ""}`}>
                     <div className="de-block-header">
                       <span className="de-badge pray">pray</span>
-                      {focusBtn("pray")}
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                        <SavedPrayersButton
+                          userId={userId ?? ""}
+                          items={prayItems}
+                          date={selectedDate}
+                          onGuestGate={() => guestNote("save")}
+                          onAdd={(item) => { const next = [...prayItems, item]; setPrayItems(next); scheduleSave("pray_items", next); }}
+                        />
+                        {focusBtn("pray")}
+                      </span>
                     </div>
                     <div className="de-prompt">What do you want to bring to God today?</div>
                     
@@ -1624,6 +1634,8 @@ function EntryPage() {
                       </>
                     )}
                     <PrayerList
+                      userId={userId ?? ""}
+                      onGuestGate={() => guestNote("save")}
                       items={prayItems}
                       date={selectedDate}
                       onChange={(next) => { setPrayItems(next); scheduleSave("pray_items", next); }}
