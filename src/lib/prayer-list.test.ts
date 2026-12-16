@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayHasContent } from "./study-delete";
-import { ADD_ANOTHER, PRAY_EXAMPLES, TODO_EXAMPLES, ghostText, normalizePrayers, setPrayerCovered, splitPrayers } from "./prayer-list";
+import { ADD_ANOTHER, PRAY_EXAMPLES, TODO_EXAMPLES, ghostText, normalizePrayers, receiveMovedPrayer, setPrayerCovered, splitPrayers } from "./prayer-list";
 
 describe("ghost row text", () => {
   it("shows one example per day and rotates through the set", () => {
@@ -66,5 +66,20 @@ describe("prayer details completion", () => {
     const reopened = setPrayerCovered(setPrayerCovered(items, "a", true), "a", false);
     expect(splitPrayers(reopened).open).toEqual(items);
     expect(splitPrayers(reopened).covered).toEqual([]);
+  });
+});
+
+describe("moving a prayer point to another day", () => {
+  const item = { id: "p1", text: "Mom's appointment", done: false, notes: "Thursday 9am", added_on: "2026-12-15", saved_id: "s1" };
+  it("lands after that day's prayers with its details, added day and saved link", () => {
+    const target = [{ id: "x", text: "Existing", done: true }];
+    expect(receiveMovedPrayer(target, item)).toEqual([target[0], item]);
+  });
+  it("arrives open even if it was covered on the old day", () => {
+    expect(receiveMovedPrayer([], { ...item, done: true })[0]?.done).toBe(false);
+  });
+  it("never duplicates when the same point arrives twice", () => {
+    const once = receiveMovedPrayer([], item);
+    expect(receiveMovedPrayer(once, item)).toHaveLength(1);
   });
 });

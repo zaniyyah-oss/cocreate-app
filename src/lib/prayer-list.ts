@@ -50,6 +50,15 @@ export function setPrayerCovered(items: PrayerItem[], id: string, done: boolean)
   return items.map((item) => item.id === id ? { ...item, done } : item);
 }
 
+/**
+ * A prayer point arriving on another day: it lands open (ready to be prayed there)
+ * with its description, original "added" day and saved-prayer link intact, and
+ * arriving twice never duplicates it.
+ */
+export function receiveMovedPrayer(target: PrayerItem[], item: PrayerItem): PrayerItem[] {
+  return [...target.filter((i) => i.id !== item.id), { ...item, done: false }];
+}
+
 /** Read whatever is stored into a clean list, dropping anything that isn't a prayer. */
 export function normalizePrayers(raw: unknown): PrayerItem[] {
   if (!Array.isArray(raw)) return [];

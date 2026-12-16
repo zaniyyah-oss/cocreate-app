@@ -32,20 +32,31 @@ export function resolveDayEntry(userId: string, templateId: string, date: string
   return p;
 }
 
-/** Serialize read-modify-write updates to one entry's todo_items. */
+/** Serialize read-modify-write updates to one list column of one entry. */
 const chains = new Map<string, Promise<unknown>>();
-export function updateEntryTodos<T>(entryId: string, fn: (items: T[]) => T[]): Promise<T[]> {
+function updateEntryList<T>(entryId: string, column: "todo_items" | "pray_items", fn: (items: T[]) => T[]): Promise<T[]> {
   const prev = chains.get(entryId) ?? Promise.resolve();
   const next = prev.catch(() => {}).then(async () => {
     const { data, error } = await supabase
-      .from("devotional_entries").select("todo_items").eq("id", entryId).maybeSingle();
+      .from("devotional_entries").select(column).eq("id", entryId).maybeSingle();
     if (error) throw error;
-    const cur = Array.isArray((data as any)?.todo_items) ? ((data as any).todo_items as T[]) : [];
+    const raw = (data as Record<string, unknown> | null)?.[column];
+    const cur = Array.isArray(raw) ? (raw as T[]) : [];
     const out = fn(cur);
-    const res = await supabase.from("devotional_entries").update({ todo_items: out } as any).eq("id", entryId);
+    const res = await supabase.from("devotional_entries").update({ [column]: out } as any).eq("id", entryId);
     if (res.error) throw res.error;
     return out;
   });
   chains.set(entryId, next);
   return next;
+}
+
+/** Serialize read-modify-write updates to one entry's todo_items. */
+export function updateEntryTodos<T>(entryId: string, fn: (items: T[]) => T[]): Promise<T[]> {
+  return updateEntryList(entryId, "todo_items", fn);
+}
+
+/** Same for a day's prayer points, used when one is moved onto another day. */
+export function updateEntryPrayers<T>(entryId: string, fn: (items: T[]) => T[]): Promise<T[]> {
+  return updateEntryList(entryId, "pray_items", fn);
 }

@@ -8,6 +8,7 @@ import { ghostText, setPrayerCovered, splitPrayers, type PrayerItem } from "@/li
 import { isHearted, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
 import { createSavedPrayer, deleteSavedPrayer, savedPrayersKey, updateSavedPrayer, useSavedPrayers } from "@/lib/saved-prayers-data";
 import { HeartIcon } from "@/components/workspace/SavedPrayers";
+import { addDaysISO } from "@/components/workspace/TodoChecklist";
 
 /* Ink used on the olive Pray color, same as the PRAY badge. */
 const NAVY = "var(--accent-foreground)";
@@ -56,6 +57,16 @@ const CSS = `
 .prs-notes{flex:1;min-height:160px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--foreground);font-family:var(--font-body);font-size:15px;line-height:1.55;padding:12px 14px;resize:none;outline:none;}
 .prs-notes:focus{border-color:var(--foreground);}
 .prs-notes::placeholder{color:var(--muted-foreground);opacity:1;}
+.prs-sec{margin-top:16px;flex-shrink:0;}
+.prs-lbl{font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:8px;}
+.prs-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.prs-chip{border:1px solid var(--border);background:var(--card);color:var(--foreground);border-radius:999px;padding:7px 13px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.prs-chip.on{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);}
+.prs-chip[disabled]{opacity:0.55;cursor:default;}
+.prs-chip input{border:none;font-family:inherit;font-size:13px;color:var(--foreground);background:transparent;outline:none;}
+.prs-moveerr{margin-top:8px;font-size:12.5px;color:var(--destructive);}
+.pr-movednote{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 2px 2px;font-size:12.5px;color:var(--muted-foreground);}
+.pr-movednote button{border:none;background:transparent;padding:4px 2px;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--foreground);text-decoration:underline;cursor:pointer;}
 .prs-foot{flex-shrink:0;padding:10px 20px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;}
 .prs-cover{width:100%;border:none;border-radius:12px;background:var(--sec-pray);color:${NAVY};font-family:var(--font-body);font-size:15px;font-weight:600;padding:13px 16px;cursor:pointer;}
 .prs-del{border:none;background:transparent;color:var(--muted-foreground);font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;padding:8px 10px;min-height:36px;}
@@ -101,7 +112,12 @@ function AutoText({ value, onChange, className, ariaLabel }: { value: string; on
  * The Pray section's list: open prayers, the ghost "add" row, then a
  * "Covered · N" group for checked prayers. Each row opens a notes sheet.
  */
-export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: {
+export function PrayerList({ items, date, onChange, userId = "", onGuestGate, todayISO, onMove, onGoToDate }: {
+  /** Today (YYYY-MM-DD), for the Today / Tomorrow / Next week choices. */
+  todayISO?: string;
+  /** Put `item` on `date` and save `rest` as this day's list; resolves false when nothing was moved. */
+  onMove?: (item: PrayerItem, rest: PrayerItem[], date: string) => Promise<boolean>;
+  onGoToDate?: (date: string) => void;
   /** Signed-in user; empty for guests, whose hearts ask them to sign up instead. */
   userId?: string;
   onGuestGate?: () => void;
@@ -142,6 +158,30 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: 
   const add = (text: string) =>
     emit([...itemsRef.current, { id: crypto.randomUUID(), text, done: false, notes: null, added_on: date }]);
   const remove = (id: string) => emit(itemsRef.current.filter((i) => i.id !== id));
+  // Move a point and everything on it to another day. The page writes the other day first,
+  // so a failed move leaves the point where it was.
+  const move = async (id: string, to: string): Promise<"moved" | "failed" | "skipped"> => {
+    if (!onMove || to === date) return "skipped";
+    if (!userId) { onGuestGate?.(); return "skipped"; }
+    const it = itemsRef.current.find((i) => i.id === id);
+    if (!it) return "skipped";
+    const pendingSync = syncTimers.current.get(id);
+    if (pendingSync) { window.clearTimeout(pendingSync); syncSaved(id); }
+    const rest = itemsRef.current.filter((i) => i.id !== id);
+    const ok = await onMove(it, rest, to);
+    if (!ok) return "failed";
+    itemsRef.current = rest;
+    setMovedNote({ to, label: new Date(`${to}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) });
+    return "moved";
+  };
+  // A quiet line under the list confirms where the point went, then clears itself.
+  const [movedNote, setMovedNote] = useState<{ to: string; label: string } | null>(null);
+  useEffect(() => {
+    if (!movedNote) return;
+    const t = window.setTimeout(() => setMovedNote(null), 8000);
+    return () => window.clearTimeout(t);
+  }, [movedNote]);
+  useEffect(() => { setMovedNote(null); }, [date]);
 
   /* Saved prayers: a hearted point is linked by saved_id and keeps its saved copy in step with edits. */
   const qc = useQueryClient();
@@ -232,6 +272,12 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: 
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {open.map(row)}
       <GhostRow label={ghostText("pray", date, items.length)} ariaLabel="Add a prayer point" onAdd={add} />
+      {movedNote && (
+        <div className="pr-movednote" role="status">
+          <span>Moved to {movedNote.label}</span>
+          {onGoToDate && <button type="button" onClick={() => onGoToDate(movedNote.to)}>View</button>}
+        </div>
+      )}
       {covered.length > 0 && (
         <>
           <div className="pr-covered" data-testid="covered-label">Covered · {covered.length}</div>
@@ -250,6 +296,9 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: 
           hearted={isHearted(openItem, savedIds)}
           heartBusy={heartBusy}
           onHeart={() => { void heart(openItem.id); }}
+          day={date}
+          todayISO={todayISO ?? date}
+          onMove={onMove ? (to) => move(openItem.id, to) : undefined}
         />
       )}
       <DeleteConfirmModal
@@ -265,10 +314,14 @@ export function PrayerList({ items, date, onChange, userId = "", onGuestGate }: 
   );
 }
 
-function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hearted, heartBusy, onHeart }: {
+function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hearted, heartBusy, onHeart, day, todayISO, onMove }: {
   hearted: boolean;
   heartBusy: boolean;
   onHeart: () => void;
+  /** The day this point is on, today, and the move action (absent where moving isn't offered). */
+  day: string;
+  todayISO: string;
+  onMove?: (date: string) => Promise<"moved" | "failed" | "skipped">;
   item: PrayerItem;
   onClose: () => void;
   onPatch: (p: Partial<PrayerItem>) => void;
@@ -278,6 +331,9 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hear
 }) {
   const [notes, setNotes] = useState(item.notes ?? "");
   const [confirmDel, setConfirmDel] = useState(false);
+  const [pickDate, setPickDate] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [moveErr, setMoveErr] = useState(false);
   // Notes save a moment after typing stops, and always when the sheet closes.
   const pending = useRef<string | null>(null);
   const timer = useRef<number | null>(null);
@@ -298,6 +354,19 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hear
     timer.current = window.setTimeout(flush, 400);
   };
   const close = () => { flush(); onClose(); };
+  const tomorrow = addDaysISO(todayISO, 1);
+  const nextWeek = addDaysISO(todayISO, 7);
+  const moveTo = async (to: string) => {
+    setPickDate(false);
+    if (!onMove || moving || to === day) return;
+    flush();
+    setMoving(true);
+    setMoveErr(false);
+    const res = await onMove(to);
+    if (res === "moved") { removed.current = true; onClose(); return; }
+    setMoving(false);
+    setMoveErr(res === "failed");
+  };
   const closeRef = useRef(close);
   closeRef.current = close;
 
@@ -356,6 +425,22 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hear
             onChange={(e) => onNotes(e.target.value)}
             onBlur={flush}
           />
+          {onMove && (
+            <div className="prs-sec">
+              <div className="prs-lbl">Day</div>
+              <div className="prs-chips">
+                <button type="button" disabled={moving} className={`prs-chip${day === todayISO ? " on" : ""}`} onClick={() => { void moveTo(todayISO); }}>Today</button>
+                <button type="button" disabled={moving} className={`prs-chip${day === tomorrow ? " on" : ""}`} onClick={() => { void moveTo(tomorrow); }}>Tomorrow</button>
+                <button type="button" disabled={moving} className={`prs-chip${day === nextWeek ? " on" : ""}`} onClick={() => { void moveTo(nextWeek); }}>Next week</button>
+                {pickDate ? (
+                  <span className="prs-chip"><input type="date" aria-label="Move to date" autoFocus defaultValue={day} onChange={(e) => { if (e.target.value) void moveTo(e.target.value); }} /></span>
+                ) : (
+                  <button type="button" disabled={moving} className={`prs-chip${![todayISO, tomorrow, nextWeek].includes(day) ? " on" : ""}`} onClick={() => setPickDate(true)}>Pick a date</button>
+                )}
+              </div>
+              {moveErr && <div className="prs-moveerr" role="alert">Couldn't move it. It's still on this day — please try again.</div>}
+            </div>
+          )}
         </div>
         <div className="prs-foot">
           <button type="button" className="prs-cover" onClick={() => { flush(); onCover(); onClose(); }}>

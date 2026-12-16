@@ -31,3 +31,5 @@
 - Library grids that stack on narrow screens use `minmax(0,1fr)` columns with `min-width:0` children, so long note titles truncate instead of widening the page.
 
 - Saved prayers live in the owner-only `saved_prayers` table; a prayer point links to its saved copy through `saved_id` inside `pray_items` (rules in `src/lib/saved-prayers.ts`, data calls in `saved-prayers-data.ts`), so hearting never changes how a day saves. `PrayerList` keeps the saved copy in step with edits to a hearted point; `SavedPrayersButton` (Pray header, left of Focus) adds a copy to the viewed day.
+
+- Moving a prayer point to another day writes the target day first through `updateEntryPrayers` (`src/lib/day-entry.ts`, serialized like `updateEntryTodos`) using `receiveMovedPrayer`, then saves the source list, so a failed move never loses the point; never write another day's `pray_items` directly.

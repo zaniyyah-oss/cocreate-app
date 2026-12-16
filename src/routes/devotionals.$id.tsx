@@ -26,9 +26,9 @@ import { ReadStudyLog } from "@/components/workspace/ReadStudyLog";
 import { TodoChecklist } from "@/components/workspace/TodoChecklist";
 import { PrayerList } from "@/components/workspace/PrayerList";
 import { SavedPrayersButton } from "@/components/workspace/SavedPrayers";
-import { normalizePrayers, type PrayerItem } from "@/lib/prayer-list";
+import { normalizePrayers, receiveMovedPrayer, type PrayerItem } from "@/lib/prayer-list";
 import { syncFocusTodo, removeFocusTodo } from "@/lib/focus-tasks";
-import { resolveDayEntry } from "@/lib/day-entry";
+import { resolveDayEntry, updateEntryPrayers } from "@/lib/day-entry";
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { AppShell, studioHref } from "@/components/AppShell";
 import { MobileWorkspaceTop, EditedTodayRow } from "@/components/workspace/MobileWorkspaceTop";
@@ -1316,6 +1316,26 @@ function EntryPage() {
     qc.invalidateQueries({ queryKey: ["dev-entries", id, userId] });
   };
 
+  // Move a prayer point onto another day's entry. The other day is written first,
+  // so if that fails the point simply stays where it is.
+  const movePrayerItem = async (item: PrayerItem, rest: PrayerItem[], date: string): Promise<boolean> => {
+    if (!userId) { guestNote("save"); return false; }
+    try {
+      const targetId = await resolveEntryForDate(date);
+      if (!targetId) throw new Error("no entry for that day");
+      const out = await updateEntryPrayers<PrayerItem>(targetId, (cur) => receiveMovedPrayer(normalizePrayers(cur), item));
+      applyEntryPatchToCache(targetId, { pray_items: out });
+    } catch (e) {
+      console.error("move prayer failed", e);
+      return false;
+    }
+    setPrayItems(rest);
+    scheduleSave("pray_items", rest);
+    await flushEntrySave();
+    await qc.invalidateQueries({ queryKey: ["dev-entries", id, userId] });
+    return true;
+  };
+
   // The checklist shows the day's own to-dos followed by that day's recurring
   // tasks. Recurring rows are virtual: check-off, move and delete act on the
   // single occurrence (never on todo_items), titles are edited from Calendar.
@@ -1639,6 +1659,9 @@ function EntryPage() {
                       items={prayItems}
                       date={selectedDate}
                       onChange={(next) => { setPrayItems(next); scheduleSave("pray_items", next); }}
+                      todayISO={todayISO()}
+                      onMove={movePrayerItem}
+                      onGoToDate={(d) => goToDate(d)}
                     />
                   </div>
 
