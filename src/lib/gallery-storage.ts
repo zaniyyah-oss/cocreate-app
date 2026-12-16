@@ -4,7 +4,7 @@
  * Documents only ever store the storage path, never a link.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { MAX_GALLERY_PHOTOS, collectGalleryPaths, photoPath, type GalleryPhoto } from "./gallery";
+import { MAX_GALLERY_PHOTOS, collectGalleryPaths, isHeicFile, keepOriginalImage, photoPath, type GalleryPhoto } from "./gallery";
 
 export const PHOTO_BUCKET = "note-photos";
 const LONG_EDGE = 2000;
@@ -35,7 +35,7 @@ async function decode(blob: Blob): Promise<Drawable> {
   }
 }
 
-const isHeic = (f: File) => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+const isHeic = isHeicFile;
 
 /** Max 2000px on the long edge, JPEG at ~0.82. HEIC is converted when the browser cannot read it. */
 export async function prepareImage(file: File): Promise<{ blob: Blob; width: number; height: number }> {
@@ -66,6 +66,20 @@ export async function prepareImage(file: File): Promise<{ blob: Blob; width: num
   } finally {
     d.done();
   }
+}
+
+/**
+ * What to send for one picture outside a gallery. By default iPhone (HEIC) and
+ * large photos are converted and shrunk; `heicOnly` leaves everything a browser
+ * can already show untouched.
+ */
+export async function prepareSingleImage(file: File, opts: { heicOnly?: boolean } = {}): Promise<{ body: Blob; type: string; ext: string }> {
+  const asIs = opts.heicOnly ? !isHeicFile(file) : keepOriginalImage(file);
+  if (asIs) {
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+    return { body: file, type: file.type || "image/png", ext };
+  }
+  return { body: (await prepareImage(file)).blob, type: "image/jpeg", ext: "jpg" };
 }
 
 /* ---------- upload (XHR, so each photo reports its own progress) ---------- */

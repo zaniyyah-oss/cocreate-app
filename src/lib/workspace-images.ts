@@ -9,12 +9,13 @@ export async function uploadWorkspaceImage(file: File): Promise<{ path: string; 
   const uid = userData.user?.id;
   if (!uid) throw new Error("Sign in to add photos.");
 
-  const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const { prepareSingleImage } = await import("./gallery-storage");
+  const { body, type, ext } = await prepareSingleImage(file);
   const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   const { error } = await supabase.storage
     .from(WORKSPACE_IMAGE_BUCKET)
-    .upload(path, file, { contentType: file.type || "image/png", upsert: false });
+    .upload(path, body, { contentType: type, upsert: false });
   if (error) throw error;
 
   const url = await signWorkspaceImage(path);

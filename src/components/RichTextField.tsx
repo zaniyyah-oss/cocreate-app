@@ -278,7 +278,7 @@ export function RichTextField({
             <input
               ref={fileRef}
               type="file"
-              accept="image/*"
+              accept="image/*,.heic,.heif"
               style={{ display: "none" }}
               onChange={(e) => {
                 const f = e.target.files?.[0];

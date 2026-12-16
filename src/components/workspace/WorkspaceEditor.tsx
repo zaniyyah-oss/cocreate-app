@@ -23,7 +23,7 @@ import { Indent, indentSmart, outdentSmart } from "./indent-extension";
 import { DEFAULT_QUOTE_LINE_COLOR, QuoteStyle, safeQuoteLineColor } from "./quote-style";
 import { Callout } from "./callout-node";
 import { PhotoGallery, insertGallery } from "./gallery-node";
-import { isImageFile, keepOriginalImage } from "@/lib/gallery";
+import { isImageFile } from "@/lib/gallery";
 import { TaskList, TaskItem } from "@tiptap/extension-list";
 import { Extension } from "@tiptap/core";
 
@@ -1096,16 +1096,9 @@ async function uploadImage(file: File): Promise<string | null> {
     const { data: auth } = await supabase.auth.getSession();
     const uid = auth.session?.user.id;
     if (!uid) { alert("Please sign in to add pictures."); return null; }
-    let body: Blob = file;
-    let type = file.type;
-    let ext = (file.name.split(".").pop() ?? "png").toLowerCase();
-    if (!keepOriginalImage(file)) {
-      // iPhone (HEIC) and large photos: convert and shrink like gallery photos do.
-      const { prepareImage } = await import("@/lib/gallery-storage");
-      body = (await prepareImage(file)).blob;
-      type = "image/jpeg";
-      ext = "jpg";
-    }
+    // iPhone (HEIC) and large photos are converted and shrunk like gallery photos.
+    const { prepareSingleImage } = await import("@/lib/gallery-storage");
+    const { body, type, ext } = await prepareSingleImage(file);
     const path = `${uid}/${crypto.randomUUID()}.${ext}`;
     const { error: upErr } = await supabase.storage
       .from("workspace-media")

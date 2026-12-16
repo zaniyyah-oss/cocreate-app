@@ -100,9 +100,11 @@ export function useInvalidateStudio() {
 
 /** Uploads a photo to the (private) thumbnails bucket and returns a long-lived signed URL. */
 export async function uploadStudioPhoto(file: File): Promise<string> {
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  // Only iPhone (HEIC) photos are converted, since most browsers cannot show them; everything else is stored as picked.
+  const { prepareSingleImage } = await import("./gallery-storage");
+  const { body, type, ext } = await prepareSingleImage(file, { heicOnly: true });
   const path = `studio/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("content-thumbnails").upload(path, file, { contentType: file.type, upsert: false });
+  const { error } = await supabase.storage.from("content-thumbnails").upload(path, body, { contentType: type, upsert: false });
   if (error) throw error;
   const { data, error: e2 } = await supabase.storage.from("content-thumbnails").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
   if (e2 || !data) throw e2 ?? new Error("Couldn't create photo link");
