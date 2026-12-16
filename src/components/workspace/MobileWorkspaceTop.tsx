@@ -21,7 +21,7 @@ const CSS = `
 .mw-gdate{display:block;font-size:12.5px;line-height:1.4;color:var(--muted-foreground);}
 .mw-greet .mw-heading{margin:2px 0 0;font-size:22px;line-height:1.25;cursor:default;}
 .mw-mtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.mw-mrest{display:block;margin-top:2px;font-weight:500;}
+.mw-mrest{display:block;margin-top:4px;font-family:var(--font-body);font-size:14px;font-weight:400;line-height:1.45;opacity:.84;}
 .mw-mtitle{display:block;max-width:100%;margin:6px 0 0;padding:0;border:none;background:none;text-align:left;font-family:var(--font-heading);font-size:16px;font-weight:600;line-height:1.35;color:var(--muted-foreground);cursor:pointer;white-space:normal;overflow-wrap:anywhere;}
 /* Phones: the caption and its editor sit under the date, not under the avatar (44px + 12px gap). */
 @media (max-width:1023px){
@@ -86,7 +86,7 @@ html[data-mode="night"] .mw-ev:nth-child(even) .mw-ev-line{background:var(--mute
   .mw-dtitle.add{font-family:var(--font-body);font-size:15px;font-weight:500;color:var(--muted-foreground);opacity:.75;}
   .mw-dtitle.add:hover{color:var(--foreground);}
   .mw-dtitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-  .mw-top .mw-sub{margin:2px 0 0;max-width:560px;font-family:var(--font-heading);font-size:17px;font-weight:500;line-height:1.35;}
+  .mw-top .mw-sub{margin:4px 0 0;max-width:560px;font-family:var(--font-body);font-size:14.5px;font-weight:400;line-height:1.45;opacity:.84;}
   .mw-edit{max-width:560px;margin-top:6px;}
   .mw-edit .de-title-input{margin:0 0 8px;font-size:17px;font-weight:600;line-height:1.35;}
   .mw-evslot{margin-top:16px;}
