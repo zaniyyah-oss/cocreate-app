@@ -4,12 +4,13 @@ import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { GhostRow } from "@/components/workspace/GhostRow";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ghostText, setPrayerCovered, splitPrayers, type PrayerItem } from "@/lib/prayer-list";
+import { ghostText, prayerNotesHtml, setPrayerCovered, splitPrayers, type PrayerItem } from "@/lib/prayer-list";
 import { isHearted, prayerCategoryChoices, savedFieldsFrom, type SavedPrayer } from "@/lib/saved-prayers";
 import { createSavedPrayer, deleteSavedPrayer, savedPrayersKey, updateSavedPrayer, useSavedPrayers } from "@/lib/saved-prayers-data";
 import { HeartIcon } from "@/components/workspace/SavedPrayers";
 import { PrayerCategories } from "@/components/workspace/PrayerCategories";
 import { addDaysISO } from "@/components/workspace/TodoChecklist";
+import { RichTextField } from "@/components/RichTextField";
 
 /* Ink used on the olive Pray color, same as the PRAY badge. */
 const NAVY = "var(--accent-foreground)";
@@ -55,9 +56,10 @@ const CSS = `
 .prs-title{flex:1;min-width:0;border:none;outline:none;resize:none;overflow:hidden;background:transparent;font-family:var(--font-heading);font-size:19px;font-weight:600;line-height:1.35;color:var(--foreground);padding:0;}
 .prs-title.covered{color:var(--muted-foreground);}
 .prs-meta{font-size:12px;color:var(--muted-foreground);margin:6px 0 14px 36px;}
-.prs-notes{flex:1;min-height:160px;width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--foreground);font-family:var(--font-body);font-size:15px;line-height:1.55;padding:12px 14px;resize:none;outline:none;}
-.prs-notes:focus{border-color:var(--foreground);}
-.prs-notes::placeholder{color:var(--muted-foreground);opacity:1;}
+.prs-notes{flex:1;min-height:160px;}
+.prs-notes .rtf-editor{flex:1;min-height:120px;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-family:var(--font-body);font-size:15px;line-height:1.55;color:var(--foreground);resize:none;}
+.prs-notes .rtf-editor:focus{border-color:var(--foreground);}
+.prs-notes .rtf-editor:empty::before{color:var(--muted-foreground);opacity:1;}
 .prs-sec{margin-top:16px;flex-shrink:0;}
 .prs-lbl{font-family:var(--font-heading);font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:8px;}
 .prs-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
@@ -424,12 +426,13 @@ function PrayerSheet({ item, onClose, onPatch, onToggle, onCover, onRemove, hear
             <AutoText className={`prs-title${item.done ? " covered" : ""}`} ariaLabel="Prayer point title" value={item.text} onChange={(v) => onPatch({ text: v })} />
           </div>
           <div className="prs-meta">{added ? `Added ${added} · saves as you type` : "Saves as you type"}{hearted ? " · in your saved prayers" : ""}</div>
-          <textarea
+          <RichTextField
+            key={item.id}
             className="prs-notes"
-            aria-label="Prayer point notes"
             placeholder="Write anything else here…"
-            value={notes}
-            onChange={(e) => onNotes(e.target.value)}
+            value={prayerNotesHtml(notes)}
+            ariaLabel="Prayer point notes"
+            onChange={onNotes}
             onBlur={flush}
           />
           {onMove && (

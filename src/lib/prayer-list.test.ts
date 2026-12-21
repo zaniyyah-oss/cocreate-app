@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { dayHasContent } from "./study-delete";
-import { ADD_ANOTHER, PRAY_EXAMPLES, TODO_EXAMPLES, ghostText, normalizePrayers, receiveMovedPrayer, setPrayerCovered, splitPrayers } from "./prayer-list";
+import { ADD_ANOTHER, PRAY_EXAMPLES, TODO_EXAMPLES, ghostText, normalizePrayers, prayerNotesHtml, receiveMovedPrayer, setPrayerCovered, splitPrayers } from "./prayer-list";
+
+describe("prayer description formatting", () => {
+  it("preserves older plain-text descriptions including literal symbols and line breaks", () => {
+    expect(prayerNotesHtml("Mom & Dad\nPrayer <request> today")).toBe("Mom &amp; Dad\nPrayer &lt;request&gt; today");
+  });
+  it("keeps bold, underline and lists intact when a prayer is loaded or moved", () => {
+    const notes = "<p><strong>Family</strong> <u>today</u></p><ul><li>Mom</li></ul>";
+    expect(prayerNotesHtml(notes)).toBe(notes);
+    const prayer = normalizePrayers([{ id: "rich", text: "Family", done: false, notes }])[0]!;
+    expect(receiveMovedPrayer([], prayer)[0]?.notes).toBe(notes);
+  });
+});
 
 describe("ghost row text", () => {
   it("shows one example per day and rotates through the set", () => {

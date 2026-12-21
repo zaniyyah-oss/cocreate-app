@@ -4,6 +4,8 @@ import { RichTextField } from "@/components/RichTextField";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { GhostRow } from "@/components/workspace/GhostRow";
 import { ghostText } from "@/lib/prayer-list";
+import { isChecklistDone, orderedChecklist } from "@/lib/checklist-order";
+export { isChecklistDone } from "@/lib/checklist-order";
 
 export type ChecklistItem = {
   id: string;
@@ -137,7 +139,7 @@ export function TodoChecklist({
     <div className="tdc">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="tdc-list">
-        {items.map((it, idx) => (
+        {orderedChecklist(items).map(({ item: it, index: idx }) => (
           <ChecklistRow key={it.id} item={it} readOnlyText={!!it.recurring_id} onUpdate={(p) => onUpdate(idx, p)} onMore={() => setOpenId(it.id)} />
         ))}
         <GhostRow label={ghostText("todo", selectedDate, items.length)} ariaLabel="Add a to-do" onAdd={onAdd} />
@@ -158,8 +160,6 @@ export function TodoChecklist({
     </div>
   );
 }
-
-export const isChecklistDone = (it: ChecklistItem) => (it.status ? it.status === "done" : it.done);
 
 /** One checklist row: checkbox, editable text, repeat icon, chevron that opens details. */
 export function ChecklistRow({ item, onUpdate, onMore, selected, readOnlyText }: {

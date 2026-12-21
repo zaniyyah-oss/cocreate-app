@@ -3,10 +3,11 @@ import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
-import type { PrayerItem } from "@/lib/prayer-list";
+import { prayerNotesHtml, type PrayerItem } from "@/lib/prayer-list";
 import { isOnDay, prayerCategoryChoices, prayerFromSaved, type SavedPrayer } from "@/lib/saved-prayers";
 import { deleteSavedPrayer, savedPrayersKey, useSavedPrayers } from "@/lib/saved-prayers-data";
 import { PrayerCategories } from "@/components/workspace/PrayerCategories";
+import { stripHtml } from "@/components/RichTextField";
 
 const CSS = `
 .sp-btn{background:transparent;border:1px solid var(--border);color:var(--foreground);font-family:var(--font-body);font-weight:600;font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none;}
@@ -163,7 +164,7 @@ function SavedPrayersSheet({ userId, items, date, onAdd, onClose }: {
               return (
                 <div key={s.id} className="sp-item" data-saved-id={s.id}>
                   <div className="sp-title">{s.title}</div>
-                  {s.notes && <div className="sp-notes">{s.notes}</div>}
+                  {s.notes && <div className="sp-notes">{stripHtml(prayerNotesHtml(s.notes))}</div>}
                   <div className="sp-side">
                     <button
                       type="button"

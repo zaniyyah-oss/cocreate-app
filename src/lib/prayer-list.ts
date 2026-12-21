@@ -4,7 +4,7 @@ export type PrayerItem = {
   text: string;
   /** Checked = covered. */
   done: boolean;
-  /** Free-form notes written in the prayer point sheet. */
+  /** Rich-text HTML from the description editor; older plain text remains supported. */
   notes?: string | null;
   /** Day (YYYY-MM-DD) the prayer was added. */
   added_on?: string | null;
@@ -25,6 +25,12 @@ export const TODO_EXAMPLES = [
   "e.g. Journal what you heard today",
 ];
 export const ADD_ANOTHER = "Add another…";
+
+/** Escape legacy text before handing it to the HTML editor, preserving newlines and literal symbols. */
+export function prayerNotesHtml(notes: string): string {
+  if (/<\/?(?:p|div|br|b|strong|i|em|u|span|ul|ol|li)\b[^>]*>/i.test(notes)) return notes;
+  return notes.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
 const dayNumber = (dateISO: string) => {
   const [y, m, d] = dateISO.split("-").map(Number);

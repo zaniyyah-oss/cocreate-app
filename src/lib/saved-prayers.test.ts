@@ -5,6 +5,11 @@ import { isHearted, isOnDay, normalizePrayerCategories, prayerCategoryChoices, p
 const saved: SavedPrayer = { id: "s1", title: "Pray for Mom", notes: "Her appointment", created_at: "2026-12-01T00:00:00Z", categories: ["Family"] };
 
 describe("saved prayers", () => {
+  it("keeps formatted descriptions when saved and added to another day", () => {
+    const notes = "<p><b>Family</b> <u>today</u></p><ul><li>Mom</li></ul>";
+    const fields = savedFieldsFrom({ text: "Family", notes })!;
+    expect(prayerFromSaved({ ...saved, ...fields }, "2026-12-21", "rich").notes).toBe(notes);
+  });
   it("keeps multiple topics without duplicate labels", () => {
     expect(normalizePrayerCategories([" Family ", "family", "Mind", "", "My   children"])).toEqual(["Family", "Mind", "My children"]);
   });

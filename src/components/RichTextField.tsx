@@ -8,6 +8,7 @@ type Props = {
   onChange: (html: string) => void;
   onBlur?: () => void;
   placeholder?: string;
+  ariaLabel?: string;
   className?: string;
   storageKey?: string;
   disabled?: boolean;
@@ -24,7 +25,7 @@ type Props = {
  * same way ResizableTextarea persists it.
  */
 export function RichTextField({
-  value, onChange, onBlur, placeholder, className, storageKey, disabled, style, allowImages,
+  value, onChange, onBlur, placeholder, ariaLabel, className, storageKey, disabled, style, allowImages,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -293,6 +294,9 @@ export function RichTextField({
       <div
         ref={ref}
         className="rtf-editor"
+        role="textbox"
+        aria-label={ariaLabel}
+        aria-multiline="true"
         contentEditable={!disabled}
         suppressContentEditableWarning
         data-placeholder={placeholder ?? ""}
