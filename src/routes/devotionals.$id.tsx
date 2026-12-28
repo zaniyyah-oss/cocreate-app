@@ -414,6 +414,8 @@ ${TodoStatusSelectStyles}
   .de-block.is-full.read{padding:80px 64px 100px;}
   .de-block.is-full.read > *{max-width:1200px;}
 }
+/* The panel scrolls, so its rows keep their full height: a shrunken editor spills over the list below. */
+.de-block.is-full > *{flex-shrink:0;}
 .de-block.is-full .de-textarea{flex:1;min-height:60vh;}
 @media (min-width:768px){
   .de-block.is-full .de-textarea{min-height:55vh;}
