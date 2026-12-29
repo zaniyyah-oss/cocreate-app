@@ -14,6 +14,9 @@ import {
 import { deleteStudyOnly } from "@/lib/study-delete";
 import { useRecurringOccurrences, useRecurringTasks, useRecurringCompletions, expandOccurrences, occurrenceOn, toggleRecurringCompletion, skipOccurrence, moveOccurrence, type RecurringTask } from "@/lib/recurring-tasks";
 import { RecurringTaskDialog } from "@/components/RecurringTaskDialog";
+import { EventRepeatFields } from "@/components/EventRepeatFields";
+import { repeatRuleError, type EventRepeatRule } from "@/lib/event-recurrence";
+import { fetchCalendarEventRows } from "@/lib/calendar-events";
 import { useShowHolidays, holidaysInRange } from "@/lib/us-holidays";
 import type { Database } from "@/integrations/supabase/types";
 import { trackEvent } from "@/lib/track";
@@ -2171,6 +2174,7 @@ export type UserEventType = "prayer_meeting" | "bible_study" | "mentor_meeting" 
 export type UserEventItemType = "event" | "focus";
 export type UserEvent = {
   id: string;
+  repeat_rule?: EventRepeatRule | null;
   event_date: string;
   end_date?: string | null;
   source_event?: UserEvent;
@@ -2245,15 +2249,8 @@ function useUserEvents(userId: string | null, startISO: string, endISO: string) 
     queryKey: ["user-events", userId, startISO, endISO],
     enabled: !!userId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_events" as any)
-        .select("id,event_date,end_date,event_type,title,color,notes,item_type,start_time,end_time,hide_from_workspace")
-        .eq("user_id", userId!)
-        .or(`end_date.gte.${startISO},and(end_date.is.null,event_date.gte.${startISO})`)
-        .lte("event_date", endISO)
-        .order("event_date", { ascending: true });
-      if (error) throw error;
-      return eventsByDay((data ?? []) as unknown as UserEvent[], startISO, endISO);
+      const data = await fetchCalendarEventRows<UserEvent>(userId!, startISO, endISO);
+      return eventsByDay(data, startISO, endISO);
     },
   });
 }
@@ -2320,6 +2317,7 @@ export function AddEventDialog({
   const [startTime, setStartTime] = useState<string>("");
   const [endTime, setEndTime] = useState<string>("");
   const [hideWs, setHideWs] = useState(false);
+  const [repeatRule, setRepeatRule] = useState<EventRepeatRule | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -2338,6 +2336,7 @@ export function AddEventDialog({
     setManageCats(false);
     setConfirmCatDelete(null);
     setNewCatLabel("");
+    setRepeatRule(event?.repeat_rule ?? null);
     if (event) {
       setCatId(
         event.event_type === "other"
@@ -2382,6 +2381,8 @@ export function AddEventDialog({
     if (isOther && !title.trim()) { setErr(isFocus ? "Add a name for this focus item." : "Add a name for this event."); return; }
     const dateError = eventDateError(date, isFocus ? date : endDate, startTime, endTime);
     if (dateError) { setErr(dateError); return; }
+    const repeatError = repeatRuleError(isFocus ? null : repeatRule, date);
+    if (repeatError) { setErr(repeatError); return; }
     setSaving(true); setErr(null);
     const payload = {
       event_date: date,
@@ -2394,6 +2395,7 @@ export function AddEventDialog({
       start_time: startTime || null,
       end_time: endTime || null,
       hide_from_workspace: !isFocus && hideWs,
+      repeat_rule: isFocus ? null : repeatRule,
     };
     let error;
     let savedId: string | null = event?.id ?? null;
@@ -2677,6 +2679,7 @@ export function AddEventDialog({
             </label>
           )}
 
+          {!isFocus && <EventRepeatFields value={repeatRule} onChange={setRepeatRule} startDate={date} />}
           {err && <div style={{ color: "var(--danger)", fontSize: 13 }}>{err}</div>}
 
           <div style={{ display: "flex", gap: 8, justifyContent: "space-between", alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>
@@ -2703,9 +2706,9 @@ export function AddEventDialog({
       </DialogContent>
       <DeleteConfirmModal
         open={confirmDelete}
-        title="Delete this event?"
+        title={event?.repeat_rule ? "Delete this repeating event?" : "Delete this event?"}
         itemName={event?.title || (isFocus ? "this focus item" : "this event")}
-        message="This event will be permanently removed from your calendar."
+        message={event?.repeat_rule ? "This event and all dates in its repeating schedule will be permanently removed from your calendar." : "This event will be permanently removed from your calendar."}
         busy={deleting}
         onCancel={() => setConfirmDelete(false)}
         onConfirm={confirmRemove}

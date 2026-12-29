@@ -9,6 +9,19 @@ const base: RecurringTask = {
 const d = (iso: string) => new Date(iso + "T00:00:00");
 
 describe("single-occurrence changes", () => {
+  it("supports custom daily intervals on an already-repeating event", () => {
+    const t: RecurringTask = { ...base, repeat_rule: { unit: "daily", interval: 3, weekdays: [], month_days: [], until: "2026-11-12" } };
+    expect(occurrenceOn(t, d("2026-11-05"))).not.toBeNull();
+    expect(occurrenceOn(t, d("2026-11-06"))).toBeNull();
+    expect(occurrenceOn(t, d("2026-11-14"))).toBeNull();
+  });
+  it("keeps legacy two-week and quarterly schedules working without new settings", () => {
+    expect(occurrenceOn({ ...base, frequency: "biweekly" }, d("2026-11-09"))).toBeNull();
+    expect(occurrenceOn({ ...base, frequency: "biweekly" }, d("2026-11-16"))).not.toBeNull();
+    const quarterly = { ...base, frequency: "quarterly" as const, month_days: [2] };
+    expect(occurrenceOn(quarterly, d("2026-12-02"))).toBeNull();
+    expect(occurrenceOn(quarterly, d("2027-02-02"))).not.toBeNull();
+  });
   it("skipping one Monday removes only that Monday", () => {
     const t = { ...base, exceptions: [{ task_id: "t1", original_date: "2026-11-16", action: "skip" as const, new_date: null, new_start_time: null, new_end_time: null }] };
     expect(occurrenceOn(t, d("2026-11-16"))).toBeNull();

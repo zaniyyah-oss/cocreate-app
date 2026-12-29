@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { describeEventRepeat, eventRepeatsOn, type EventRepeatRule } from "./event-recurrence";
 
 export type RecurrenceFrequency = "weekly" | "biweekly" | "monthly" | "quarterly";
 
@@ -13,6 +14,7 @@ export type RecurringTask = {
   notes: string | null;
   color: string;
   frequency: RecurrenceFrequency;
+  repeat_rule?: EventRepeatRule | null;
   weekdays: number[];
   month_days: number[];
   start_date: string;
@@ -73,6 +75,7 @@ function daysBetween(a: Date, b: Date): number {
 }
 
 export function describeRecurrence(t: RecurringTask): string {
+  if (t.repeat_rule) return describeEventRepeat(t.repeat_rule);
   if (t.frequency === "weekly" || t.frequency === "biweekly") {
     const days = [...t.weekdays].sort((a, b) => a - b).map(d => WEEKDAY_LABELS[d]).join(", ");
     return `${RECURRENCE_LABEL[t.frequency]}${days ? ` · ${days}` : ""}`;
@@ -118,6 +121,7 @@ function baseOccursOn(task: RecurringTask, date: Date): boolean {
   const iso = isoDate(date);
   if (iso < task.start_date) return false;
   if (task.end_date && iso > task.end_date) return false;
+  if (task.repeat_rule) return eventRepeatsOn(task.repeat_rule, task.start_date, iso);
 
   const start = parseISO(task.start_date);
 
@@ -171,7 +175,7 @@ export function useRecurringTasks(userId: string | null) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("recurring_tasks" as any)
-        .select("id,item_kind,title,notes,color,frequency,weekdays,month_days,start_date,end_date,start_time,end_time,is_active,hide_from_workspace")
+        .select("id,item_kind,title,notes,color,frequency,weekdays,month_days,start_date,end_date,start_time,end_time,is_active,hide_from_workspace,repeat_rule")
         .eq("user_id", userId!)
         .order("created_at", { ascending: false });
       if (error) throw error;

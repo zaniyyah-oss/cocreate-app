@@ -1,4 +1,8 @@
+import { eventDurationDays, eventRepeatsOn, shiftEventDate, type EventRepeatRule } from "./event-recurrence";
+
 type EventSpan = {
+  id?: string;
+  repeat_rule?: EventRepeatRule | null;
   event_date: string;
   end_date?: string | null;
   start_time?: string | null;
@@ -9,6 +13,19 @@ type EventSpan = {
 export function eventsByDay<T extends EventSpan>(events: T[], from: string, through: string): Map<string, (T & { source_event?: T })[]> {
   const map = new Map<string, (T & { source_event?: T })[]>();
   for (const event of events) {
+    if (event.repeat_rule) {
+      const duration = eventDurationDays(event.event_date, event.end_date);
+      const first = shiftEventDate(from, -duration);
+      for (let start = first > event.event_date ? first : event.event_date; start <= through; start = shiftEventDate(start, 1)) {
+        if (!eventRepeatsOn(event.repeat_rule, event.event_date, start)) continue;
+        const occurrence = { ...event, repeat_rule: null, event_date: start, end_date: duration ? shiftEventDate(start, duration) : null,
+          ...(event.id ? { id: `${event.id}@${start}` } : {}) };
+        for (const [day, rows] of eventsByDay([occurrence], from, through)) {
+          map.set(day, [...(map.get(day) ?? []), ...rows.map(row => ({ ...row, source_event: event }))]);
+        }
+      }
+      continue;
+    }
     const last = event.end_date ?? event.event_date;
     const firstVisible = event.event_date > from ? event.event_date : from;
     const lastVisible = last < through ? last : through;

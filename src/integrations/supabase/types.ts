@@ -2322,6 +2322,7 @@ export type Database = {
           item_kind: string
           month_days: number[]
           notes: string | null
+          repeat_rule: Json | null
           start_date: string
           start_time: string | null
           title: string
@@ -2342,6 +2343,7 @@ export type Database = {
           item_kind?: string
           month_days?: number[]
           notes?: string | null
+          repeat_rule?: Json | null
           start_date?: string
           start_time?: string | null
           title: string
@@ -2361,6 +2363,7 @@ export type Database = {
           item_kind?: string
           month_days?: number[]
           notes?: string | null
+          repeat_rule?: Json | null
           start_date?: string
           start_time?: string | null
           title?: string
@@ -2857,6 +2860,7 @@ export type Database = {
           id: string
           item_type: string
           notes: string | null
+          repeat_rule: Json | null
           start_time: string | null
           title: string | null
           updated_at: string
@@ -2874,6 +2878,7 @@ export type Database = {
           id?: string
           item_type?: string
           notes?: string | null
+          repeat_rule?: Json | null
           start_time?: string | null
           title?: string | null
           updated_at?: string
@@ -2890,6 +2895,7 @@ export type Database = {
           id?: string
           item_type?: string
           notes?: string | null
+          repeat_rule?: Json | null
           start_time?: string | null
           title?: string | null
           updated_at?: string

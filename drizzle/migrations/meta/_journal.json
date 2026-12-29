@@ -239,6 +239,20 @@
       "when": 1797429995833,
       "tag": "0033_saved_prayer_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798507300234,
+      "tag": "0034_calendar_event_repeat_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798507493040,
+      "tag": "0035_recurring_item_custom_intervals",
+      "breakpoints": true
     }
   ]
 }

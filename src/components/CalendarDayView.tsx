@@ -18,6 +18,7 @@ import {
 import { useShowHolidays, holidaysInRange } from "@/lib/us-holidays";
 import { planTimeline } from "@/lib/day-timeline";
 import { eventsByDay } from "@/lib/event-span";
+import { fetchCalendarEventRows } from "@/lib/calendar-events";
 import { layoutTimedEvents, type PositionedEvent as TimedEvent } from "@/lib/event-layout";
 type PositionedEvent = TimedEvent<UserEvent>;
 
@@ -172,14 +173,8 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
     queryKey: ["cal-day", "week", userId, weekStartISO, weekEndISO],
     enabled: !!userId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_events" as any)
-        .select("id,event_date,end_date,event_type,title,color,notes,item_type,start_time,end_time,hide_from_workspace")
-        .eq("user_id", userId!)
-        .or(`end_date.gte.${weekStartISO},and(end_date.is.null,event_date.gte.${weekStartISO})`)
-        .lte("event_date", weekEndISO);
-      if (error) throw error;
-      const map = eventsByDay((data ?? []) as unknown as UserEvent[], weekStartISO, weekEndISO);
+      const data = await fetchCalendarEventRows<UserEvent>(userId!, weekStartISO, weekEndISO);
+      const map = eventsByDay(data, weekStartISO, weekEndISO);
       for (const arr of map.values()) {
         arr.sort((a, b) => (a.start_time ?? "zz").localeCompare(b.start_time ?? "zz"));
       }
@@ -326,14 +321,8 @@ export function CalendarDayView({ userId, initialDate, defaultTemplateId, onDate
     queryFn: async () => {
       const s = isoDate(monthCells[0].date);
       const e = isoDate(monthCells[monthCells.length - 1].date);
-      const { data, error } = await supabase
-        .from("user_events" as any)
-        .select("event_date,end_date")
-        .eq("user_id", userId!)
-        .or(`end_date.gte.${s},and(end_date.is.null,event_date.gte.${s})`)
-        .lte("event_date", e);
-      if (error) throw error;
-      return new Set(eventsByDay((data ?? []) as unknown as UserEvent[], s, e).keys());
+      const data = await fetchCalendarEventRows<UserEvent>(userId!, s, e);
+      return new Set(eventsByDay(data, s, e).keys());
     },
   });
   const monthDots = monthDotsQ.data ?? new Set<string>();

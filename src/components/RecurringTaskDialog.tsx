@@ -3,22 +3,21 @@ import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useEventCategories, type EventCategory } from "@/lib/event-categories";
+import { EventRepeatFields } from "@/components/EventRepeatFields";
+import { repeatRuleError, type EventRepeatRule } from "@/lib/event-recurrence";
 import {
-  RECURRENCE_LABEL,
   RECURRING_COLORS,
-  WEEKDAY_LABELS,
   isoDate,
   moveOccurrence,
   skipOccurrence,
-  type RecurrenceFrequency,
   type RecurringKind,
   type RecurringTask,
 } from "@/lib/recurring-tasks";
 
-const LABEL: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "#181A4D" };
+const LABEL: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "var(--foreground)" };
 const FIELD: React.CSSProperties = {
-  padding: "10px 12px", border: "1px solid #E4DFCF", borderRadius: 10,
-  fontFamily: "inherit", fontSize: 14, width: "100%", boxSizing: "border-box", background: "#fff",
+  padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 10,
+  fontFamily: "inherit", fontSize: 14, width: "100%", boxSizing: "border-box", background: "var(--card)", color: "var(--foreground)",
 };
 
 export function RecurringTaskDialog({
@@ -38,11 +37,8 @@ export function RecurringTaskDialog({
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [color, setColor] = useState("#8A96E0");
-  const [frequency, setFrequency] = useState<RecurrenceFrequency>("weekly");
-  const [weekdays, setWeekdays] = useState<number[]>([]);
-  const [monthDays, setMonthDays] = useState<number[]>([]);
+  const [repeatRule, setRepeatRule] = useState<EventRepeatRule | null>(null);
   const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [isActive, setIsActive] = useState(true);
@@ -66,11 +62,12 @@ export function RecurringTaskDialog({
       setTitle(task.title);
       setNotes(task.notes ?? "");
       setColor(task.color || "#8A96E0");
-      setFrequency(task.frequency);
-      setWeekdays(task.weekdays ?? []);
-      setMonthDays(task.month_days ?? []);
+      setRepeatRule(task.repeat_rule ?? {
+        unit: task.frequency === "weekly" || task.frequency === "biweekly" ? "weekly" : "monthly",
+        interval: task.frequency === "biweekly" ? 2 : task.frequency === "quarterly" ? 3 : 1,
+        weekdays: task.weekdays ?? [], month_days: task.month_days ?? [], until: task.end_date,
+      });
       setStartDate(task.start_date);
-      setEndDate(task.end_date ?? "");
       setStartTime((task.start_time ?? "").slice(0, 5));
       setEndTime((task.end_time ?? "").slice(0, 5));
       setIsActive(task.is_active);
@@ -81,22 +78,14 @@ export function RecurringTaskDialog({
       setTitle("");
       setNotes("");
       setColor("#8A96E0");
-      setFrequency("weekly");
-      setWeekdays([d.getDay()]);
-      setMonthDays([d.getDate()]);
+      setRepeatRule({ unit: "weekly", interval: 1, weekdays: [d.getDay()], month_days: [d.getDate()], until: null });
       setStartDate(today);
-      setEndDate("");
       setStartTime("");
       setEndTime("");
       setIsActive(true);
       setHideWs(false);
     }
   }, [open, task, today]);
-
-  const byWeekday = frequency === "weekly" || frequency === "biweekly";
-
-  const toggle = (arr: number[], v: number) =>
-    arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v].sort((a, b) => a - b);
 
   const saveThisOne = async () => {
     if (!userId || !task || !occDate) return;
@@ -122,10 +111,10 @@ export function RecurringTaskDialog({
   const save = async () => {
     if (!userId) { setErr("Please sign in to save."); return; }
     if (!title.trim()) { setErr(kind === "event" ? "Give this event a name." : "Give this task a name."); return; }
-    if (byWeekday && weekdays.length === 0) { setErr("Pick at least one day of the week."); return; }
-    if (!byWeekday && monthDays.length === 0) { setErr("Pick at least one day of the month."); return; }
+    const repeatError = repeatRuleError(repeatRule, startDate);
+    if (repeatError) { setErr(repeatError); return; }
     if (startTime && endTime && endTime <= startTime) { setErr("End time must be after start time."); return; }
-    if (endDate && endDate < startDate) { setErr("End date must be after the start date."); return; }
+    if (repeatRule?.until && repeatRule.until < startDate) { setErr("End date must be after the start date."); return; }
 
     setSaving(true); setErr(null);
     const payload = {
@@ -133,11 +122,12 @@ export function RecurringTaskDialog({
       title: title.trim(),
       notes: notes.trim() || null,
       color,
-      frequency,
-      weekdays: byWeekday ? weekdays : [],
-      month_days: byWeekday ? [] : monthDays,
+      frequency: repeatRule?.unit === "monthly" ? "monthly" : "weekly",
+      repeat_rule: repeatRule,
+      weekdays: repeatRule?.weekdays ?? [],
+      month_days: repeatRule?.month_days ?? [],
       start_date: startDate,
-      end_date: endDate || null,
+      end_date: repeatRule?.until ?? null,
       start_time: startTime || null,
       end_time: endTime || null,
       is_active: isActive,
@@ -241,90 +231,14 @@ export function RecurringTaskDialog({
           )}
 
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={LABEL}>Repeats</div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              {(["weekly", "biweekly", "monthly", "quarterly"] as const).map(f => {
-                const active = frequency === f;
-                return (
-                  <button key={f} type="button" onClick={() => setFrequency(f)}
-                    style={{
-                      padding: "10px 12px", borderRadius: 10,
-                      border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
-                      background: active ? "var(--primary)" : "var(--card)",
-                      color: active ? "var(--accent)" : "var(--foreground)",
-                      cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700,
-                    }}>
-                    {RECURRENCE_LABEL[f]}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {byWeekday ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={LABEL}>On these days</div>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {WEEKDAY_LABELS.map((lbl, i) => {
-                  const active = weekdays.includes(i);
-                  return (
-                    <button key={i} type="button" onClick={() => setWeekdays(w => toggle(w, i))}
-                      style={{
-                        minWidth: 46, padding: "8px 6px", borderRadius: 999,
-                        border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
-                        background: active ? "var(--primary)" : "var(--card)",
-                        color: active ? "var(--accent)" : "var(--foreground)",
-                        cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700,
-                      }}>
-                      {lbl}
-                    </button>
-                  );
-                })}
-              </div>
-              {frequency === "biweekly" && (
-                <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>
-                  Repeats every other week, counting from the start date's week.
-                </div>
-              )}
-            </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={LABEL}>On these days of the month</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 5 }}>
-                {Array.from({ length: 31 }, (_, i) => i + 1).map(d => {
-                  const active = monthDays.includes(d);
-                  return (
-                    <button key={d} type="button" onClick={() => setMonthDays(m => toggle(m, d))}
-                      style={{
-                        padding: "7px 0", borderRadius: 8,
-                        border: active ? "2px solid var(--foreground)" : "1px solid var(--border)",
-                        background: active ? "var(--primary)" : "var(--card)",
-                        color: active ? "var(--accent)" : "var(--foreground)",
-                        cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 700,
-                      }}>
-                      {d}
-                    </button>
-                  );
-                })}
-              </div>
-              <div style={{ fontSize: 11.5, color: "var(--muted-foreground)" }}>
-                {frequency === "quarterly"
-                  ? "Repeats every 3 months from the start month. Days past the end of a short month land on its last day."
-                  : "Days past the end of a short month land on its last day."}
-              </div>
-            </div>
-          )}
+          <EventRepeatFields value={repeatRule} onChange={setRepeatRule} startDate={startDate} allowNone={false} />
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 6, ...LABEL }}>
               Starts
               <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={FIELD} />
             </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 6, ...LABEL }}>
-              Ends <span style={{ fontWeight: 400, opacity: 0.6 }}>(optional)</span>
-              <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={FIELD} />
-            </label>
+
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -425,7 +339,7 @@ export function RecurringTaskDialog({
               </button>
               <button type="button" onClick={() => (occDate ? setAsk("save") : save())} disabled={saving || deleting}
                 style={{ padding: "10px 18px", borderRadius: 999, border: "none", background: "var(--primary)", color: "#fff", cursor: saving ? "wait" : "pointer", fontFamily: "inherit", fontWeight: 700 }}>
-                {saving ? "Saving…" : isEdit ? "Save changes" : "Create task"}
+                {saving ? "Saving…" : isEdit ? "Save changes" : kind === "event" ? "Create event" : "Create task"}
               </button>
             </div>
           </div>
