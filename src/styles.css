@@ -177,15 +177,16 @@ html[data-skin="default"][data-mode="night"] {
   --document-block-ink: var(--accent-foreground);
 }
 /* Text sitting on a user-picked highlight or cell colour stays dark. */
-html[data-mode="night"] .ws-editor-content mark,
 html[data-mode="night"] .ws-editor-content td[style*="background"],
 html[data-mode="night"] .ws-editor-content th[style*="background"] { color: #181A4D; }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) mark,
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) mark *,
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) mark [style*="color"] { color: var(--document-block-ink) !important; }
 /* Text the writer coloured navy or ink would vanish on a night card, so it follows the page ink. */
 html[data-mode="night"] .ws-editor-content span[style*="color: #181A4D" i],
 html[data-mode="night"] .ws-editor-content span[style*="color: rgb(24, 26, 77)"],
 html[data-mode="night"] .ws-editor-content span[style*="color: #20201C" i],
 html[data-mode="night"] .ws-editor-content span[style*="color: rgb(32, 32, 28)"] { color: var(--foreground) !important; }
-html[data-mode="night"] .ws-editor-content mark span[style*="color"] { color: #181A4D !important; }
 
 :root {
   --document-study: color-mix(in srgb, #F3DFA0 var(--pastel-mix), var(--card));
