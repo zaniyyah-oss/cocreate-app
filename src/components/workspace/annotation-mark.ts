@@ -77,7 +77,7 @@ export const Annotation = Mark.create<Record<string, never>, { strips: boolean }
                     s.click();
                   }
                 });
-                s.style.background = ANNO_CIRCLE[r.kind];
+                s.style.background = `var(--annotation-${r.kind}-fill, ${ANNO_CIRCLE[r.kind]})`;
                 s.textContent = String(r.n);
                 return s;
               }, { side: 1, key: `n:${r.id}:${r.n}:${r.kind}`, ignoreSelection: true }));

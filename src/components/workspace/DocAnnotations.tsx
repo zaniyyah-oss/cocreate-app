@@ -437,7 +437,7 @@ export function AnnotationLayer({
         return createPortal(
           <div data-annotation-card={row.id} className={`an-strip${activeId === row.id ? " active" : ""}${row.resolved_at ? " res" : ""}`} style={{ background: STRIP_BG[row.kind] }} onClick={() => { if (!editing) { setActiveId(row.id); setEditingId(row.id); } }}>
             <div className="an-head">
-              <span className="an-num" style={{ background: ANNO_CIRCLE[row.kind] }}>{r.n}</span>
+              <span className="an-num" style={{ background: `var(--annotation-${row.kind}-fill, ${ANNO_CIRCLE[row.kind]})` }}>{r.n}</span>
               <span className="an-lab">{row.kind === "word" && row.word_study_id && wordById.get(row.word_study_id)
                 ? ["Word", wordById.get(row.word_study_id)!.term, wordById.get(row.word_study_id)!.original].filter(Boolean).join(" · ")
                 : LABEL[row.kind]}</span>
@@ -494,7 +494,7 @@ export function AnnotationLayer({
             <aside className="an-side" role="dialog" aria-label={LABEL[row.kind]}>
               <style>{STYLES}</style>
               <div className="an-side-head">
-                <span className="an-num" style={{ background: ANNO_CIRCLE[row.kind] }}>{attached.find((a) => a.row.id === row.id)?.r.n ?? "–"}</span>
+                <span className="an-num" style={{ background: `var(--annotation-${row.kind}-fill, ${ANNO_CIRCLE[row.kind]})` }}>{attached.find((a) => a.row.id === row.id)?.r.n ?? "–"}</span>
                 <span className="an-lab">{LABEL[row.kind]}</span>
                 <button type="button" className="an-more" aria-label="Close" onClick={() => setBigId(null)}>×</button>
               </div>
@@ -534,7 +534,7 @@ function CardInner({ row, n, editing, clamp, menuOpen, onMenu, onEdit, onExpand,
   return (
     <>
       <div className="an-head">
-        <span className="an-num" style={{ background: ANNO_CIRCLE[row.kind] }}>{n ?? "–"}</span>
+        <span className="an-num" style={{ background: `var(--annotation-${row.kind}-fill, ${ANNO_CIRCLE[row.kind]})` }}>{n ?? "–"}</span>
         <span className="an-lab">{row.kind === "word" && word ? "Word study" : LABEL[row.kind]}</span>
         <button type="button" className="an-more" aria-label="Margin note options" onClick={(e) => { e.stopPropagation(); onMenu(); }}>⋯</button>
       </div>

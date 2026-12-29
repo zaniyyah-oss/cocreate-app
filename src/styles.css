@@ -167,6 +167,14 @@ html[data-skin="default"][data-mode="night"] {
   --danger: #F0A08C;
   --danger-bg: #B3261E;
   color-scheme: dark;
+  --callout-amber-fill: var(--accent);
+  --callout-teal-fill: oklch(80.89455% 0.0656980 176.17138);
+  --callout-blush-fill: oklch(84.16567% 0.0720931 1.13022);
+  --callout-lime-fill: var(--sec-pray);
+  --annotation-note-fill: var(--sec-pray);
+  --annotation-question-fill: var(--callout-blush-fill);
+  --annotation-word-fill: oklch(81.52286% 0.1138514 67.15051);
+  --document-block-ink: var(--accent-foreground);
 }
 /* Text sitting on a user-picked highlight or cell colour stays dark. */
 html[data-mode="night"] .ws-editor-content mark,
@@ -376,3 +384,34 @@ html[data-mode="night"] .ccal-event[data-kind="2"] { --event-surface: #1E2E25; }
 html[data-mode="night"] .ccal-event[data-kind="3"] { --event-surface: #1C2A36; }
 html[data-mode="night"] .ccal-event[data-kind="4"] { --event-surface: #2A2926; }
 html[data-mode="night"] .ccal-event[data-kind="5"] { --event-surface: #3A2229; }
+
+/* Opaque document blocks and numbered passages are Night-only. Higher
+   specificity also covers the older WorkspaceSection editor style copy. */
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout {
+  background: var(--callout-amber-fill);
+  border-color: var(--callout-amber-fill);
+  color: var(--document-block-ink);
+}
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="teal"] { background: var(--callout-teal-fill); border-color: var(--callout-teal-fill); }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="blush"] { background: var(--callout-blush-fill); border-color: var(--callout-blush-fill); }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="lime"] { background: var(--callout-lime-fill); border-color: var(--callout-lime-fill); }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout-body :is(p, li, h1, h2, h3, strong, em, u, s, a, span) { color: var(--document-block-ink) !important; }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout-body .is-editor-empty::before { color: var(--document-block-ink); opacity: .7; }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-anno {
+  color: var(--document-block-ink) !important;
+  padding: 1px 3px;
+  border-radius: 3px;
+  border-bottom: 0;
+  box-decoration-break: clone;
+  transition: none;
+}
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-anno * { color: var(--document-block-ink) !important; }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-anno-note { background: var(--annotation-note-fill); }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-anno-question { background: var(--annotation-question-fill); }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-anno-word { background: var(--annotation-word-fill); }
+html[data-mode="night"] :is(.ws-anno-num, .an-num):not(:where(.content-site *, .st-root *)) { color: var(--document-block-ink); opacity: 1; }
+html[data-mode="night"] .study-log-number { color: var(--document-block-ink); }
+html[data-mode="night"] .study-log-note .study-log-number { background: var(--annotation-note-fill); }
+html[data-mode="night"] .study-log-question .study-log-number { background: var(--annotation-question-fill); }
+html[data-mode="night"] .study-log-word .study-log-number { background: var(--annotation-word-fill); }
+html[data-mode="night"] .an-strip { background: var(--card) !important; border: 1px solid var(--border); color: var(--foreground); }

@@ -1,4 +1,3 @@
 # Current work
-- [x] Restore existing Calendar focus items to their scheduled Workspace day's To-do list.
-- [x] Refresh affected task lists after Calendar saves and preserve focus links in queued Workspace saves.
-- [x] Test linking rules and verify Calendar-to-Workspace updates on desktop and phone.
+- [x] Make Night-mode callouts and numbered passages opaque with readable text and circles.
+- [x] Check inline/focus documents on phone and desktop, including unchanged light-mode colors.
