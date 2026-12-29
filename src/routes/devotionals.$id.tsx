@@ -1120,7 +1120,9 @@ function EntryPage() {
       void qc.invalidateQueries({ queryKey: ["focus-done"] });
     }).catch((error) => console.error("restore Calendar focus tasks failed", error));
     return () => { cancelled = true; };
-  }, [userId, selectedDate, id, pastQ.isSuccess, dayFocusEventsQ.isFetching, dayFocusEventsQ.dataUpdatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Reconcile again after an autosave settles, including one that was already
+  // in flight when Calendar inserted its linked task.
+  }, [userId, selectedDate, id, pastQ.isSuccess, dayFocusEventsQ.isFetching, dayFocusEventsQ.dataUpdatedAt, saveTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
 
