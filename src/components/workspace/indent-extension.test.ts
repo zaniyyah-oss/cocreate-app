@@ -5,8 +5,9 @@ import { EditorState, TextSelection, type Transaction } from "@tiptap/pm/state";
 import { sinkListItem, liftListItem } from "@tiptap/pm/schema-list";
 import { describe, expect, it } from "vitest";
 import { Indent, indentHTMLAttributes, indentSmart, outdentSmart } from "./indent-extension";
+import { Callout } from "./callout-node";
 
-const schema = getSchema([StarterKit, TaskList, TaskItem.configure({ nested: true }), Indent]);
+const schema = getSchema([StarterKit, TaskList, TaskItem.configure({ nested: true }), Callout, Indent]);
 
 function checklist(texts = ["First"], index = 0) {
   const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "taskList", content: texts.map((text) => ({
@@ -69,5 +70,40 @@ describe("checkbox indentation", () => {
     expect(editor.state.doc.child(0).child(0).child(1).type.name).toBe("taskList");
     expect(outdentSmart(editor)).toBe(true);
     expect(editor.state.doc.child(0).childCount).toBe(2);
+  });
+});
+
+describe("callout indentation", () => {
+  it("moves the whole box in 24px steps rather than adding inner padding", () => {
+    expect(indentHTMLAttributes("callout", 2)).toEqual({ "data-indent": "2", style: "margin-left:48px;" });
+    expect(indentHTMLAttributes("callout", 0)).toEqual({});
+  });
+
+  it("prioritizes the callout over enclosing bullet nesting for indent and outdent", () => {
+    const calls: string[] = [];
+    const editor = {
+      isActive: (name: string) => ["callout", "listItem"].includes(name),
+      chain: () => {
+        const chain = {
+          focus: () => chain,
+          indent: () => { calls.push("indent callout"); return chain; },
+          outdent: () => { calls.push("outdent callout"); return chain; },
+          run: () => true,
+        };
+        return chain;
+      },
+    };
+    expect(indentSmart(editor)).toBe(true);
+    expect(outdentSmart(editor)).toBe(true);
+    expect(calls).toEqual(["indent callout", "outdent callout"]);
+  });
+
+  it("keeps custom and removed icons plus indentation in document JSON", () => {
+    for (const emoji of ["🌿", ""]) {
+      const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "callout", attrs: { emoji, tone: "teal", indent: 2 }, content: [{ type: "paragraph", content: [{ type: "text", text: "Prayer" }] }] }] });
+      const reopened = schema.nodeFromJSON(doc.toJSON()).child(0);
+      expect(reopened.attrs).toMatchObject({ emoji, tone: "teal", indent: 2 });
+      expect(reopened.textContent).toBe("Prayer");
+    }
   });
 });

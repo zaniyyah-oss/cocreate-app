@@ -23,13 +23,17 @@ export const Callout = Node.create({
 
   addAttributes() {
     return {
-      emoji: { default: "" },
+      emoji: {
+        default: "",
+        parseHTML: (el: HTMLElement) => el.getAttribute("data-callout-emoji") ?? el.getAttribute("emoji") ?? el.querySelector(".ws-callout-emoji")?.textContent ?? "",
+        renderHTML: (attrs: { emoji?: string }) => ({ "data-callout-emoji": attrs.emoji ?? "" }),
+      },
       tone: { default: "amber" },
     };
   },
 
   parseHTML() {
-    return [{ tag: "div[data-callout]" }];
+    return [{ tag: "div[data-callout]", contentElement: ".ws-callout-body" }];
   },
 
   renderHTML({ node, HTMLAttributes }) {

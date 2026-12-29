@@ -423,7 +423,7 @@ export function WorkspaceEditor({
   return (
     <div className={`ws-editor${annotate ? " has-anno" : ""}`}>
       {editable && (phone
-        ? <Toolbar editor={editor} userId={userId} compact visible={barOn} />
+        ? <Toolbar editor={editor} userId={userId} compact visible={barOn} onControlFocus={setFocused} />
         : (!hideToolbarUntilFocused || focused) && <Toolbar editor={editor} userId={userId} />)}
       {editable && (
         <BubbleMenu
@@ -562,11 +562,12 @@ const I = {
   link: <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" /></svg>,
 };
 
-function Toolbar({ editor, userId, compact = false, visible = true }: { editor: Editor; userId: string; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean }) {
+function Toolbar({ editor, userId, compact = false, visible = true, onControlFocus }: { editor: Editor; userId: string; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean; onControlFocus?: (focused: boolean) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "quote" | "insert" | "table" | "more">(null);
+  const [calloutIcon, setCalloutIcon] = useState("");
 
   // Phone bar: sit on top of the keyboard; with no keyboard, above the bottom bar.
   useEffect(() => {
@@ -711,6 +712,10 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
 
   const inTable = editor.isActive("table");
   const inCallout = editor.isActive("callout");
+  const setCalloutIconValue = (emoji: string) => {
+    editor.chain().focus().updateAttributes("callout", { emoji: emoji.trim() }).run();
+    setMenu(null);
+  };
   const inQuote = editor.isActive("blockquote");
   const headingLevel = ([1, 2, 3] as const).find((l) => editor.isActive("heading", { level: l }));
   const headingLabel = headingLevel ? `Heading ${headingLevel}` : "Paragraph";
@@ -793,6 +798,19 @@ function Toolbar({ editor, userId, compact = false, visible = true }: { editor: 
               <button className="ws-popbtn" onClick={() => { editor.chain().focus().toggleCallout().run(); setMenu(null); }}>{I.callout}Callout<span className="ws-kbd">{`${mod}+${alt}+C`}</span></button>
             )}
             {inCallout && <>
+              <div className="ws-popover-label">Callout icon</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                {["💡", "📖", "🙏", "✨", "❤️", "📌"].map((emoji) => (
+                  <button type="button" key={emoji} className="ws-tb-btn" aria-label={`Callout icon ${emoji}`} onClick={() => setCalloutIconValue(emoji)}>{emoji}</button>
+                ))}
+              </div>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }} onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
+                <input aria-label="Custom callout icon" placeholder="Type or paste an emoji" value={calloutIcon} maxLength={32} onFocus={() => onControlFocus?.(true)} onBlur={() => onControlFocus?.(editor.isFocused)} onChange={(e) => setCalloutIcon(e.target.value)} style={{ minWidth: 0, width: 160, flex: 1, padding: "6px 8px", border: "1px solid var(--border)", borderRadius: 6, background: "var(--card)", color: "var(--foreground)" }} />
+                <button type="button" className="ws-popbtn" disabled={!calloutIcon.trim()} onClick={() => setCalloutIconValue(calloutIcon)}>Apply icon</button>
+              </div>
+              <button type="button" className="ws-popbtn" onClick={() => setCalloutIconValue("")}>Remove icon</button>
+              <button type="button" className="ws-popbtn" onClick={() => { indentSmart(editor); setMenu(null); }}>Indent callout</button>
+              <button type="button" className="ws-popbtn" onClick={() => { outdentSmart(editor); setMenu(null); }}>Outdent callout</button>
               {[
                 { tone: "amber", label: "Amber callout", swatch: "#FFF4D6" },
                 { tone: "teal", label: "Teal callout", swatch: "#E4F1EE" },

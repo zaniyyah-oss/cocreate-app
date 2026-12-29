@@ -1,3 +1,4 @@
 # Current work
-- [x] Make Night-mode callouts and numbered passages opaque with readable text and circles.
-- [x] Check inline/focus documents on phone and desktop, including unchanged light-mode colors.
+- [x] Add callout icon choices, custom icons, and removal on desktop and phone.
+- [x] Indent the whole callout and preserve icon/indent through saved document formats.
+- [x] Check callout editing, indentation, and reopening on desktop and phone.

@@ -18,7 +18,7 @@ export function indentHTMLAttributes(type: string, value: unknown) {
   const parsed = Number(value);
   const lvl = Number.isFinite(parsed) ? Math.max(0, Math.min(MAX, Math.floor(parsed))) : 0;
   if (!lvl) return {};
-  const property = type === "blockquote" || type === "taskList" ? "margin-left" : "padding-left";
+  const property = type === "blockquote" || type === "taskList" || type === "callout" ? "margin-left" : "padding-left";
   return { "data-indent": String(lvl), style: `${property}:${lvl * STEP}px;` };
 }
 
@@ -122,6 +122,7 @@ function listInfo(editor: any) {
 /** Indent: nest a bullet under the one above; only the first bullet of a
  * list shifts the whole list. Never touches other blocks' indent. */
 export function indentSmart(editor: any) {
+  if (editor.isActive("callout")) return editor.chain().focus().indent().run();
   const itemType = editor.isActive("taskItem") ? "taskItem" : editor.isActive("listItem") ? "listItem" : null;
   if (!itemType) return editor.chain().focus().indent().run();
   if (editor.chain().focus().sinkListItem(itemType).run()) return true;
@@ -136,6 +137,7 @@ export function indentSmart(editor: any) {
 /** Outdent: un-nest a bullet; a top-level bullet only moves its list left
  * and never stops being a bullet. */
 export function outdentSmart(editor: any) {
+  if (editor.isActive("callout")) return editor.chain().focus().outdent().run();
   const itemType = editor.isActive("taskItem") ? "taskItem" : editor.isActive("listItem") ? "listItem" : null;
   if (!itemType) return editor.chain().focus().outdent().run();
   const { items, wrapperPos, wrapper } = listInfo(editor);
