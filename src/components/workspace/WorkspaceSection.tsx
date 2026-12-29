@@ -17,6 +17,7 @@ import { TopicPicker, useAllTopics } from "@/components/TopicPicker";
 import { Button } from "@/components/ui/button";
 import { useStudyFolders } from "./ReadStudyLog";
 import { isEmptyStudy, markStudyContinued } from "@/lib/study-log";
+import { syncStudyTitle } from "@/lib/study-title-cache";
 import { MoveToFolderButton } from "./StudyFolders";
 import { byManualOrder, saveReorder } from "@/lib/manual-order";
 
@@ -1144,6 +1145,7 @@ function NoteBody({
             : workspaceItem,
         ),
       );
+      if (typeof patch["title"] === "string") syncStudyTitle(qc, userId, item.id, patch["title"]);
       setSavedFlash(true);
       setTimeout(() => setSavedFlash(false), 1400);
       // Refresh list quietly so tab titles / library reflect the latest
