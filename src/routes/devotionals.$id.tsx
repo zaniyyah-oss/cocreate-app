@@ -30,7 +30,8 @@ import { TodoChecklist } from "@/components/workspace/TodoChecklist";
 import { PrayerList } from "@/components/workspace/PrayerList";
 import { SavedPrayersButton } from "@/components/workspace/SavedPrayers";
 import { normalizePrayers, receiveMovedPrayer, type PrayerItem } from "@/lib/prayer-list";
-import { syncFocusTodo, removeFocusTodo } from "@/lib/focus-tasks";
+import { syncFocusTodo, removeFocusTodo, ensureDayFocusTodos } from "@/lib/focus-tasks";
+import { mergeDayFocusTodos } from "@/lib/focus-todo-list";
 import { resolveDayEntry, updateEntryPrayers } from "@/lib/day-entry";
 import { WorkspaceEditor } from "@/components/workspace/WorkspaceEditor";
 import { AppShell, studioHref } from "@/components/AppShell";
@@ -668,6 +669,7 @@ function EntryPage() {
   const pastQ = useQuery({
     queryKey: ["dev-entries", id, userId],
     enabled: ready && !!userId,
+    refetchOnMount: "always",
     queryFn: async () => {
       const { data, error } = await supabase.from("devotional_entries")
         .select("*").eq("user_id", userId!).eq("template_id", id)
@@ -1076,6 +1078,14 @@ function EntryPage() {
     const onFocusTodo = (e: Event) => {
       const { date, eventId, item } = (e as CustomEvent).detail ?? {};
       if (date !== selectedDate) return;
+      // A queued Workspace snapshot must include the Calendar change too.
+      const pending = pendingEntryPatchRef.current;
+      if (saveDateRef.current === date && Array.isArray(pending?.["todo_items"])) {
+        const tasks = pending["todo_items"] as TodoItem[];
+        pending["todo_items"] = item
+          ? [...tasks.filter((task) => task.focus_event_id !== eventId), item]
+          : tasks.filter((task) => task.focus_event_id !== eventId);
+      }
       setTodoItems((cur) => {
         const rest = cur.filter((t) => (t as any).focus_event_id !== eventId);
         if (!item) return rest;
@@ -1087,6 +1097,30 @@ function EntryPage() {
     window.addEventListener("cc:focus-todo", onFocusTodo);
     return () => window.removeEventListener("cc:focus-todo", onFocusTodo);
   }, [selectedDate]);
+
+  const dayFocusEventsQ = useUserEvents(ready && (templateQ.data as any)?.is_default ? userId : null, selectedDate, selectedDate);
+  useEffect(() => {
+    if (!userId || !pastQ.isSuccess || dayFocusEventsQ.isFetching || !dayFocusEventsQ.data) return;
+    let cancelled = false;
+    void ensureDayFocusTodos(userId, selectedDate, dayFocusEventsQ.data.get(selectedDate) ?? []).then((result) => {
+      if (!result || cancelled) return;
+      const linked = result.items as TodoItem[];
+      qc.setQueryData<Entry[]>(["dev-entries", id, userId], (entries) =>
+        entries?.map((entry) => entry.id === result.entryId ? { ...entry, todo_items: linked } : entry),
+      );
+      if (!(pastQ.data ?? []).some((entry) => entry.id === result.entryId)) {
+        void qc.invalidateQueries({ queryKey: ["dev-entries", id, userId] });
+      }
+      setTodoItems((current) => mergeDayFocusTodos(current, linked));
+      const pending = pendingEntryPatchRef.current;
+      if (saveDateRef.current === selectedDate && Array.isArray(pending?.["todo_items"])) {
+        pending["todo_items"] = mergeDayFocusTodos(pending["todo_items"] as TodoItem[], linked);
+      }
+      void qc.invalidateQueries({ queryKey: ["notes-todos", userId] });
+      void qc.invalidateQueries({ queryKey: ["focus-done"] });
+    }).catch((error) => console.error("restore Calendar focus tasks failed", error));
+    return () => { cancelled = true; };
+  }, [userId, selectedDate, id, pastQ.isSuccess, dayFocusEventsQ.isFetching, dayFocusEventsQ.dataUpdatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
 
@@ -2248,6 +2282,7 @@ function useUserEvents(userId: string | null, startISO: string, endISO: string) 
   return useQuery({
     queryKey: ["user-events", userId, startISO, endISO],
     enabled: !!userId,
+    refetchOnMount: "always",
     queryFn: async () => {
       const data = await fetchCalendarEventRows<UserEvent>(userId!, startISO, endISO);
       return eventsByDay(data, startISO, endISO);
@@ -2411,9 +2446,12 @@ export function AddEventDialog({
       try {
         if (isFocus) await syncFocusTodo(userId, { id: savedId, event_date: date, title: title.trim() }, event?.event_date);
         else if (event?.item_type === "focus") await removeFocusTodo(userId, savedId, event.event_date);
-      } catch { /* event saved; to-do link retried on next edit */ }
+      } catch (error) { console.error("Calendar focus link failed; Workspace will retry", error); }
       qc.invalidateQueries({ queryKey: ["focus-done"] });
       qc.invalidateQueries({ queryKey: ["todo-due-dates"] });
+      qc.invalidateQueries({ queryKey: ["dev-entries"] });
+      qc.invalidateQueries({ queryKey: ["notes-todos"] });
+      qc.invalidateQueries({ queryKey: ["calendar-entries"] });
     }
     setSaving(false);
     if (error) { setErr(error.message); return; }
@@ -2436,6 +2474,9 @@ export function AddEventDialog({
     if (!error && event.item_type === "focus" && userId) {
       try { await removeFocusTodo(userId, event.id, event.event_date); } catch { /* ignore */ }
       qc.invalidateQueries({ queryKey: ["focus-done"] });
+      qc.invalidateQueries({ queryKey: ["dev-entries"] });
+      qc.invalidateQueries({ queryKey: ["notes-todos"] });
+      qc.invalidateQueries({ queryKey: ["calendar-entries"] });
     }
     setDeleting(false);
     if (error) { setErr(error.message); return; }

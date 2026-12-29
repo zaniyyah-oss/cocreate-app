@@ -128,6 +128,7 @@ export const TodosView = forwardRef<
 
   const q = useQuery({
     queryKey: key,
+    refetchOnMount: "always",
     queryFn: async () => {
       const { data, error } = await supabase
         .from("devotional_entries")

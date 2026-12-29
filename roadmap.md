@@ -1,5 +1,4 @@
 # Current work
-- [x] Store repeat settings on existing events without changing earlier events.
-- [x] Add daily/weekly/monthly controls with intervals, day choices, and optional ending date, including already-repeating items.
-- [x] Expand repeating events consistently across Workspace and Calendar, including multi-day spans.
-- [x] Test the rules, check event editing on phone and desktop, and verify saving with a temporary event that was removed afterward.
+- [x] Restore existing Calendar focus items to their scheduled Workspace day's To-do list.
+- [x] Refresh affected task lists after Calendar saves and preserve focus links in queued Workspace saves.
+- [ ] Test linking rules and verify Calendar-to-Workspace updates on desktop and phone.

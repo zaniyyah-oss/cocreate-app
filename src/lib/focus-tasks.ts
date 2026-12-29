@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveDayEntry, updateEntryTodos } from "@/lib/day-entry";
+import { linkDayFocusTodos, type FocusEvent } from "@/lib/focus-todo-list";
 
 /**
  * A focus item on the calendar is a scheduled task: it owns one to-do on its
@@ -76,6 +77,16 @@ export async function syncFocusTodo(userId: string, ev: { id: string; event_date
   announce(ev.event_date, ev.id, result);
 }
 
+/** Repair older or interrupted Calendar links when their Workspace day opens. */
+export async function ensureDayFocusTodos(userId: string, date: string, events: FocusEvent[]) {
+  const focus = events.filter((event) => event.item_type === "focus" && event.event_date === date);
+  if (!focus.length) return null;
+  const entryId = await entryFor(userId, date, true);
+  if (!entryId) throw new Error("Could not resolve the focus item's Workspace day");
+  const items = await updateEntryTodos<Todo>(entryId, (current) => linkDayFocusTodos(current, focus, date));
+  return { entryId, items };
+}
+
 export async function setFocusDone(userId: string, eventId: string, date: string, title: string, done: boolean) {
   const entryId = await entryFor(userId, date, true);
   if (!entryId) return;
@@ -96,6 +107,7 @@ export function useFocusDone(userId: string | null, startISO: string, endISO: st
   return useQuery({
     queryKey: ["focus-done", userId, startISO, endISO],
     enabled: !!userId,
+    refetchOnMount: "always",
     queryFn: async () => {
       const { data, error } = await supabase.from("devotional_entries").select("todo_items")
         .eq("user_id", userId!).gte("entry_date", startISO).lte("entry_date", endISO);
