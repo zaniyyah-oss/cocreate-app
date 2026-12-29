@@ -18,7 +18,7 @@ export const THEME_STORAGE_KEY = "cocreate:theme";
 export const THEME_OPTIONS: { key: ThemePref; label: string; bg: string; card: string; ink: string }[] = [
   { key: "white", label: "White", bg: "#F7F8FA", card: "#FFFFFF", ink: "#181A4D" },
   { key: "offwhite", label: "Off-white", bg: "#F6F4EF", card: "#FFFFFF", ink: "#181A4D" },
-  { key: "night", label: "Night", bg: "#0D0F2E", card: "#181A4D", ink: "#EEF0F8" },
+  { key: "night", label: "Night", bg: "#121211", card: "#1C1B19", ink: "#F3F1EC" },
 ];
 
 export function isThemePref(v: unknown): v is ThemePref {

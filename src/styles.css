@@ -121,28 +121,42 @@ html[data-skin="default"][data-mode="offwhite"] {
   --input: #D9D4C7;
 }
 html[data-skin="default"][data-mode="night"] {
-  --background: #0D0F2E;
-  --foreground: #EEF0F8;
-  --card: #181A4D;
-  --card-foreground: #EEF0F8;
-  --primary: #23266B;
-  --primary-foreground: #EEF0F8;
-  --secondary: #1F2259;
-  --secondary-foreground: #EEF0F8;
-  --muted: #1F2259;
-  --muted-foreground: #9AA0C6;
-  --border: #262A63;
-  --input: #343979;
-  --ring: #A9B3F0;
+  --background: #121211;
+  --foreground: #F3F1EC;
+  --card: #1C1B19;
+  --card-foreground: #F3F1EC;
+  --primary: #2A2824;
+  --primary-foreground: #F3F1EC;
+  --secondary: #2A2824;
+  --secondary-foreground: #F3F1EC;
+  --muted: #2A2824;
+  --muted-foreground: #A39F97;
+  --border: #2F2D2A;
+  --input: #2F2D2A;
+  --ring: #B9B2E0;
+  --popover: #1C1B19;
+  --popover-foreground: #F3F1EC;
+  --accent: #F2C94C;
+  --accent-foreground: #14130F;
+  --faint: #6F6B64;
+  --control-border: #3A3835;
+  --row-divider: #262522;
+  --workspace-label: #B9B2E0;
+  --sec-pray: #C5D487;
+  --sec-todo: #93C3EE;
+  --document-topic: #2A2824;
+  --document-tag: #2A2824;
+  --document-folder: #2A2824;
+  --document-study: #2A2824;
   --destructive: #C73A31;
   --highlight: rgba(255, 210, 63, .35);
   --underline: #FF8A4C;
-  --tint: rgba(255, 255, 255, .10);
-  --nav-active-bg: var(--background);
+  --tint: #2A2824;
+  --nav-active-bg: #2A2824;
   --nav-active-fg: var(--foreground);
-  --soft-hero: #23266B;
-  --soft-hero-foreground: #EEF0F8;
-  --soft-hero-muted: #B4B9DA;
+  --soft-hero: #2A2824;
+  --soft-hero-foreground: #F3F1EC;
+  --soft-hero-muted: #A39F97;
   --pastel-mix: 30%;
   --accent-ink: #FFD23F;
   --teal-ink: #7FD1C3;
@@ -150,7 +164,7 @@ html[data-skin="default"][data-mode="night"] {
   --olive-ink: #C9D18A;
   --peri-ink: #AEB7F2;
   --blush-ink: #EFA6B2;
-  --danger: #FF9B8F;
+  --danger: #F0A08C;
   --danger-bg: #B3261E;
   color-scheme: dark;
 }
@@ -329,3 +343,36 @@ html.cc-focus-open .app-shell :is(.ws-root.is-full, [role="dialog"], [aria-modal
 
 /* An open dialog, sheet or menu locks the page; pinned bars drop under its layer so they never cover it. */
 body[data-scroll-locked] :is(.de-tabs, .app-bottomnav, .app-topbar) { z-index: 30; }
+
+/* Warm charcoal is color-only and opt-in to Night. Public content/Studio
+   keep their own palette; component-local styles are overridden by specificity. */
+html[data-mode="night"] :is(.app-side, .ws-rc) { background: var(--card); }
+html[data-mode="night"] .app-side-item:not(.active) { color: var(--muted-foreground); }
+html[data-mode="night"] .lib-page { --lib-lav: var(--soft-hero); --lib-sage: var(--soft-hero); }
+html[data-mode="night"] :is(.lib-tab.active, .ws-notetab.active, .ws-rc:hover, .lib-row:hover, .lib-filter:hover, .app-side-item:hover) { background: var(--muted); }
+html[data-mode="night"] :is(.de-viewtabs button:not(.active), .ws-notetab:not(.active)) { color: var(--muted-foreground); opacity: 1; }
+html[data-mode="night"] :is(.lib-badge, .ws-badge, .de-badge.where) { background: var(--workspace-label); color: var(--accent-foreground); }
+html[data-mode="night"] :is(.lib-btn:not(.yellow):not(.primary), .mw-ecard.plain .mw-resume, .ws-ov-btn, .ws-focus-btn) { background: var(--card); border-color: var(--control-border); color: var(--foreground); }
+html[data-mode="night"] :is(.lib-card .lib-btn.primary, .lib-open) { background: var(--border); border-color: transparent; color: var(--foreground); }
+html[data-mode="night"] :is(.lib-book.active, .ccal-mini button.today, .ccal-ws-day.selected, .cald-pill.selected) { background: var(--muted); border-color: var(--foreground); }
+html[data-mode="night"] :is(.ccal-mini button.today, .ccal-ws-day.selected, .cald-pill.selected, .today .ccal-daynum) { outline: 1px solid var(--foreground); }
+html[data-mode="night"] .lib-book.studied:not(.active) { background: var(--card); }
+html[data-mode="night"] :is(.ccal-cell.today, .ccal-cell.selected) { border-color: var(--foreground) !important; }
+html[data-mode="night"] :is(.lib-row, .lib-todo-row, .mw-ev + .mw-ev) { border-bottom-color: var(--row-divider); border-top-color: var(--row-divider); }
+html[data-mode="night"] :is(.ccal-add, .ccal-notyet, .td-add, .doc-property-add, .ws-tagms-btn) { border-color: var(--control-border); }
+html[data-mode="night"] :is(.ccal-old, .lib-rust) { color: var(--danger); background: #2A1D19; border-color: #4A2E27; outline: 1px solid #4A2E27; }
+html[data-mode="night"] :is(.pg-load, .pg-tile, .pg-thumb) { background: var(--muted); }
+html[data-mode="night"] :is(.lib-link, .ccal-link):hover { color: #FFFFFF; }
+html[data-mode="night"] :is(.app-shell, .ws-root.is-full, .de-root, .an-sheet, .dcm-box, .prs-sheet, .tds-sheet) :not(:where(.content-site, .content-site *, .st-root, .st-root *)) { box-shadow: none !important; }
+html[data-mode="night"] :is(.ws-sheet, .ws-nmenu, .ws-infopop, .ws-tagms-menu, .mw-menu, .an-sheet, .dcm-box, .prs-sheet, .tds-sheet) { box-shadow: none; }
+html[data-mode="night"] :is(.app-shell, .ws-root, .de-root, .lib-page, .ccal) :is(input, select, textarea):not(:where(.content-site *, .st-root *)) { color-scheme: dark; }
+html[data-mode="night"] :is(.lib-search, .ccal-search, .ccal-form input, .app-space-edit input, .app-space-edit textarea) { background: var(--card); border-color: var(--border); }
+html[data-mode="night"] :is(.lib-search, .ccal-search, .ws-note-title, .de-title-input)::placeholder { color: var(--faint); opacity: 1; }
+html[data-mode="night"] .ccal { --ce-0: #F2D98A; --ce-1: #C9C6F2; --ce-2: #B9D48F; --ce-3: #A9D0F2; --ce-4: #C9C5BD; --ce-5: #F2B3C6; }
+html[data-mode="night"] .ccal-event { background: var(--event-surface, #3A2229); color: var(--ev); }
+html[data-mode="night"] .ccal-event[data-kind="0"] { --event-surface: #3A321B; }
+html[data-mode="night"] .ccal-event[data-kind="1"] { --event-surface: #2A2838; }
+html[data-mode="night"] .ccal-event[data-kind="2"] { --event-surface: #1E2E25; }
+html[data-mode="night"] .ccal-event[data-kind="3"] { --event-surface: #1C2A36; }
+html[data-mode="night"] .ccal-event[data-kind="4"] { --event-surface: #2A2926; }
+html[data-mode="night"] .ccal-event[data-kind="5"] { --event-surface: #3A2229; }
