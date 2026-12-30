@@ -24,11 +24,15 @@ export const WORKSPACE_EDITOR_CSS = `
 .ws-tb-dd:hover{background:rgba(138,150,224,0.12);color:var(--foreground);}
 .ws-tb-dd.on{background:rgba(138,150,224,0.22);color:var(--foreground);}
 .ws-tb-dd svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.ws-mtb{position:fixed;left:0;right:0;bottom:0;z-index:1850;display:flex;align-items:center;gap:1px;padding:5px 8px;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -6px 18px rgba(13,15,46,0.10);font-family:var(--font-body);box-sizing:border-box;}
+.ws-mtb{position:fixed;left:0;right:auto;top:0;bottom:auto;z-index:1850;display:flex;align-items:center;gap:1px;padding:5px 8px;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -6px 18px rgba(13,15,46,0.10);font-family:var(--font-body);box-sizing:border-box;}
 .ws-mtb.at-edge{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));}
-.ws-mtb .ws-tb-btn{width:38px;height:36px;flex:none;}
+.ws-mtb .ws-tb-btn{width:clamp(30px,8.5vw,38px);height:36px;flex:0 1 38px;min-width:26px;color:var(--foreground);}
+.ws-selection-menu.phone-bar-active{display:none!important;}
+@media(max-width:899px){html:has(.ws-mtb[data-active="true"]) .app-bottomnav{display:none;} .ws-editor-content{font-size:16px;} .ws-editor-content h3{font-size:16px;} .ws-editor-content:focus{scroll-margin-bottom:72px;} }
+.ws-mtb-hint{font-size:13px;color:var(--muted-foreground);margin:4px 2px 8px;}
+.ws-mtb .ws-popbtn:disabled{opacity:.5;cursor:default;}
 .ws-mtb-gap{flex:1;min-width:2px;}
-.ws-mtb-dd{display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 9px;flex:none;border:none;border-radius:8px;background:transparent;color:var(--foreground);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
+.ws-mtb-dd{display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 6px;flex:none;border:none;border-radius:8px;background:transparent;color:var(--foreground);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
 .ws-mtb-dd.on{background:rgba(138,150,224,0.22);}
 .ws-mtb-dd svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .ws-mtb-panel{position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);max-height:min(250px,42vh);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 -8px 28px rgba(13,15,46,0.18);padding:8px 10px 10px;}

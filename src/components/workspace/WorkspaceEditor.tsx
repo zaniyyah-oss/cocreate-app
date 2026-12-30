@@ -47,6 +47,7 @@ const InsertShortcuts = Extension.create({
 });
 import { ToggleBlock } from "./toggle-node";
 import { WORKSPACE_EDITOR_CSS } from "./editor-css";
+import { formattingBarPosition, showSelectionFormatting } from "./mobile-formatting";
 
 /** Inject the shared note styling once, so every surface renders notes alike. */
 function useWorkspaceEditorCss() {
@@ -423,13 +424,13 @@ export function WorkspaceEditor({
   return (
     <div className={`ws-editor${annotate ? " has-anno" : ""}`}>
       {editable && (phone
-        ? <Toolbar editor={editor} userId={userId} compact visible={barOn} onControlFocus={setFocused} />
+        ? <Toolbar editor={editor} userId={userId} compact visible={barOn} onControlFocus={setFocused} onAnnotate={annotate ? (k) => annoCreateRef.current?.(k) : undefined} />
         : (!hideToolbarUntilFocused || focused) && <Toolbar editor={editor} userId={userId} />)}
       {editable && (
         <BubbleMenu
           editor={editor}
           pluginKey="workspaceSelectionMenu"
-          className="ws-selection-menu"
+          className={`ws-selection-menu${phone && barOn ? " phone-bar-active" : ""}`}
           appendTo={() => document.body}
           options={{
             strategy: "fixed",
@@ -438,7 +439,7 @@ export function WorkspaceEditor({
             flip: { padding: 12 },
             shift: { padding: 12 },
           }}
-          shouldShow={({ editor, from, to }) => !editor.isActive("image") && !editor.isActive("photoGallery") && from !== to}
+          shouldShow={({ editor, from, to }) => !editor.isActive("image") && !editor.isActive("photoGallery") && showSelectionFormatting(phone, barOn, from !== to)}
         >
           <MobileBubble editor={editor} onAnnotate={annotate ? (k) => annoCreateRef.current?.(k) : undefined} />
         </BubbleMenu>
@@ -562,14 +563,15 @@ const I = {
   link: <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" /></svg>,
 };
 
-function Toolbar({ editor, userId, compact = false, visible = true, onControlFocus }: { editor: Editor; userId: string; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean; onControlFocus?: (focused: boolean) => void }) {
+function Toolbar({ editor, userId, compact = false, visible = true, onControlFocus, onAnnotate }: { editor: Editor; userId: string; onAnnotate?: (k: AnnoKind) => void; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean; onControlFocus?: (focused: boolean) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "quote" | "insert" | "table" | "more">(null);
+  const [menu, setMenu] = useState<null | "heading" | "hl" | "color" | "quote" | "insert" | "table" | "more" | "annotate">(null);
   const [calloutIcon, setCalloutIcon] = useState("");
 
-  // Phone bar: sit on top of the keyboard; with no keyboard, above the bottom bar.
+  // Use the visible viewport, not keyboard-height guesses: Safari can resize
+  // and pan the viewport independently, especially outside Focus mode.
   useEffect(() => {
     if (!compact) return;
     if (!visible) { setMenu(null); return; }
@@ -577,21 +579,20 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
     const place = () => {
       const el = barRef.current;
       if (!el) return;
-      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-      let rest = 0;
-      if (kb < 60) {
-        const nav = document.querySelector<HTMLElement>(".app-bottomnav");
-        const covered = editor.view.dom.closest(".is-full");
-        if (nav && nav.offsetHeight > 0 && !covered) rest = nav.offsetHeight;
-      }
-      el.style.bottom = `${Math.round(kb + rest)}px`;
-      el.classList.toggle("at-edge", kb < 60 && rest === 0);
+      el.classList.toggle("at-edge", !vv || window.innerHeight - vv.height < 60);
+      const position = formattingBarPosition(vv ?? { offsetTop: 0, offsetLeft: 0, height: window.innerHeight, width: window.innerWidth }, el.offsetHeight);
+      el.style.top = `${position.top}px`;
+      el.style.left = `${position.left}px`;
+      el.style.width = `${position.width}px`;
     };
+    const observer = new ResizeObserver(place);
+    if (barRef.current) observer.observe(barRef.current);
     place();
     vv?.addEventListener("resize", place);
     vv?.addEventListener("scroll", place);
     window.addEventListener("resize", place);
     return () => {
+      observer.disconnect();
       vv?.removeEventListener("resize", place);
       vv?.removeEventListener("scroll", place);
       window.removeEventListener("resize", place);
@@ -603,11 +604,11 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
 
   useEffect(() => {
     if (!menu) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (barRef.current && !barRef.current.contains(e.target as Node)) setMenu(null);
     };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
   }, [menu]);
 
   // Keep the open popover inside the viewport. The dropdowns are anchored to
@@ -724,6 +725,7 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
   const quoteLineColor = safeQuoteLineColor(editor.getAttributes("blockquote")?.lineColor) ?? DEFAULT_QUOTE_LINE_COLOR;
   const setQuoteLineColor = (color: string | null) => {
     editor.chain().focus().updateAttributes("blockquote", { lineColor: color }).run();
+    if (compact) setMenu(null);
   };
   const toggle = (name: typeof menu) => setMenu((m) => (m === name ? null : name));
 
@@ -805,7 +807,7 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
                 ))}
               </div>
               <div style={{ display: "flex", gap: 6, alignItems: "center" }} onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
-                <input aria-label="Custom callout icon" placeholder="Type or paste an emoji" value={calloutIcon} maxLength={32} onFocus={() => onControlFocus?.(true)} onBlur={() => onControlFocus?.(editor.isFocused)} onChange={(e) => setCalloutIcon(e.target.value)} style={{ minWidth: 0, width: 160, flex: 1, padding: "6px 8px", border: "1px solid var(--border)", borderRadius: 6, background: "var(--card)", color: "var(--foreground)" }} />
+                <input aria-label="Custom callout icon" placeholder="Type or paste an emoji" value={calloutIcon} maxLength={32} onFocus={() => onControlFocus?.(true)} onBlur={() => onControlFocus?.(editor.isFocused)} onChange={(e) => setCalloutIcon(e.target.value)} style={{ minWidth: 0, width: 160, flex: 1, padding: "6px 8px", fontSize: compact ? 16 : undefined, border: "1px solid var(--border)", borderRadius: 6, background: "var(--card)", color: "var(--foreground)" }} />
                 <button type="button" className="ws-popbtn" disabled={!calloutIcon.trim()} onClick={() => setCalloutIconValue(calloutIcon)}>Apply icon</button>
               </div>
               <button type="button" className="ws-popbtn" onClick={() => setCalloutIconValue("")}>Remove icon</button>
@@ -875,10 +877,10 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
   if (compact) {
     if (typeof document === "undefined") return null;
     const chip = (label: string, on: boolean, run: () => void) => (
-      <button type="button" className={`ws-mtb-chip${on ? " on" : ""}`} onClick={run}>{label}</button>
+      <button type="button" className={`ws-mtb-chip${on ? " on" : ""}`} onClick={() => { run(); setMenu(null); }}>{label}</button>
     );
     return createPortal(
-      <div className="ws-mtb" ref={barRef} style={visible ? undefined : { display: "none" }} role="toolbar" aria-label="Formatting" onPointerDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }} onMouseDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }}>
+      <div className="ws-mtb" data-active={visible ? "true" : "false"} ref={barRef} style={visible ? undefined : { display: "none" }} role="toolbar" aria-label="Formatting" onPointerDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }} onMouseDown={(e) => { if ((e.target as HTMLElement).tagName !== "INPUT") e.preventDefault(); }}>
         {menu === "more" && (
           <div className="ws-mtb-panel" role="group" aria-label="More formatting">
             <p className="ws-mtb-sec">Text style</p>
@@ -888,11 +890,12 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
             </div>
             <p className="ws-mtb-sec">Lists and layout</p>
             <div className="ws-mtb-row">
-              {btn(I.ordered, () => toggleListPreservingIndent(editor, "orderedList"), editor.isActive("orderedList"), "Numbered list")}
-              {btn(I.toggle, () => editor.chain().focus().turnIntoToggle().run(), editor.isActive("toggleBlock"), "Turn into toggle")}
+              {btn(I.quote, () => { editor.chain().focus().toggleBlockquote().run(); setMenu(null); }, editor.isActive("blockquote"), "Quote")}
+              {btn(I.ordered, () => { toggleListPreservingIndent(editor, "orderedList"); setMenu(null); }, editor.isActive("orderedList"), "Numbered list")}
+              {btn(I.toggle, () => { editor.chain().focus().turnIntoToggle().run(); setMenu(null); }, editor.isActive("toggleBlock"), "Turn into toggle")}
               {btn(I.indent, () => { indentSmart(editor); }, false, "Indent")}
               {btn(I.outdent, () => { outdentSmart(editor); }, false, "Outdent")}
-              {btn(I.divider, () => editor.chain().focus().setHorizontalRule().run(), false, "Divider")}
+              {btn(I.divider, () => { editor.chain().focus().setHorizontalRule().run(); setMenu(null); }, false, "Divider")}
               <span className="ws-mtb-gap" />
               {btn(I.undo, () => editor.chain().focus().undo().run(), false, "Undo")}
               {btn(I.redo, () => editor.chain().focus().redo().run(), false, "Redo")}
@@ -916,6 +919,17 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
             )}
           </div>
         )}
+        {menu === "annotate" && onAnnotate && (
+          <div className="ws-mtb-panel" role="group" aria-label="Annotate selection">
+            <p className="ws-mtb-sec">Annotate</p>
+            {editor.state.selection.empty && <p className="ws-mtb-hint">Select a word or passage first.</p>}
+            {([
+              ["note", "Add a margin note"],
+              ["question", "Ask a question"],
+              ["word", "Study this word"],
+            ] as const).map(([kind, label]) => <button type="button" className="ws-popbtn" key={kind} disabled={editor.state.selection.empty} onClick={() => { setMenu(null); onAnnotate(kind); }}>{label}</button>)}
+          </div>
+        )}
         {menu === "insert" && (
           <div className="ws-mtb-panel" role="group" aria-label="Insert">
             <div className="ws-mtb-col">{insertItems}</div>
@@ -926,8 +940,8 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
         {btn(I.underline, () => editor.chain().focus().toggleUnderline().run(), editor.isActive("underline"), "Underline")}
         {btn(I.bullet, () => toggleListPreservingIndent(editor, "bulletList"), editor.isActive("bulletList"), "Bullet list")}
         {btn(I.task, () => editor.chain().focus().toggleTaskList().run(), editor.isActive("taskList"), "Checklist")}
-        {btn(I.quote, () => editor.chain().focus().toggleBlockquote().run(), editor.isActive("blockquote"), "Quote")}
         <span className="ws-mtb-gap" />
+        {onAnnotate && <button type="button" className={`ws-tb-btn${menu === "annotate" ? " on" : ""}`} aria-label="Annotate" aria-expanded={menu === "annotate"} onClick={() => toggle("annotate")}><svg viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" /><path d="M7 8h10M7 12h6" /></svg></button>}
         <button type="button" className={`ws-mtb-dd${menu === "more" ? " on" : ""}`} aria-label="More formatting" aria-expanded={menu === "more"} onClick={() => toggle("more")}>Aa {I.chevron}</button>
         <button type="button" className={`ws-tb-btn${menu === "insert" ? " on" : ""}`} aria-label="Insert" aria-expanded={menu === "insert"} onClick={() => toggle("insert")}>{I.plus}</button>
         <input ref={fileRef} type="file" accept="image/*,.heic,.heif" hidden onChange={onFile} />
