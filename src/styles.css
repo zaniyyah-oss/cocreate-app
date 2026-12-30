@@ -354,7 +354,7 @@ html.cc-focus-open .app-shell { visibility: hidden; }
 html.cc-focus-open .app-shell :is(.ws-root.is-full, [role="dialog"], [aria-modal="true"]) { visibility: visible; }
 
 /* An open dialog, sheet or menu locks the page; pinned bars drop under its layer so they never cover it. */
-body[data-scroll-locked] :is(.de-tabs, .app-bottomnav, .app-topbar) { z-index: 30; }
+body[data-scroll-locked] :is(.de-tabs, .app-bottomnav, .app-topbar, .app-status-bar) { z-index: 30; }
 
 /* Warm charcoal is color-only and opt-in to Night. Public content/Studio
    keep their own palette; component-local styles are overridden by specificity. */

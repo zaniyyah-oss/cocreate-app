@@ -12,7 +12,7 @@ import { pinOffset } from "@/lib/pin-offset";
 const CSS = `
 .fb{position:sticky;top:0;z-index:120;pointer-events:none;}
 .fb-probe{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;}
-.fb-safe{position:relative;z-index:1;height:var(--fb-safe,env(safe-area-inset-top,0px));background:var(--fb-bg,var(--background));}
+.fb-safe{position:relative;z-index:1;height:var(--fb-safe,env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--fb-bg,var(--background)) 78%,transparent);backdrop-filter:blur(18px) saturate(150%);}
 .fb-row{pointer-events:auto;background:var(--fb-bg,var(--background));padding:16px 16px 10px;transition:transform 180ms ease,visibility 0s;}
 .fb-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--fb-max,none);margin:0 auto;}
 .fb.is-hidden .fb-row{transform:translateY(calc(-100% - var(--fb-safe,env(safe-area-inset-top,0px))));visibility:hidden;transition:transform 180ms ease,visibility 0s 180ms;}

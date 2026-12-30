@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "CoCreate" },
       { name: "description", content: "Essays, teachings, podcasts, and devotional practices for people who want to abide, not scroll." },
       { property: "og:title", content: "CoCreate" },

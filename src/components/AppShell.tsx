@@ -9,6 +9,7 @@ import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { usePageContent } from "@/lib/page-content";
 import type { WorkspaceItem } from "@/components/workspace/WorkspaceSection";
 import { useStored } from "@/lib/stored";
+import { pinOffset } from "@/lib/pin-offset";
 
 export type NavKey = "home" | "read" | "explore" | "devotionals" | "calendar" | "saved" | "notes" | "profile" | "library" | "messages";
 
@@ -93,11 +94,13 @@ const SHELL_CSS = `
 @media (max-width:1023px){
   html, body{background:var(--background) !important;}
   .app-shell{background:var(--background);}
+  .app-safe-probe{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;}
+  .app-status-bar{position:fixed;top:0;left:0;right:0;height:var(--app-status-h,env(safe-area-inset-top,0px));z-index:110;pointer-events:none;background:color-mix(in srgb,var(--background) 78%,transparent);backdrop-filter:blur(18px) saturate(150%);}
   .app-main{background:var(--background);}
-
 }
 
 @media (min-width:1024px){
+  .app-safe-probe,.app-status-bar{display:none;}
   .app-layout{grid-template-columns:var(--side-w,256px) minmax(0,1fr);transition:grid-template-columns .2s ease;}
   .app-side{display:flex;flex-direction:column;background:var(--background);padding:28px 20px 20px;position:sticky;top:0;height:100dvh;overflow:visible;gap:0;}
   .app-planner{display:block;position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:22px;text-decoration:none;color:var(--foreground);}
@@ -311,6 +314,24 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
   const isNotes = pathname === "/notes";
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const safeProbeRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    const probe = safeProbeRef.current;
+    if (!shell || !probe) return;
+    const measure = () => {
+      shell.style.setProperty("--app-status-h", `${pinOffset(probe.offsetHeight, window.screen.height, window.innerHeight)}px`);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+    };
+  }, []);
 
   // Close the mobile hamburger menu on route change
   useEffect(() => { setMenuOpen(false); }, [pathname]);
@@ -326,8 +347,10 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
   }, [menuOpen]);
 
   return (
-    <div className={`app-shell${collapsed ? " collapsed" : ""}${isWorkspace ? " is-workspace" : ""}${isNotes ? " is-notes" : ""}${(hideSide || (hideSideWhenSignedOut && !userId)) ? " no-side" : ""}`}>
+    <div ref={shellRef} className={`app-shell${collapsed ? " collapsed" : ""}${isWorkspace ? " is-workspace" : ""}${isNotes ? " is-notes" : ""}${(hideSide || (hideSideWhenSignedOut && !userId)) ? " no-side" : ""}`}>
       <style dangerouslySetInnerHTML={{ __html: SHELL_CSS }} />
+      <div ref={safeProbeRef} className="app-safe-probe" aria-hidden="true" />
+      <div className="app-status-bar" aria-hidden="true" />
 
       <div className="app-layout">
         {/* Desktop sidebar */}

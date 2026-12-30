@@ -12,11 +12,9 @@ const TABS = [
 ] as const;
 
 const CSS = `
-.de-tabs,.de-tabs-mark{display:none;}
+.de-tabs{display:none;}
 @media (max-width:899px){
-  .de-tabs-mark{display:block;height:1px;margin-bottom:-1px;}
-  .de-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:var(--de-tabs-top,env(safe-area-inset-top,0px));z-index:100;margin:0 -16px 14px;background:var(--background);border-bottom:1px solid var(--border);}
-  .de-tabs.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--de-tabs-top,env(safe-area-inset-top,0px));background:var(--background);}
+  .de-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:sticky;top:var(--de-tabs-top,env(safe-area-inset-top,0px));z-index:100;margin:0 -16px 14px;background:color-mix(in srgb,var(--background) 84%,transparent);backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--border);}
   .de-tabs-probe{position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none;}
   .de-tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:7px 2px 8px;color:var(--muted-foreground);text-decoration:none;font-family:inherit;font-size:9px;font-weight:700;line-height:1;letter-spacing:0;-webkit-tap-highlight-color:transparent;}
   .de-tabs a svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible;}
@@ -29,19 +27,8 @@ const CSS = `
 
 export function SectionTabs() {
   const navRef = useRef<HTMLElement | null>(null);
-  const markRef = useRef<HTMLDivElement | null>(null);
   const probeRef = useRef<HTMLDivElement | null>(null);
   const [active, setActive] = useState<string>(TABS[0].id);
-  const [stuck, setStuck] = useState(false);
-
-  // Pinned state: the marker sits just above the bar and leaves the screen when the bar pins.
-  useEffect(() => {
-    const mark = markRef.current;
-    if (!mark) return;
-    const io = new IntersectionObserver(([e]) => { if (e) setStuck(!e.isIntersecting && e.boundingClientRect.top < 60); });
-    io.observe(mark);
-    return () => io.disconnect();
-  }, []);
 
   // Where the bar pins. A phone that already keeps the page below its status bar
   // must not get the safe-area inset a second time (that left a tall empty strip).
@@ -108,9 +95,8 @@ export function SectionTabs() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <div ref={markRef} className="de-tabs-mark" aria-hidden="true" />
       <div ref={probeRef} className="de-tabs-probe" aria-hidden="true" />
-      <nav ref={navRef} className={`de-tabs${stuck ? " stuck" : ""}`} aria-label="Workspace sections">
+      <nav ref={navRef} className="de-tabs" aria-label="Workspace sections">
         {TABS.map((t) => (
           <a
             key={t.id}
