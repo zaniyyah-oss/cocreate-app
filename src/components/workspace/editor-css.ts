@@ -121,6 +121,7 @@ export const WORKSPACE_EDITOR_CSS = `
 .ws-editor-content .ws-callout[data-tone="teal"]{--callout-line:var(--teal-ink);background:color-mix(in srgb, #E4F1EE var(--pastel-mix), var(--card));border-color:rgba(15,74,66,0.25);border-left-color:var(--teal-ink);}
 .ws-editor-content .ws-callout[data-tone="blush"]{--callout-line:var(--blush-ink);background:color-mix(in srgb, #FBE3E9 var(--pastel-mix), var(--card));border-color:rgba(233,144,162,0.35);border-left-color:#E990A2;}
 .ws-editor-content .ws-callout[data-tone="lime"]{--callout-line:var(--olive-ink);background:color-mix(in srgb, #F2F4C7 var(--pastel-mix), var(--card));border-color:rgba(202,195,7,0.4);border-left-color:var(--olive);}
+.ws-editor-content .ws-callout[data-tone="neutral"]{--callout-line:var(--neutral-ink);background:color-mix(in srgb, var(--muted) var(--pastel-mix), var(--card));border-color:color-mix(in srgb, var(--neutral-ink) 32%, transparent);border-left-color:var(--neutral-ink);}
 .ws-editor-content .ws-callout[data-callout-style="outline"]{background:transparent;border:2px solid var(--callout-line);}
 .ws-editor-content .ws-callout-emoji{font-size:18px;line-height:1.4;user-select:none;flex-shrink:0;}
 .ws-editor-content .ws-callout-body{flex:1;min-width:0;}

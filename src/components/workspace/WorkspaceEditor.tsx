@@ -828,6 +828,7 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
                 { tone: "teal", label: "Teal callout", swatch: "#E4F1EE" },
                 { tone: "blush", label: "Blush callout", swatch: "#FBE3E9" },
                 { tone: "lime", label: "Lime callout", swatch: "#F2F4C7" },
+                { tone: "neutral", label: "Grey callout", swatch: "#C9C6C0" },
               ].map((t) => (
                 <button
                   key={t.tone}

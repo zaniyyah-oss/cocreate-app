@@ -107,6 +107,15 @@ describe("callout indentation", () => {
     }
   });
 
+  it("keeps the grey tone in saved document JSON", () => {
+    for (const style of ["filled", "outline"]) {
+      const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "callout", attrs: { tone: "neutral", style }, content: [{ type: "paragraph", content: [{ type: "text", text: "Prayer" }] }] }] });
+      const reopened = schema.nodeFromJSON(doc.toJSON()).child(0);
+      expect(reopened.attrs).toMatchObject({ tone: "neutral", style });
+      expect(reopened.textContent).toBe("Prayer");
+    }
+  });
+
   it("treats a callout saved before styles existed as filled", () => {
     const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "callout", content: [{ type: "paragraph", content: [{ type: "text", text: "Prayer" }] }] }] });
     expect(doc.child(0).attrs.style).toBe("filled");

@@ -100,6 +100,7 @@ html[data-skin="default"][data-mode="white"] {
   --olive-ink: #586319;
   --peri-ink: #4752B3;
   --blush-ink: #A63D58;
+  --neutral-ink: #5A5E70;              /* grey used as text / callout line */
   --danger: #B3261E;
   --danger-bg: #B3261E;
   --note-line: #C9D18A;                /* notes */
@@ -164,6 +165,7 @@ html[data-skin="default"][data-mode="night"] {
   --olive-ink: #C9D18A;
   --peri-ink: #AEB7F2;
   --blush-ink: #EFA6B2;
+  --neutral-ink: #A39F97;
   --danger: #F0A08C;
   --danger-bg: #B3261E;
   color-scheme: dark;
@@ -171,6 +173,7 @@ html[data-skin="default"][data-mode="night"] {
   --callout-teal-fill: oklch(80.89455% 0.0656980 176.17138);
   --callout-blush-fill: oklch(84.16567% 0.0720931 1.13022);
   --callout-lime-fill: var(--sec-pray);
+  --callout-neutral-fill: #2A2824;
   --annotation-note-fill: var(--sec-pray);
   --annotation-question-fill: var(--callout-blush-fill);
   --annotation-word-fill: oklch(81.52286% 0.1138514 67.15051);
@@ -396,6 +399,10 @@ html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root 
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="teal"] { background: var(--callout-teal-fill); border-color: var(--callout-teal-fill); }
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="blush"] { background: var(--callout-blush-fill); border-color: var(--callout-blush-fill); }
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="lime"] { background: var(--callout-lime-fill); border-color: var(--callout-lime-fill); }
+/* The grey callout stays a quiet raised block, so its text stays page ink. */
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="neutral"] { background: var(--callout-neutral-fill); border-color: color-mix(in srgb, var(--neutral-ink) 32%, transparent); color: var(--foreground); }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="neutral"]:not([data-callout-style="outline"]) .ws-callout-body :is(p, li, h1, h2, h3, strong, em, u, s, a, span) { color: var(--foreground) !important; }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="neutral"]:not([data-callout-style="outline"]) .ws-callout-body .is-editor-empty::before { color: var(--foreground); opacity: .7; }
 /* Outline callouts show the page behind them, so their text stays page ink. */
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-callout-style="outline"] { background: transparent; border-color: var(--callout-line); color: var(--foreground); }
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout:not([data-callout-style="outline"]) .ws-callout-body :is(p, li, h1, h2, h3, strong, em, u, s, a, span) { color: var(--document-block-ink) !important; }
