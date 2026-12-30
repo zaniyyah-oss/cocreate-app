@@ -80,7 +80,7 @@ export function DocPages({
   menuSlot,
   onMenuPin,
 }: {
-  /** Right-hand slot of the focus top bar; when given, the pages menu button lives there. */
+  /** Left-hand slot of the focus top bar; when given, the tabs button lives there. */
   menuSlot?: HTMLElement | null;
   /** Asks the focus bar to stay on screen while the phone tabs panel is open. */
   onMenuPin?: (pin: boolean) => void;

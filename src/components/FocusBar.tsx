@@ -3,8 +3,8 @@ import { BAR_START, nextBarState } from "@/lib/hide-on-scroll";
 import { pinOffset } from "@/lib/pin-offset";
 
 /**
- * The one top bar for every focus view: "← Home" on the left, an optional
- * control on the right, in a single slim row below the status bar.
+ * The one top bar for every focus view: tabs on the left, close on the right,
+ * in a single slim row below the status bar.
  * It slides away on scroll down and returns on any scroll up; the status-bar
  * strip stays covered either way. `--fb-off` (set on the parent) tells sticky
  * neighbours how much of the top is currently taken.
@@ -16,10 +16,10 @@ const CSS = `
 .fb-row{pointer-events:auto;background:var(--fb-bg,var(--background));padding:16px 16px 10px;transition:transform 180ms ease,visibility 0s;}
 .fb-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--fb-max,none);margin:0 auto;}
 .fb.is-hidden .fb-row{transform:translateY(calc(-100% - var(--fb-safe,env(safe-area-inset-top,0px))));visibility:hidden;transition:transform 180ms ease,visibility 0s 180ms;}
-.fb-home{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-family:var(--font-body);font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;}
-.fb-home:hover{background:var(--muted);}
-.fb-home:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
-.fb-right{display:flex;align-items:center;justify-content:flex-end;min-width:0;flex:0 1 auto;}
+.fb-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:var(--foreground);text-decoration:none;cursor:pointer;}
+.fb-close:hover{background:var(--muted);}
+.fb-close:focus-visible{outline:2px solid var(--ring);outline-offset:2px;}
+.fb-left{display:flex;align-items:center;justify-content:flex-start;min-width:0;flex:0 1 auto;}
 @media (prefers-reduced-motion:reduce){.fb-row,.fb.is-hidden .fb-row{transition:none;}}
 `;
 
@@ -34,16 +34,16 @@ function scrollParent(el: HTMLElement): HTMLElement | Window {
 }
 
 export function FocusBar({
-  home,
-  right,
+  close,
+  left,
   slotRef,
   pinned = false,
   maxWidth,
 }: {
-  /** The "← Home" control; give it className="fb-home". */
-  home: ReactNode;
-  right?: ReactNode;
-  /** Receives the right-hand slot so a child further down can portal its menu button in. */
+  /** The icon-only close control; give it className="fb-close" and an accessible name. */
+  close: ReactNode;
+  left?: ReactNode;
+  /** Receives the left-hand slot so a child further down can portal its tabs button in. */
   slotRef?: (el: HTMLElement | null) => void;
   /** Keep the bar on screen (e.g. while its menu is open). */
   pinned?: boolean;
@@ -111,10 +111,14 @@ export function FocusBar({
       <div ref={safeRef} className="fb-safe" aria-hidden="true" />
       <div className="fb-row">
         <div className="fb-inner" style={maxWidth ? ({ "--fb-max": `${maxWidth}px` } as CSSProperties) : undefined}>
-          {home}
-          <div className="fb-right" ref={slotRef}>{right}</div>
+          <div className="fb-left" ref={slotRef}>{left}</div>
+          {close}
         </div>
       </div>
     </div>
   );
+}
+
+export function FocusCloseIcon() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>;
 }

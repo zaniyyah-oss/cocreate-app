@@ -12,7 +12,7 @@ import {
 } from "@/lib/plans.functions";
 import { planColor } from "@/lib/plan-palette";
 import { supabase } from "@/integrations/supabase/client";
-import { FocusBar } from "@/components/FocusBar";
+import { FocusBar, FocusCloseIcon } from "@/components/FocusBar";
 
 export const Route = createFileRoute("/plans/focus/$date")({
   head: () => ({
@@ -182,7 +182,7 @@ function PlanFocusPage() {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "var(--background)", overflowY: "auto", zIndex: 60 }}>
-      <FocusBar maxWidth={724} home={<Link to="/devotionals" className="fb-home"><span aria-hidden="true">←</span> Home</Link>} />
+      <FocusBar maxWidth={724} close={<Link to="/devotionals" className="fb-close" aria-label="Close focus"><FocusCloseIcon /></Link>} />
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", background: c.hex, color: c.onHex }}>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", opacity: 0.8, fontFamily: "var(--font-heading)" }}>

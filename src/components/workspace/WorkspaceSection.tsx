@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { WorkspaceEditor } from "./WorkspaceEditor";
 import { DocPages } from "./DocPages";
-import { FocusBar } from "@/components/FocusBar";
+import { FocusBar, FocusCloseIcon } from "@/components/FocusBar";
 import { ExpandIcon } from "./ExpandIcon";
 import { useStored } from "./DocAnnotations";
 import { TagMultiSelect } from "@/components/TagMultiSelect";
@@ -1423,10 +1423,11 @@ function NoteBody({
   return (
     <div className="ws-note-body" ref={bodyRef}>
       {isFocused && onToggleFocus && (
-        <FocusBar slotRef={setBarSlot} pinned={barPinned} home={
+        <FocusBar slotRef={setBarSlot} pinned={barPinned} close={
           <button
             type="button"
-            className="fb-home"
+            className="fb-close"
+            aria-label="Close focus"
             onClick={async () => {
               await flushSave();
               onToggleFocus();
@@ -1434,7 +1435,7 @@ function NoteBody({
               if (studiesMode) navigate({ to: "/devotionals" });
             }}
           >
-            <span aria-hidden="true">←</span> Home
+            <FocusCloseIcon />
           </button>
         } />
       )}

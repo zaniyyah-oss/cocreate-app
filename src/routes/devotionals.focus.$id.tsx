@@ -9,7 +9,7 @@ import { RichTextField } from "@/components/RichTextField";
 type Template = Database["public"]["Tables"]["devotional_templates"]["Row"];
 type Topic = Database["public"]["Tables"]["topics"]["Row"];
 
-import { FocusBar } from "@/components/FocusBar";
+import { FocusBar, FocusCloseIcon } from "@/components/FocusBar";
 export const Route = createFileRoute("/devotionals/focus/$id")({
   component: FocusPage,
   head: () => ({
@@ -259,7 +259,7 @@ function FocusPage() {
   return (
     <div className="fp-root">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <FocusBar maxWidth={680} home={<Link to="/devotionals" className="fb-home"><span aria-hidden="true">←</span> Home</Link>} />
+      <FocusBar maxWidth={680} close={<Link to="/devotionals" className="fb-close" aria-label="Close focus"><FocusCloseIcon /></Link>} />
       <div className="fp-shell">
 
         {templateQ.isLoading ? (
