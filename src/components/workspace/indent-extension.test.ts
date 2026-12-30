@@ -98,6 +98,20 @@ describe("callout indentation", () => {
     expect(calls).toEqual(["indent callout", "outdent callout"]);
   });
 
+  it("keeps the filled and outline choices in saved document JSON", () => {
+    for (const style of ["filled", "outline"]) {
+      const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "callout", attrs: { emoji: "📖", tone: "blush", style }, content: [{ type: "paragraph", content: [{ type: "text", text: "Prayer" }] }] }] });
+      const reopened = schema.nodeFromJSON(doc.toJSON()).child(0);
+      expect(reopened.attrs).toMatchObject({ emoji: "📖", tone: "blush", style });
+      expect(reopened.textContent).toBe("Prayer");
+    }
+  });
+
+  it("treats a callout saved before styles existed as filled", () => {
+    const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "callout", content: [{ type: "paragraph", content: [{ type: "text", text: "Prayer" }] }] }] });
+    expect(doc.child(0).attrs.style).toBe("filled");
+  });
+
   it("keeps custom and removed icons plus indentation in document JSON", () => {
     for (const emoji of ["🌿", ""]) {
       const doc = schema.nodeFromJSON({ type: "doc", content: [{ type: "callout", attrs: { emoji, tone: "teal", indent: 2 }, content: [{ type: "paragraph", content: [{ type: "text", text: "Prayer" }] }] }] });

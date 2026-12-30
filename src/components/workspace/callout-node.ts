@@ -3,8 +3,8 @@ import { Node, mergeAttributes } from "@tiptap/core";
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     callout: {
-      setCallout: (attrs?: { emoji?: string; tone?: string }) => ReturnType;
-      toggleCallout: (attrs?: { emoji?: string; tone?: string }) => ReturnType;
+      setCallout: (attrs?: { emoji?: string; tone?: string; style?: string }) => ReturnType;
+      toggleCallout: (attrs?: { emoji?: string; tone?: string; style?: string }) => ReturnType;
       unsetCallout: () => ReturnType;
     };
   }
@@ -29,6 +29,12 @@ export const Callout = Node.create({
         renderHTML: (attrs: { emoji?: string }) => ({ "data-callout-emoji": attrs.emoji ?? "" }),
       },
       tone: { default: "amber" },
+      // "filled" = solid colour block, "outline" = coloured border only.
+      style: {
+        default: "filled",
+        parseHTML: (el: HTMLElement) => (el.getAttribute("data-callout-style") === "outline" ? "outline" : "filled"),
+        renderHTML: (attrs: { style?: string }) => ({ "data-callout-style": attrs.style === "outline" ? "outline" : "filled" }),
+      },
     };
   },
 
@@ -58,12 +64,12 @@ export const Callout = Node.create({
       setCallout:
         (attrs = {}) =>
         ({ commands }) =>
-          commands.wrapIn(this.name, { emoji: "", tone: "amber", ...attrs }),
+          commands.wrapIn(this.name, { emoji: "", tone: "amber", style: "filled", ...attrs }),
       toggleCallout:
         (attrs = {}) =>
         ({ commands, editor }) => {
           if (editor.isActive(this.name)) return commands.lift(this.name);
-          return commands.wrapIn(this.name, { emoji: "", tone: "amber", ...attrs });
+          return commands.wrapIn(this.name, { emoji: "", tone: "amber", style: "filled", ...attrs });
         },
       unsetCallout:
         () =>

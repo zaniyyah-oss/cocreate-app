@@ -124,10 +124,11 @@ const CSS = `
 .ws-editor-content table p{margin:0;}
 .ws-editor-content hr{border:none;border-top:1px solid color-mix(in srgb, var(--foreground) 25%, transparent);margin:14px 0;}
 .ws-editor-content hr.ProseMirror-selectednode{border-top-color:var(--foreground);}
-.ws-editor-content .ws-callout{display:flex;gap:10px;background:color-mix(in srgb, #FFF4D6 var(--pastel-mix), var(--card));border:1px solid rgba(255,174,0,0.35);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:10px 0;}
-.ws-editor-content .ws-callout[data-tone="teal"]{background:color-mix(in srgb, #E4F1EE var(--pastel-mix), var(--card));border-color:rgba(15,74,66,0.25);border-left-color:var(--teal-ink);}
-.ws-editor-content .ws-callout[data-tone="blush"]{background:color-mix(in srgb, #FBE3E9 var(--pastel-mix), var(--card));border-color:rgba(233,144,162,0.35);border-left-color:#E990A2;}
-.ws-editor-content .ws-callout[data-tone="lime"]{background:color-mix(in srgb, #F2F4C7 var(--pastel-mix), var(--card));border-color:rgba(202,195,7,0.4);border-left-color:var(--olive);}
+.ws-editor-content .ws-callout{--callout-line:var(--accent-ink);display:flex;gap:10px;background:color-mix(in srgb, #FFF4D6 var(--pastel-mix), var(--card));border:1px solid rgba(255,174,0,0.35);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:10px 0;}
+.ws-editor-content .ws-callout[data-tone="teal"]{--callout-line:var(--teal-ink);background:color-mix(in srgb, #E4F1EE var(--pastel-mix), var(--card));border-color:rgba(15,74,66,0.25);border-left-color:var(--teal-ink);}
+.ws-editor-content .ws-callout[data-tone="blush"]{--callout-line:var(--blush-ink);background:color-mix(in srgb, #FBE3E9 var(--pastel-mix), var(--card));border-color:rgba(233,144,162,0.35);border-left-color:#E990A2;}
+.ws-editor-content .ws-callout[data-tone="lime"]{--callout-line:var(--olive-ink);background:color-mix(in srgb, #F2F4C7 var(--pastel-mix), var(--card));border-color:rgba(202,195,7,0.4);border-left-color:var(--olive);}
+.ws-editor-content .ws-callout[data-callout-style="outline"]{background:transparent;border:2px solid var(--callout-line);}
 .ws-editor-content .ws-callout-emoji{font-size:18px;line-height:1.4;user-select:none;flex-shrink:0;}
 .ws-editor-content .ws-callout-body{flex:1;min-width:0;}
 .ws-editor-content .ws-callout-body > *:last-child{margin-bottom:0;}

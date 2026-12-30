@@ -713,6 +713,11 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
 
   const inTable = editor.isActive("table");
   const inCallout = editor.isActive("callout");
+  const calloutStyle = editor.getAttributes("callout").style === "outline" ? "outline" : "filled";
+  const setCalloutStyle = (style: "filled" | "outline") => {
+    editor.chain().focus().updateAttributes("callout", { style }).run();
+    setMenu(null);
+  };
   const setCalloutIconValue = (emoji: string) => {
     editor.chain().focus().updateAttributes("callout", { emoji: emoji.trim() }).run();
     setMenu(null);
@@ -800,6 +805,11 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
               <button className="ws-popbtn" onClick={() => { editor.chain().focus().toggleCallout().run(); setMenu(null); }}>{I.callout}Callout<span className="ws-kbd">{`${mod}+${alt}+C`}</span></button>
             )}
             {inCallout && <>
+              <div className="ws-popover-label">Callout style</div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <button type="button" className="ws-popbtn" aria-pressed={calloutStyle === "filled"} onClick={() => setCalloutStyle("filled")}>Filled</button>
+                <button type="button" className="ws-popbtn" aria-pressed={calloutStyle === "outline"} onClick={() => setCalloutStyle("outline")}>Outline</button>
+              </div>
               <div className="ws-popover-label">Callout icon</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                 {["💡", "📖", "🙏", "✨", "❤️", "📌"].map((emoji) => (

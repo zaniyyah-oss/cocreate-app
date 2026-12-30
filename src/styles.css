@@ -396,8 +396,10 @@ html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root 
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="teal"] { background: var(--callout-teal-fill); border-color: var(--callout-teal-fill); }
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="blush"] { background: var(--callout-blush-fill); border-color: var(--callout-blush-fill); }
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-tone="lime"] { background: var(--callout-lime-fill); border-color: var(--callout-lime-fill); }
-html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout-body :is(p, li, h1, h2, h3, strong, em, u, s, a, span) { color: var(--document-block-ink) !important; }
-html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout-body .is-editor-empty::before { color: var(--document-block-ink); opacity: .7; }
+/* Outline callouts show the page behind them, so their text stays page ink. */
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout[data-callout-style="outline"] { background: transparent; border-color: var(--callout-line); color: var(--foreground); }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout:not([data-callout-style="outline"]) .ws-callout-body :is(p, li, h1, h2, h3, strong, em, u, s, a, span) { color: var(--document-block-ink) !important; }
+html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-callout:not([data-callout-style="outline"]) .ws-callout-body .is-editor-empty::before { color: var(--document-block-ink); opacity: .7; }
 html[data-mode="night"] .ws-editor-content:not(:where(.content-site *, .st-root *)) .ws-anno {
   color: var(--document-block-ink) !important;
   padding: 1px 3px;
