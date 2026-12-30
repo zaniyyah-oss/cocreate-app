@@ -253,6 +253,13 @@
       "when": 1798507493040,
       "tag": "0035_recurring_item_custom_intervals",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798641940487,
+      "tag": "0036_lock_grey_backup_table",
+      "breakpoints": true
     }
   ]
 }
