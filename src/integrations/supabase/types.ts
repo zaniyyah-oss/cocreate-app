@@ -3171,6 +3171,37 @@ export type Database = {
         }
         Relationships: []
       }
+      workspace_items_grey_backup_20261230: {
+        Row: {
+          body: Json | null
+          body_text: string | null
+          id: string | null
+          kind: string | null
+          pages: Json | null
+          title: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: Json | null
+          body_text?: string | null
+          id?: string | null
+          kind?: string | null
+          pages?: Json | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          body?: Json | null
+          body_text?: string | null
+          id?: string | null
+          kind?: string | null
+          pages?: Json | null
+          title?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       comments_public: {
