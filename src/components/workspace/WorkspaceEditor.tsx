@@ -116,7 +116,7 @@ const TEXT_COLORS = [
   { name: "Teal", value: "#0F4A42" },
   { name: "Burgundy", value: "#441B07" },
   { name: "Amber", value: "#B87500" },
-  { name: "Muted", value: "#8A8678" },
+  { name: "Muted", value: "#B0B0B0" },
 ];
 const HIGHLIGHT_COLORS = [
   { name: "None", value: "" },
