@@ -284,8 +284,7 @@ export function StudyLibrary({
     if (annoId) requestAnnoJump(id, annoId);
     setWordSel(null);
     setOpenReq({ id, n: Date.now() });
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches)
-      setFocused(true);
+    setFocused(true);
     if (!userId) return;
     await logStudyOpen(userId, localISO(), id, "revisited");
     qc.invalidateQueries({ queryKey: ["study-links"] });
@@ -341,7 +340,7 @@ export function StudyLibrary({
         return;
       }
       setOpenReq({ id, n: Date.now() });
-      if (window.matchMedia("(max-width: 899px)").matches) setFocused(true);
+      setFocused(true);
     } catch (e) {
       console.error("create study failed", e);
     } finally {

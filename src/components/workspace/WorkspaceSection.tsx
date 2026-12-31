@@ -2,7 +2,7 @@ import { galleryPathsOfItem, removeUnusedPhotos } from "@/lib/gallery-storage";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { isPickableColor } from "@/lib/brand-palette";
 import { supabase } from "@/integrations/supabase/client";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
@@ -1069,7 +1069,6 @@ function NoteBody({
   onGuestUpdate?: (patch: Partial<WorkspaceItem>) => void;
 }) {
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const { colors: tagColors, setColor: setTagColor } = useTagColors(userId, guest);
   const [openColorFor, setOpenColorFor] = useState<string | null>(null);
   const [title, setTitle] = useState(item.title);
@@ -1433,8 +1432,6 @@ function NoteBody({
             onClick={async () => {
               await flushSave();
               onToggleFocus();
-              // On the Workspace page leaving focus is already "home"; from Read, go there.
-              if (studiesMode) navigate({ to: "/devotionals" });
             }}
           >
             <FocusCloseIcon />
