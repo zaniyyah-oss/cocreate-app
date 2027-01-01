@@ -35,7 +35,7 @@ const CSS = `
 .pr-row.moved{animation:pr-in .22s ease-out;}
 @media (prefers-reduced-motion:reduce){.pr-row.moved{animation:none;}.pr-check{transition:none;}}
 
-.prs-ov{position:fixed;inset:0;background:rgba(24,26,77,0.4);z-index:700;}
+.prs-ov{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:700;}
 .prs-panel{position:fixed;left:0;right:0;bottom:0;max-height:90vh;height:78vh;background:var(--card);color:var(--foreground);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,0.2);display:flex;flex-direction:column;font-family:var(--font-body);z-index:701;}
 .prs-grab{width:40px;height:5px;border-radius:99px;background:color-mix(in srgb, var(--foreground) 18%, transparent);margin:10px auto 0;flex-shrink:0;}
 @media (min-width:1024px){

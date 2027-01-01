@@ -39,7 +39,7 @@ const CSS = `
 .tdc-add input{flex:1;border:none;background:transparent;font-family:var(--font-body);font-size:14px;outline:none;color:var(--foreground);}
 .tdc-add input::placeholder{color:var(--muted-foreground);}
 
-.tds-ov{position:fixed;inset:0;background:rgba(24,26,77,0.4);z-index:700;}
+.tds-ov{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:700;}
 .tds-panel{position:fixed;left:0;right:0;bottom:0;height:90vh;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,0.2);display:flex;flex-direction:column;font-family:var(--font-body);z-index:701;}
 .tds-grab{width:40px;height:5px;border-radius:99px;background:color-mix(in srgb, var(--foreground) 18%, transparent);margin:10px auto 0;flex-shrink:0;}
 @media (min-width:1024px){
