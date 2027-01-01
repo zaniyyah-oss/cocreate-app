@@ -10,6 +10,7 @@ import { usePageContent } from "@/lib/page-content";
 import type { WorkspaceItem } from "@/components/workspace/WorkspaceSection";
 import { useStored } from "@/lib/stored";
 import { pinOffset } from "@/lib/pin-offset";
+import { AccountThemePicker } from "@/components/AccountThemePicker";
 
 export type NavKey = "home" | "read" | "explore" | "devotionals" | "calendar" | "saved" | "notes" | "profile" | "library" | "messages";
 
@@ -385,6 +386,7 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
                 <span className="app-account-chevron" aria-hidden="true">⌄</span>
               </summary>
               <div className="app-account-panel">
+                <AccountThemePicker userId={userId} />
                 <button type="button" onClick={() => setSpaceEdit({ name: profileQ.data?.space_name ?? "", tagline: profileQ.data?.space_tagline ?? "" })}>Rename your space</button>
                 <Link to="/profile">Profile</Link>
                 <Link to="/notifications">Notifications</Link>
@@ -453,6 +455,7 @@ export function AppShell({ current, children, hideSideWhenSignedOut, hideSide, h
                 </button>
                 {menuOpen && (
                   <div className="app-topbar-menu-panel" role="menu">
+                    <AccountThemePicker userId={userId} />
                     <Link to="/profile" className="app-topbar-menu-item" role="menuitem" onClick={() => setMenuOpen(false)}>
                       {ICON.profile}<span>Profile</span>
                     </Link>

@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { buildCarousel, editedAgo, type EditedItem, type TodayStart } from "@/lib/edited-today";
 import { getActivePlanForDate } from "@/lib/plans.functions";
 import { greetingFor } from "@/lib/greeting";
+import { AccountThemePicker } from "@/components/AccountThemePicker";
 
 /** Top of the Workspace page: day header, today's events and "Edited today". One markup, two layouts (phone stack / desktop date hero with still cards). */
 
@@ -193,6 +194,7 @@ export function MobileWorkspaceTop({
         <span className="mw-eyebrow mw-d">{dayRelation(dateISO)}</span>
         {menuOpen && (
           <div className="mw-menu" role="menu">
+            {userId && <AccountThemePicker userId={userId} />}
             <Link to="/profile" role="menuitem">Profile</Link>
             <Link to="/notifications" role="menuitem">Notifications</Link>
             {studioHref && <a href={studioHref} target="_blank" rel="noopener" role="menuitem">Open Studio</a>}
