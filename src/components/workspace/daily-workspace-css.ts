@@ -50,6 +50,9 @@ html[data-mode="night"] .daily-workspace{--dw-pin:var(--accent);}
 .daily-workspace .dp-toc{margin:0;border:none;}.daily-workspace .dp-toc button{font-size:11px;white-space:normal;}
 .daily-workspace .dp-addtab{display:none;}
 .daily-workspace .dp-mobile-tabs{display:none;}
+.daily-workspace .dp-daily-nav{display:flex;align-items:center;margin-bottom:4px;}
+.daily-workspace .dp-daily-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:none;border:none;border-radius:6px;color:var(--muted-foreground);cursor:pointer;}
+.daily-workspace .dp-daily-toggle:hover{background:var(--muted);color:var(--foreground);}
 .daily-workspace .ws-editor-content{padding:4px 0;min-height:56px;}
 .daily-workspace .ws-toolbar.dw-tools{position:sticky;top:calc(var(--de-pin-top,58px) + 60px);z-index:44;display:flex;flex-wrap:nowrap;gap:2px;border:none;border-radius:0;box-shadow:none;padding:4px 0;margin:0 0 6px;background:var(--card);min-width:0;}
 .daily-workspace .dw-tools .ws-tb-dd{font-size:11.5px;padding:0 5px;}
@@ -89,6 +92,7 @@ html[data-mode="night"] .daily-workspace .ws-editor-content .ws-callout[data-ton
 .daily-workspace .dp-mobile-tabs{display:block;margin:6px 0 8px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
 .daily-workspace .dp-mobile-tabs>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;background:none;border:none;color:var(--foreground);font:inherit;font-size:12px;padding:4px 0;}
 .daily-workspace .dp-mobile-tree{padding:8px 0;}.daily-workspace .dp-mobile-tree button{min-height:44px;}
+.daily-workspace .dp-daily-toggle{width:44px;height:44px;}
 .daily-workspace .ws-toolbar.dw-tools{top:calc(var(--de-pin-top,58px) + 60px);gap:0;width:100%;}
 .daily-workspace .dw-tools .ws-tb-btn{width:44px;height:44px;}.daily-workspace .dw-tools .ws-tb-dd{height:44px;min-width:44px;justify-content:center;padding:0 4px;}.daily-workspace .dw-desktop-tool{display:none;}.daily-workspace .dw-insert-label{display:none;}
 .daily-workspace .dw-margin-button{min-height:44px;padding:4px 0;}.daily-workspace .dw-margin-slot{margin-left:auto;}
