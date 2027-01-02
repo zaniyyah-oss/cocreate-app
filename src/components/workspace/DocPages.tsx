@@ -3,6 +3,7 @@ import { schedulePhotoCleanup } from "@/lib/gallery-storage";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { WorkspaceEditor } from "./WorkspaceEditor";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { annotationIdsInJSON } from "./annotation-mark";
@@ -232,7 +233,21 @@ export function DocPages({
     <>
       <div className="dp-head">
         <span>{dailyCard ? `${displayPages.length} tabs` : `Tabs ${displayPages.length}`}</span>
-        <button type="button" aria-label="Add tab" onClick={() => add(null)}>+</button>
+        <div className="dp-head-actions">
+          <button type="button" aria-label="Add tab" title="Add tab" onClick={() => add(null)}>+</button>
+          {dailyCard && (
+            <button
+              type="button"
+              className="dp-side-toggle"
+              aria-label="Hide tabs and outline"
+              title="Hide tabs and outline"
+              aria-expanded={sideOpen}
+              onClick={() => setSideOpen(false)}
+            >
+              <PanelLeftClose size={15} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
       {displayPages.map((p) => {
         const isRoot = !p.parentId;
@@ -242,7 +257,7 @@ export function DocPages({
         return (
           <div key={p.id}>
             <div className={`dp-tab${isRoot ? "" : " sub"}${isOn ? " on" : ""}`}>
-              <span className="ic">{isRoot ? "▤" : "↳"}</span>
+              {(!dailyCard || !isRoot) && <span className="ic">{isRoot ? "▤" : "↳"}</span>}
               {renaming === p.id ? (
                 <input
                   autoFocus
@@ -298,7 +313,22 @@ export function DocPages({
     >
       <style>{CSS}</style>
 
-      {dailyCard && <aside className="dp-daily-side" aria-label="Tabs and outline">{tree}</aside>}
+      {dailyCard && (
+        <aside className={`dp-daily-side${sideOpen ? "" : " closed"}`} aria-label="Tabs and outline">
+          {sideOpen ? tree : (
+            <button
+              type="button"
+              className="dp-side-toggle"
+              aria-label="Show tabs and outline"
+              title="Show tabs and outline"
+              aria-expanded={false}
+              onClick={() => setSideOpen(true)}
+            >
+              <PanelLeftOpen size={16} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          )}
+        </aside>
+      )}
       {inBar && menuSlot && createPortal(
         <button
           type="button"
@@ -332,7 +362,14 @@ export function DocPages({
       <div className="dp-main">
         {header}
         {dailyCard && <div className="dp-mobile-tabs">
-          <div className="dp-mobile-tree">{tree}</div>
+          {sideOpen ? (
+            <div className="dp-mobile-tree">{tree}</div>
+          ) : (
+            <button type="button" className="dp-mobile-reopen" aria-expanded={false} onClick={() => setSideOpen(true)}>
+              <span>{displayPages.length} {displayPages.length === 1 ? "tab" : "tabs"} & outline</span>
+              <PanelLeftOpen size={15} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          )}
         </div>}
         {!focused && !dailyCard && (
           <div className="dp-peekrow">
