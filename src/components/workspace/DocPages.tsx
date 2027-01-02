@@ -227,7 +227,7 @@ export function DocPages({
   const dailyOutline = <div className="dp-daily-outline"><div className="dp-head">Outline</div><div className="dp-toc">{outline.map(h => {
     const parent = [...topHeadings].reverse().find(top => top.index <= h.index)?.index;
     if (h.level > topLevel && parent !== selectedSection) return null;
-    return <button key={h.index} type="button" style={{paddingLeft:8 + (h.level-topLevel)*10}} aria-expanded={h.level === topLevel ? h.index === selectedSection : undefined} onClick={() => {if(h.level === topLevel) setOutlineSection(h.index);scrollToHeading(h.index);}}>{h.level === topLevel ? (h.index === selectedSection ? "▾ " : "▸ ") : ""}{h.text}</button>;
+    return <button key={h.index} type="button" style={{paddingLeft:8 + (h.level-topLevel)*10}} onClick={() => {if(h.level === topLevel) setOutlineSection(h.index);scrollToHeading(h.index);}}>{h.text}</button>;
   })}</div></div>;
   const tree = (
     <>
