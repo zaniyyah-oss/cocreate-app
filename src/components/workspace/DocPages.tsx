@@ -3,7 +3,6 @@ import { schedulePhotoCleanup } from "@/lib/gallery-storage";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { WorkspaceEditor } from "./WorkspaceEditor";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { annotationIdsInJSON } from "./annotation-mark";
@@ -299,7 +298,7 @@ export function DocPages({
     >
       <style>{CSS}</style>
 
-      {dailyCard && sideOpen && <aside className="dp-daily-side" aria-label="Tabs and outline">{tree}</aside>}
+      {dailyCard && <aside className="dp-daily-side" aria-label="Tabs and outline">{tree}</aside>}
       {inBar && menuSlot && createPortal(
         <button
           type="button"
@@ -331,13 +330,8 @@ export function DocPages({
       )}
 
       <div className="dp-main">
-        {dailyCard && <div className="dp-daily-nav">
-          <button type="button" className="dp-daily-toggle" aria-label={sideOpen ? "Hide tabs and outline" : "Show tabs and outline"} title={sideOpen ? "Hide tabs and outline" : "Show tabs and outline"} aria-expanded={sideOpen} onClick={() => setSideOpen(v => !v)}>
-            {sideOpen ? <PanelLeftClose size={18} aria-hidden="true" /> : <PanelLeftOpen size={18} aria-hidden="true" />}
-          </button>
-        </div>}
         {header}
-        {dailyCard && sideOpen && <div className="dp-mobile-tabs">
+        {dailyCard && <div className="dp-mobile-tabs">
           <div className="dp-mobile-tree">{tree}</div>
         </div>}
         {!focused && !dailyCard && (
