@@ -1,3 +1,6 @@
+import { canCloseWorkspaceTab, nextWorkspaceTab } from "@/lib/workspace-tabs";
+import { DAILY_WORKSPACE_CSS } from "./daily-workspace-css";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { galleryPathsOfItem, removeUnusedPhotos } from "@/lib/gallery-storage";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -412,6 +415,7 @@ export function WorkspaceSection({
   mode = "workspace",
   libraryDesign = false,
   onLibraryClose,
+  dailyCard = false,
 }: {
   userId: string;
   ensureEntry: () => Promise<string | null>;
@@ -429,9 +433,11 @@ export function WorkspaceSection({
   logDate?: string;
   /** "studies" = Read page study workspace: open studies only, no notes. */
   mode?: "workspace" | "studies";
+  dailyCard?: boolean;
   libraryDesign?: boolean;
   onLibraryClose?: (id:string)=>void;
 }) {
+  const daily = dailyCard && !isFocused;
   const studiesOnly = mode === "studies";
   const isHistory = !!historyEntryId;
   const qc = useQueryClient();
@@ -456,6 +462,7 @@ export function WorkspaceSection({
   const booksQ = useBibleBooks();
   const bookName = (abbr: string) => booksQ.data?.find((b) => b.abbreviation === abbr)?.full_name ?? abbr;
   const folderNames = useStudyFolders(userId, !guest).data ?? {};
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
   const [forcedIds, setForcedIds] = useState<string[]>([]);
 
   const dragTabRef = useRef<string | null>(null);
@@ -464,15 +471,20 @@ export function WorkspaceSection({
     () => {
       if (isHistory) {
         return items
-          .filter((i) => i.devotional_entry_id === historyEntryId || forcedIds.includes(i.id))
+          .filter((i) => (!daily || !dismissedIds.includes(i.id)) && (i.devotional_entry_id === historyEntryId || forcedIds.includes(i.id) || (daily && i.pinned)))
           .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
       }
       return items
-        .filter((i) => i.status === "open")
+        .filter((i) => i.status === "open" || (daily && i.pinned))
         .sort(byManualOrder((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()));
     },
-    [items, isHistory, historyEntryId, forcedIds]
+    [items, isHistory, historyEntryId, forcedIds, dailyCard, daily, dismissedIds]
   );
+
+  const orderedNotes = daily ? [...openNotes].sort((a,b) => Number(!!b.pinned)-Number(!!a.pinned)) : openNotes;
+  const pinnedNotes = items.filter((i) => i.pinned);
+  const [allNotesOpen, setAllNotesOpen] = useState(false);
+  const [allNotesSearch, setAllNotesSearch] = useState("");
 
   const libraryItems = useMemo(
     () =>
@@ -550,7 +562,10 @@ export function WorkspaceSection({
       if (error) throw error;
     },
     onSuccess: (_r, id) => {
-      if (!guest) qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
+      if (!guest) {
+        if (daily) qc.setQueryData<WorkspaceItem[]>(["workspace-items", userId], cur => (cur ?? []).map(i => i.id === id ? {...i,status:"open"} : i));
+        qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
+      }
       setActiveId(id);
     },
   });
@@ -559,15 +574,18 @@ export function WorkspaceSection({
     mutationFn: async (it: WorkspaceItem) => {
       const next = !it.pinned;
       if (guest) {
-        setGuestItems((cur) => cur.map((i) => (i.id === it.id ? { ...i, pinned: next } : i)));
+        setGuestItems((cur) => cur.map((i) => (i.id === it.id ? { ...i, pinned: next, ...(daily ? {status:"open" as const} : {}) } : i)));
         return next;
       }
-      const { error } = await supabase.from("workspace_items" as any).update({ pinned: next }).eq("id", it.id);
+      const { error } = await supabase.from("workspace_items" as any).update({ pinned: next, ...(daily ? {status:"open"} : {}) }).eq("id", it.id);
       if (error) throw error;
       return next;
     },
-    onSuccess: () => {
-      if (!guest) qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
+    onSuccess: (next, it) => {
+      if (!guest) {
+        if(daily) qc.setQueryData<WorkspaceItem[]>(["workspace-items", userId], (cur) => (cur ?? []).map(i => i.id === it.id ? {...i, pinned: next, status:"open"} : i));
+        qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
+      }
     },
   });
 
@@ -590,6 +608,22 @@ export function WorkspaceSection({
   /** The open note's own actions, so the tab sheet can file it away after flushing its save. */
   const noteApiRef = useRef<{ fileAway: () => Promise<void>; flush: () => Promise<void> } | null>(null);
   const closeNote = async (n: WorkspaceItem) => {
+    if (daily) {
+      if (!canCloseWorkspaceTab(n, orderedNotes)) return;
+      if (n.id === activeId) await noteApiRef.current?.flush();
+      const next = nextWorkspaceTab(orderedNotes, n.id);
+      if (guest) setGuestItems(cur => cur.map(i => i.id === n.id ? {...i, status: "closed"} : i));
+      else {
+        const { error } = await supabase.from("workspace_items" as any).update({ status: "closed" }).eq("id", n.id);
+        if (error) { console.error("close note failed", error); return; }
+        qc.setQueryData<WorkspaceItem[]>(["workspace-items", userId], cur => (cur ?? []).map(i => i.id === n.id ? {...i, status: "closed"} : i));
+        qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
+      }
+      setDismissedIds(cur => [...cur, n.id]);
+      setForcedIds(cur => cur.filter(id => id !== n.id));
+      if (n.id === activeId) setActiveId(next);
+      return;
+    }
     if (guest) { onGuestGate?.("save"); return; }
     if(libraryDesign){
       if(n.id===activeId)await noteApiRef.current?.flush();
@@ -723,9 +757,33 @@ export function WorkspaceSection({
     }, 80);
   }, [openRequest, items]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const openDailyNote = async (it: WorkspaceItem) => {
+    if (it.id !== activeId) await noteApiRef.current?.flush();
+    setDismissedIds(cur => cur.filter(id => id !== it.id));
+    setForcedIds(cur => cur.includes(it.id) ? cur : [...cur, it.id]);
+    if (it.status === "closed") reopen.mutate(it.id); else setActiveId(it.id);
+    setAllNotesOpen(false);
+  };
+  const allNotesPicker = (
+    <Popover open={allNotesOpen} onOpenChange={setAllNotesOpen}>
+      <PopoverTrigger asChild><button type="button" className="dw-all">All notes ▾</button></PopoverTrigger>
+      <PopoverContent align="end" className="dw-picker" style={{zIndex: 2500}}>
+        <input aria-label="Search all notes" className="ws-sheet-search" placeholder="Search notes…" value={allNotesSearch} onChange={e => setAllNotesSearch(e.target.value)} />
+        {([true, false] as const).map(pin => {
+          const matches = items.filter(i => !!i.pinned === pin && `${i.title} ${i.body_text}`.toLowerCase().includes(allNotesSearch.toLowerCase()));
+          return matches.length > 0 && <div key={String(pin)}><h4>{pin ? "Pinned" : "Recent"}</h4>{matches.map(it => <div className="dw-pickrow" key={it.id}>
+            <button type="button" onClick={() => void openDailyNote(it)}><strong>{it.title.trim() || "Untitled"}</strong><span>{toPreview(it.body_text) || "No writing yet"}</span></button>
+            <button type="button" className="dw-star" aria-label={`${it.pinned ? "Unpin" : "Pin"} ${it.title.trim() || "Untitled"}`} aria-pressed={!!it.pinned} onClick={() => togglePin.mutate(it)}>{it.pinned ? "★" : "☆"}</button>
+          </div>)}</div>;
+        })}
+        {!items.some(i => `${i.title} ${i.body_text}`.toLowerCase().includes(allNotesSearch.toLowerCase())) && <p>No notes match that search.</p>}
+      </PopoverContent>
+    </Popover>
+  );
   return (
-    <div className={`ws-root ${isFocused ? "is-full" : ""}${studiesOnly ? " studies" : ""}`}>
+    <div className={`ws-root ${isFocused ? "is-full" : ""}${studiesOnly ? " studies" : ""}${daily ? " daily-workspace" : ""}`}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      {daily && <style>{DAILY_WORKSPACE_CSS}</style>}
 
       <div className="ws-head">
         <div>
@@ -740,7 +798,7 @@ export function WorkspaceSection({
           ) : (
             <>
               <span className="ws-badge">workspace</span>
-              <div className="ws-desc"><span className="ws-d-lg">Where you work things out with him — quotes, links, half-formed thoughts.</span><span className="ws-d-sm">Quotes, links, half-formed thoughts.</span></div>
+              {!daily && <div className="ws-desc"><span className="ws-d-lg">Where you work things out with him — quotes, links, half-formed thoughts.</span><span className="ws-d-sm">Quotes, links, half-formed thoughts.</span></div>}
             </>
           )}
         </div>
@@ -764,7 +822,7 @@ export function WorkspaceSection({
         </div>
       </div>
 
-      {!isHistory && !studiesOnly && (
+      {!daily && !isHistory && !studiesOnly && (
         <div className="ws-recent">
           <div className="ws-recent-head">
             <div className="ws-recent-title"><span className="dot" /> <span className="ws-rt-lg">Pinned &amp; recent today</span><span className="ws-rt-sm">Pinned &amp; recent</span></div>
@@ -843,7 +901,14 @@ export function WorkspaceSection({
         </div>
       )}
 
-      {openNotes.length > 0 && (
+      {daily && <>
+        {pinnedNotes.length > 0 && <div className="dw-pinned" aria-label="Pinned notes">{pinnedNotes.map(n => <button key={n.id} type="button" onClick={() => void openDailyNote(n)}><span className="dw-star">★</span>{n.title.trim() || "Untitled"}</button>)}</div>}
+        <div className="dw-tabs"><div className="dw-tablist" role="tablist" aria-label="Open notes">{orderedNotes.map((n,index) => <div key={n.id} className={`dw-tab${n.id === activeId ? " active" : ""}${!n.pinned && orderedNotes[index-1]?.pinned ? " divider" : ""}`}>
+          <button type="button" role="tab" aria-selected={n.id === activeId} onClick={() => void openDailyNote(n)}>{n.pinned && <span className="dw-star">★</span>}<span>{n.title.trim() || "Untitled"}</span></button>
+          {canCloseWorkspaceTab(n,orderedNotes) && <button type="button" className="dw-close" aria-label={`Close ${n.title.trim() || "Untitled"}`} onClick={() => void closeNote(n)}>×</button>}
+        </div>)}</div>{allNotesPicker}</div>
+      </>}
+      {!daily && openNotes.length > 0 && (
 
         <div className={`ws-tabsrow${openNotes.length === 1 ? " one" : ""}${tabsOver ? " over" : ""}`}>
         <div className="ws-notetabs" role="tablist" ref={tabsRef}>
@@ -888,10 +953,10 @@ export function WorkspaceSection({
           {libraryDesign ? <><strong style={{color:"var(--foreground)",marginBottom:8}}>Nothing open right now</strong><span>Choose Resume on a study above, or open a book, topic or word from your library. Studies you open show up here as tabs.</span></> : studiesOnly ? "No studies open. Tap any study above to open it here." : isHistory ? "No notes were created on this day." : "No open notes. Start a new one to begin."}
         </div>
       ) : (
-        <NoteBody key={activeNote.id} apiRef={noteApiRef} item={activeNote} logDate={logDate} folderName={activeNote.folder_id ? folderNames[activeNote.folder_id] : undefined} bookName={bookName} studiesMode={studiesOnly} isFocused={isFocused} onToggleFocus={onToggleFocus} userId={userId} guest={guest} onGuestGate={onGuestGate} onTitleChange={() => { /* live tab label */ }} onGuestUpdate={(patch) => setGuestItems((cur) => cur.map((i) => (i.id === activeNote.id ? { ...i, ...patch, updated_at: new Date().toISOString() } : i)))} />
+        <NoteBody daily={daily} onPin={() => togglePin.mutate(activeNote)} onPick={() => setAllNotesOpen(true)} onClose={canCloseWorkspaceTab(activeNote,orderedNotes) ? () => void closeNote(activeNote) : undefined} key={activeNote.id} apiRef={noteApiRef} item={activeNote} logDate={logDate} folderName={activeNote.folder_id ? folderNames[activeNote.folder_id] : undefined} bookName={bookName} studiesMode={studiesOnly} isFocused={isFocused} onToggleFocus={onToggleFocus} userId={userId} guest={guest} onGuestGate={onGuestGate} onTitleChange={() => { /* live tab label */ }} onGuestUpdate={(patch) => setGuestItems((cur) => cur.map((i) => (i.id === activeNote.id ? { ...i, ...patch, updated_at: new Date().toISOString() } : i)))} />
       )}
 
-      {!isHistory && !studiesOnly && (
+      {!daily && !isHistory && !studiesOnly && (
         <div className="ws-library-strip">
           <div className="ws-library-head">
             <span className="lbl">from your library</span>
@@ -1053,7 +1118,12 @@ function NoteBody({
   isFocused = false,
   onToggleFocus,
   apiRef,
+  daily = false, onPin, onPick, onClose,
 }: {
+  daily?: boolean;
+  onPin?: () => void;
+  onPick?: () => void;
+  onClose?: () => void;
   apiRef?: MutableRefObject<{ fileAway: () => Promise<void>; flush: () => Promise<void> } | null>;
   studiesMode?: boolean;
   isFocused?: boolean;
@@ -1220,6 +1290,7 @@ function NoteBody({
   const saveStudyMeta = async (patch: { books_of_bible?: string[]; topic_ids?: string[] }) => {
     if (patch.books_of_bible) setStudyBooks(patch.books_of_bible);
     if (patch.topic_ids) setStudyTopics(patch.topic_ids);
+    if(guest) {onGuestUpdate?.(patch); return;}
     const { error } = await supabase.from("workspace_items" as any).update(patch).eq("id", item.id);
     if (!error) qc.invalidateQueries({ queryKey: ["workspace-items", userId] });
   };
@@ -1295,11 +1366,18 @@ function NoteBody({
     scheduleSave({ tags: next });
   };
 
+  const addTabRef = useRef<(() => void) | null>(null);
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState(false);
+  const [addKind, setAddKind] = useState<null | "book" | "topic" | "tag">(null);
   const docHeader = (
     <>
       <div className="ws-titlerow">
+      {daily && !editTitle && <button type="button" className="dw-title-pick" aria-label="Choose a note" onClick={onPick}>{title.trim() || "Untitled"} <span>⌄</span></button>}
       <input
-        className="ws-note-title"
+        aria-label="Note title"
+        className={`ws-note-title${editTitle ? " dw-edit-title" : ""}`}
+        onBlur={() => setEditTitle(false)}
         placeholder={isStudy ? "Untitled study" : "Untitled note"}
         value={title}
         onChange={(e) => {
@@ -1309,6 +1387,27 @@ function NoteBody({
           scheduleSave({ title: e.target.value });
         }}
       />
+        {daily && <>
+          <button type="button" className="dw-star" aria-label={item.pinned ? "Unpin this note" : "Pin this note"} aria-pressed={!!item.pinned} onClick={onPin}>{item.pinned ? "★" : "☆"}</button>
+          <Popover open={addMenuOpen} onOpenChange={open => { setAddMenuOpen(open); if(!open) setAddKind(null); }}>
+            <PopoverTrigger asChild><button type="button" className="dw-add" aria-label="Add note property or tab"><span className="dw-add-desktop">+ Add</span><span className="dw-add-mobile">+</span></button></PopoverTrigger>
+            <PopoverContent align="end" className="dw-add-menu" style={{zIndex:250}} onCloseAutoFocus={e => e.preventDefault()}>
+              {!addKind ? <>
+                <button type="button" onClick={() => setAddKind("book")}>Book</button>
+                <button type="button" onClick={() => setAddKind("topic")}>Topic</button>
+                <button type="button" onClick={() => setAddKind("tag")}>Tag</button>
+                <span>Note type</span><button type="button" aria-pressed={!isStudy} onClick={() => scheduleSave({kind:"note"})}>Note {!isStudy ? "✓" : ""}</button><button type="button" aria-pressed={isStudy} onClick={() => scheduleSave({kind:"study"})}>Study {isStudy ? "✓" : ""}</button>
+                <button type="button" onClick={() => {setAddMenuOpen(false);addTabRef.current?.();}}>Tab in this note</button>
+                <button type="button" className="dw-rename" onClick={() => {setEditTitle(true);setAddMenuOpen(false);requestAnimationFrame(() => bodyRef.current?.querySelector<HTMLInputElement>(".ws-note-title")?.focus());}}>Rename note</button>
+              </> : <><button type="button" onClick={() => setAddKind(null)}>← Add</button>
+                {addKind === "book" && <BookTagger values={studyBooks} allowVarious propertyRow onToggle={abbr => void saveStudyMeta({books_of_bible:studyBooks.includes(abbr) ? studyBooks.filter(x => x !== abbr) : [...studyBooks,abbr]})} />}
+                {addKind === "topic" && <TopicPicker value={studyTopics} propertyRow onChange={next => void saveStudyMeta({topic_ids:next})} />}
+                {addKind === "tag" && <TagMultiSelect userId={userId} guest={guest} selected={tags} colors={tagColors} onToggle={t => tags.includes(t) ? removeTag(t) : addTag(t)} onCreate={addTag} onDeleted={removeTag} draft={tagDraft} setDraft={setTagDraft} />}
+              </>}
+            </PopoverContent>
+          </Popover>
+          {onClose && <button type="button" className="dw-title-close" aria-label="Close this note" onClick={onClose}>×</button>}
+        </>}
         <button type="button" className="ws-more" aria-label={`${isStudy ? "Study" : "Note"} options`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>•••</button>
         {menuOpen && (
           <div className="ws-nmenu" role="menu">
@@ -1325,9 +1424,9 @@ function NoteBody({
       </div>
 
       <div className={`ws-props${addOpen ? " add-open" : ""}`}>
-      {isStudy && (
+      {(isStudy || daily) && (
         <div className="ws-chiprow">
-          <span className="ws-chip study">Study</span>
+          {!daily && <span className="ws-chip study">Study</span>}
           {folderName && <span className="ws-chip">{folderName}</span>}
           {guest ? (item.books_of_bible ?? []).map((b) => (
             <span key={b} className="ws-chip">{bookName ? bookName(b) : b}</span>
@@ -1387,7 +1486,7 @@ function NoteBody({
         })}
       </div>
 
-      <div className="ws-addwrap">
+      <div className="ws-addwrap" style={daily ? {display:"none"} : undefined}>
         <button type="button" className="ws-addchip" aria-haspopup="menu" aria-expanded={addOpen} onClick={() => setAddOpen((v) => !v)}>+ Add</button>
         <div className="ws-adders">
       {!guest && isStudy && <>
@@ -1451,6 +1550,8 @@ function NoteBody({
         </div>
       )}
       <DocPages
+        dailyCard={daily}
+        onAddTabReady={add => {addTabRef.current = add;}}
         header={docHeader}
         focused={isFocused}
         menuSlot={isFocused && onToggleFocus ? barSlot : undefined}

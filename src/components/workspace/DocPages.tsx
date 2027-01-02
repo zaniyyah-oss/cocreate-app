@@ -79,7 +79,11 @@ export function DocPages({
   annotations = true,
   menuSlot,
   onMenuPin,
+  dailyCard = false,
+  onAddTabReady,
 }: {
+  dailyCard?: boolean;
+  onAddTabReady?: (add: () => void) => void;
   /** Left-hand slot of the focus top bar; when given, the tabs button lives there. */
   menuSlot?: HTMLElement | null;
   /** Asks the focus bar to stay on screen while the phone tabs panel is open. */
@@ -104,6 +108,7 @@ export function DocPages({
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [peekOpen, setPeekOpen] = useState(false);
   const [sideOpen, setSideOpen] = useState(true);
+  const [outlineSection, setOutlineSection] = useState<number | null>(null);
   const [pendingJump, setPendingJump] = useState<number | null>(null);
   const [annotationJump, setAnnotationJump] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -131,6 +136,12 @@ export function DocPages({
   useEffect(() => {
     if (focused && window.matchMedia("(max-width: 899px)").matches) setSideOpen(false);
   }, [focused]);
+  useEffect(() => {
+    const down = (e: PointerEvent) => { if(!(e.target as Element).closest(".dp-tab")) setMenuFor(null); };
+    const key = (e: KeyboardEvent) => { if(e.key === "Escape") {setMenuFor(null);setPeekOpen(false);} };
+    document.addEventListener("pointerdown",down);document.addEventListener("keydown",key);
+    return () => {document.removeEventListener("pointerdown",down);document.removeEventListener("keydown",key);};
+  }, []);
   const pagesRef = useRef(pages);
   pagesRef.current = pages;
 
@@ -159,6 +170,8 @@ export function DocPages({
     setRenaming(r.id);
     setMenuFor(null);
   };
+
+  useEffect(() => { onAddTabReady?.(() => add(null)); }, [onAddTabReady]);
 
   const rename = (id: string, title: string) =>
     commit(pagesRef.current.map((p) => (p.id === id ? { ...p, title: title.trim() || "Untitled page" } : p)));
@@ -207,10 +220,18 @@ export function DocPages({
     return onAnnoJump(run);
   }, [item.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const topLevel = outline.length ? Math.min(...outline.map(h => h.level)) : 1;
+  const topHeadings = outline.filter(h => h.level === topLevel);
+  const selectedSection = topHeadings.some(h => h.index === outlineSection) ? outlineSection : topHeadings[0]?.index;
+  const dailyOutline = <div className="dp-daily-outline"><div className="dp-head">Outline</div><div className="dp-toc">{outline.map(h => {
+    const parent = [...topHeadings].reverse().find(top => top.index <= h.index)?.index;
+    if (h.level > topLevel && parent !== selectedSection) return null;
+    return <button key={h.index} type="button" style={{paddingLeft:8 + (h.level-topLevel)*10}} aria-expanded={h.level === topLevel ? h.index === selectedSection : undefined} onClick={() => {if(h.level === topLevel) setOutlineSection(h.index);scrollToHeading(h.index);}}>{h.level === topLevel ? (h.index === selectedSection ? "▾ " : "▸ ") : ""}{h.text}</button>;
+  })}</div></div>;
   const tree = (
     <>
       <div className="dp-head">
-        <span>Tabs {displayPages.length}</span>
+        <span>{dailyCard ? `${displayPages.length} tabs` : `Tabs ${displayPages.length}`}</span>
         <button type="button" aria-label="Add tab" onClick={() => add(null)}>+</button>
       </div>
       {displayPages.map((p) => {
@@ -244,7 +265,7 @@ export function DocPages({
                 </div>
               )}
             </div>
-            {isOn && outline.length > 0 && (
+            {!dailyCard && isOn && outline.length > 0 && (
               <div className="dp-toc">
                 {outline.map((h) => (
                   <button
@@ -260,6 +281,7 @@ export function DocPages({
           </div>
         );
       })}
+      {dailyCard && outline.length > 0 && dailyOutline}
       <button type="button" className="dp-addtab" onClick={() => add(null)}>+ Add tab</button>
     </>
   );
@@ -267,7 +289,7 @@ export function DocPages({
   return (
     <div
       ref={wrapRef}
-      className={`dp-wrap${focused ? " focus" : ""}`}
+      className={`dp-wrap${focused ? " focus" : ""}${dailyCard ? " daily-pages" : ""}`}
       onClick={(e) => {
         const t = e.target as HTMLElement;
         if (!t.closest(".dp-tab")) setMenuFor(null);
@@ -276,6 +298,7 @@ export function DocPages({
     >
       <style>{CSS}</style>
 
+      {dailyCard && displayPages.length > 1 && <aside className="dp-daily-side">{tree}</aside>}
       {inBar && menuSlot && createPortal(
         <button
           type="button"
@@ -308,7 +331,11 @@ export function DocPages({
 
       <div className="dp-main">
         {header}
-        {!focused && (
+        {dailyCard && displayPages.length > 1 && <div className="dp-mobile-tabs">
+          <button type="button" aria-label="Tabs and outline" aria-expanded={peekOpen} onClick={() => setPeekOpen(v => !v)}><span>{active.title} ▾</span><span>{displayPages.findIndex(p => p.id === active.id)+1} of {displayPages.length} tabs</span></button>
+          {peekOpen && <div className="dp-mobile-tree">{tree}</div>}
+        </div>}
+        {!focused && !dailyCard && (
           <div className="dp-peekrow">
             <button type="button" className={`dp-peek${peekOpen ? " on" : ""}`} onClick={() => setPeekOpen((v) => !v)} aria-label="Tabs and outline">
               <span>☰</span>
@@ -322,6 +349,7 @@ export function DocPages({
         )}
 
         <WorkspaceEditor
+          dailyCard={dailyCard}
           key={active.id}
           userId={userId}
           initialJSON={active.body}

@@ -425,3 +425,6 @@ html[data-mode="night"] .study-log-note .study-log-number { background: var(--an
 html[data-mode="night"] .study-log-question .study-log-number { background: var(--annotation-question-fill); }
 html[data-mode="night"] .study-log-word .study-log-number { background: var(--annotation-word-fill); }
 html[data-mode="night"] .an-strip { background: var(--card) !important; border: 1px solid var(--border); color: var(--foreground); }
+
+/* Daily-card-only soft teal callout surface. */
+html[data-mode="night"] { --daily-teal-callout: #20302D; }

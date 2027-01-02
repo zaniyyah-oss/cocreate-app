@@ -1,3 +1,4 @@
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -117,8 +118,9 @@ const STYLES = `
 `;
 
 export function AnnotationLayer({
-  editor, itemId, userId, otherPageIds, createRef, children,
+  editor, itemId, userId, otherPageIds, createRef, children, dailyCard = false,
 }: {
+  dailyCard?: boolean;
   editor: Editor; itemId: string; userId: string;
   /** Annotation ids anchored on other tabs of the same document (not detached). */
   otherPageIds?: Set<string>;
@@ -157,7 +159,7 @@ export function AnnotationLayer({
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const el = rootRef.current; if (!el) return;
-    const check = () => setWide(window.matchMedia("(min-width: 900px)").matches && el.clientWidth >= DOC_MIN + GAP + MARGIN_W);
+    const check = () => setWide(dailyCard ? window.matchMedia("(min-width: 768px)").matches && el.clientWidth >= 560 : window.matchMedia("(min-width: 900px)").matches && el.clientWidth >= DOC_MIN + GAP + MARGIN_W);
     check();
     const ro = new ResizeObserver(check); ro.observe(el);
     window.addEventListener("resize", check);
@@ -167,7 +169,7 @@ export function AnnotationLayer({
   // On phones the "N margin notes" link sits in the page selector row (DocPages) instead of a floating pill.
   const [linkSlot, setLinkSlot] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    const slot = window.matchMedia("(max-width: 899px)").matches
+    const slot = dailyCard ? rootRef.current?.closest(".ws-editor")?.querySelector<HTMLElement>(".dw-margin-slot") ?? null : window.matchMedia("(max-width: 899px)").matches
       ? rootRef.current?.closest(".dp-wrap")?.querySelector<HTMLElement>(".dp-anslot") ?? null
       : null;
     if (slot !== linkSlot) setLinkSlot(slot);
@@ -205,7 +207,7 @@ export function AnnotationLayer({
   const pass = (r: AnnoRow) => filter === "all" || r.kind === filter;
 
   // Inline strips live inside the document on narrow layouts.
-  const strips = !wide && inline === "on" && has;
+  const strips = !wide && inline === "on" && has && (!dailyCard || mode !== "off");
   useEffect(() => {
     const st = (editor.storage as any).annotation as { strips: boolean } | undefined;
     if (!st || st.strips === strips) return;
@@ -392,7 +394,7 @@ export function AnnotationLayer({
   return (
     <div className="an-root" ref={rootRef} style={!wide && has && !linkSlot ? { paddingBottom: 72 } : undefined} onClick={(e) => { if (!(e.target as HTMLElement).closest(".an-menu,.an-more")) setMenuId(null); }}>
       <style>{STYLES}</style>
-      {has && wide && (
+      {!dailyCard && has && wide && (
         <div className={`an-bar wide${mode === "off" ? " off" : ""}`}>
           <div />
           <div className="an-ctl">
@@ -407,7 +409,7 @@ export function AnnotationLayer({
           </div>
         </div>
       )}
-      {has && !wide && (
+      {!dailyCard && has && !wide && (
         <div className="an-bar">
           <div className="an-seg" role="group" aria-label="Margin notes">
             <button type="button" className={inline === "on" ? "on" : ""} onClick={() => setInline("on")}>Notes inline</button>
@@ -416,6 +418,13 @@ export function AnnotationLayer({
         </div>
       )}
 
+      {dailyCard && linkSlot && createPortal(<Popover>
+        <PopoverTrigger asChild><button type="button" className="dw-margin-button" aria-label={`Margin ${counts.all}`}>Margin {counts.all} ▾</button></PopoverTrigger>
+        <PopoverContent align="end" className="dw-margin-menu" style={{zIndex:2500}}>
+          {chips}
+          <div className="dw-display" role="group" aria-label="Margin display">{(["full","compact","off"] as MarginMode[]).map(m => <button key={m} type="button" aria-pressed={mode===m} onClick={() => {setMode(m);setInline(m === "off" ? "off" : "on");setActiveId(null);setEditingId(null);}}>{m[0].toUpperCase()+m.slice(1)}</button>)}</div>
+        </PopoverContent>
+      </Popover>,linkSlot)}
       <div className={showMargin ? "an-grid" : ""}>
         <div style={{ minWidth: 0 }}>{children}</div>
         {showMargin && (
@@ -431,7 +440,7 @@ export function AnnotationLayer({
         )}
       </div>
 
-      {strips && attached.map(({ r, row }) => {
+      {strips && attached.filter(({row}) => !dailyCard || pass(row)).map(({ r, row }) => {
         const host = hosts.get(r.id); if (!host) return null;
         const editing = editingId === row.id;
         return createPortal(
@@ -466,7 +475,7 @@ export function AnnotationLayer({
         );
       })}
 
-      {!wide && has && (linkSlot
+      {!dailyCard && !wide && has && (linkSlot
         ? createPortal(<button type="button" className="an-link" onClick={() => setSheet(true)}><span aria-hidden="true">✎</span> {visibleRows.length} margin {visibleRows.length === 1 ? "note" : "notes"}</button>, linkSlot)
         : <button type="button" className="an-pill" onClick={() => setSheet(true)}>All margin notes · {visibleRows.length}</button>
       )}

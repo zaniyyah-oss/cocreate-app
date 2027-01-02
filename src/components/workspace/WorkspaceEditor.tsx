@@ -1,3 +1,4 @@
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { isPickableColor } from "@/lib/brand-palette";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -160,7 +161,9 @@ export function WorkspaceEditor({
   onEditorReady,
   annotationItemId,
   otherPageAnnotationIds,
+  dailyCard = false,
 }: {
+  dailyCard?: boolean;
   /** Workspace document id: turns on margin notes for this editor. */
   annotationItemId?: string;
   otherPageAnnotationIds?: Set<string>;
@@ -423,7 +426,7 @@ export function WorkspaceEditor({
 
   return (
     <div className={`ws-editor${annotate ? " has-anno" : ""}`}>
-      {editable && (phone
+      {editable && (dailyCard ? <Toolbar editor={editor} userId={userId} dailyCard onAnnotate={annotate ? (k) => annoCreateRef.current?.(k) : undefined} /> : phone
         ? <Toolbar editor={editor} userId={userId} compact visible={barOn} onControlFocus={setFocused} onAnnotate={annotate ? (k) => annoCreateRef.current?.(k) : undefined} />
         : (!hideToolbarUntilFocused || focused) && <Toolbar editor={editor} userId={userId} />)}
       {editable && (
@@ -445,7 +448,7 @@ export function WorkspaceEditor({
         </BubbleMenu>
       )}
       {annotate ? (
-        <AnnotationLayer editor={editor} itemId={annotationItemId!} userId={userId} otherPageIds={otherPageAnnotationIds} createRef={annoCreateRef}>
+        <AnnotationLayer dailyCard={dailyCard} editor={editor} itemId={annotationItemId!} userId={userId} otherPageIds={otherPageAnnotationIds} createRef={annoCreateRef}>
           {content}
         </AnnotationLayer>
       ) : content}
@@ -563,7 +566,7 @@ const I = {
   link: <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" /></svg>,
 };
 
-function Toolbar({ editor, userId, compact = false, visible = true, onControlFocus, onAnnotate }: { editor: Editor; userId: string; onAnnotate?: (k: AnnoKind) => void; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean; onControlFocus?: (focused: boolean) => void }) {
+function Toolbar({ editor, userId, dailyCard = false, compact = false, visible = true, onControlFocus, onAnnotate }: { editor: Editor; userId: string; dailyCard?: boolean; onAnnotate?: (k: AnnoKind) => void; /** Phone layout: one floating row, the rest behind "Aa" and "+". */ compact?: boolean; visible?: boolean; onControlFocus?: (focused: boolean) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -884,6 +887,45 @@ function Toolbar({ editor, userId, compact = false, visible = true, onControlFoc
                 <button className="ws-popbtn" onClick={() => { editor.chain().focus().deleteTable().run(); setMenu(null); }}>Delete entire table</button>
     </>
   );
+
+  if (dailyCard) {
+    const dailyPopup = (label: string, trigger: React.ReactNode, content: React.ReactNode, className = "") => {
+      const key = label === "Paragraph style" ? "heading" : label === "Highlight" ? "hl" : label === "Insert" ? "insert" : "more";
+      return <Popover open={menu === key} onOpenChange={open => setMenu(open ? key : null)}>
+      <PopoverTrigger asChild><button type="button" aria-label={label} className={`ws-tb-dd ${className}`} onMouseDown={e => e.preventDefault()}>{trigger}</button></PopoverTrigger>
+      <PopoverContent className="dw-more-menu" style={{zIndex:2500}} align="start" onCloseAutoFocus={e => e.preventDefault()} onClick={e => {if((e.target as Element).closest("button")) setMenu(null);}}>{content}</PopoverContent>
+    </Popover>;
+    };
+    const styles = <>{([1,2,3] as const).map(level => <button type="button" key={level} className="ws-popbtn" onClick={() => editor.chain().focus().setHeading({level}).run()}>Heading {level}</button>)}<button type="button" className="ws-popbtn" onClick={() => editor.chain().focus().setParagraph().run()}>Paragraph</button></>;
+    return <div className="ws-toolbar dw-tools" ref={barRef} role="toolbar" aria-label="Note formatting">
+      <span className="dw-desktop-tool">{dailyPopup("Paragraph style", <>{headingLabel} {I.chevron}</>,styles)}</span>
+      {btn(I.bold, () => editor.chain().focus().toggleBold().run(),editor.isActive("bold"),"Bold")}
+      <span className="dw-desktop-tool">{btn(I.italic, () => editor.chain().focus().toggleItalic().run(),editor.isActive("italic"),"Italic")}</span>
+      {dailyPopup("Highlight",I.highlight,<div className="dw-more-colors">{hlSwatches}</div>)}
+      {btn(I.bullet, () => toggleListPreservingIndent(editor,"bulletList"),editor.isActive("bulletList"),"Bulleted list")}
+      {dailyPopup("Insert",<>{I.plus}<span className="dw-insert-label">Insert</span></>,<div>{insertItems}</div>)}
+      {dailyPopup("More formatting", "⋯", <>
+        <div className="dw-more-colors">{styles}</div>
+        {btn(I.italic,() => editor.chain().focus().toggleItalic().run(),editor.isActive("italic"),"Italic")}
+        {btn(I.undo,() => editor.chain().focus().undo().run(),false,"Undo")}
+        {btn(I.redo,() => editor.chain().focus().redo().run(),false,"Redo")}
+        {btn(I.underline,() => editor.chain().focus().toggleUnderline().run(),editor.isActive("underline"),"Underline")}
+        {btn(I.ordered,() => toggleListPreservingIndent(editor,"orderedList"),editor.isActive("orderedList"),"Numbered list")}
+        {btn(I.task,() => editor.chain().focus().toggleTaskList().run(),editor.isActive("taskList"),"Checklist")}
+        {btn(I.quote,() => editor.chain().focus().toggleBlockquote().run(),editor.isActive("blockquote"),"Quote")}
+        {btn(I.toggle,() => editor.chain().focus().turnIntoToggle().run(),editor.isActive("toggleBlock"),"Toggle")}
+        {btn(I.indent,() => {indentSmart(editor);},false,"Indent")}
+        {btn(I.outdent,() => {outdentSmart(editor);},false,"Outdent")}
+        {btn(I.divider,() => editor.chain().focus().setHorizontalRule().run(),false,"Divider")}
+        <div className="dw-more-colors"><span>Text color</span>{colorSwatches}</div>
+        {inQuote && <div className="dw-more-colors"><span>Quote line color</span>{quoteLineControls}</div>}
+        {onAnnotate && <div className="dw-more-colors">{([ ["note","Add a margin note"],["question","Ask a question"],["word","Study this word"] ] as const).map(([kind,label]) => <button key={kind} type="button" className="ws-popbtn" disabled={editor.state.selection.empty} onClick={() => onAnnotate(kind)}>{label}</button>)}</div>}
+        {inTable && <div>{tableItems}</div>}
+      </>)}
+      <span className="dw-margin-slot" />
+      <input ref={fileRef} type="file" accept="image/*,.heic,.heif" hidden onChange={onFile} />{galleryInput}
+    </div>;
+  }
 
   if (compact) {
     if (typeof document === "undefined") return null;

@@ -1772,6 +1772,7 @@ function EntryPage() {
               {/* 5. Workspace */}
               <div id="sec-workspace" className="de-anchor">
                 <WorkspaceSection
+                  dailyCard
                   userId={userId ?? ""}
                   ensureEntry={ensureEntry}
                   currentEntryId={currentEntry?.id ?? null}
