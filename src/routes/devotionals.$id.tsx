@@ -1658,7 +1658,7 @@ function EntryPage() {
                       guest={isGuest}
                       onGuestGate={() => guestNote("save")}
                       ensureEntry={ensureEntry}
-                      onOpen={(itemId) => setWsOpenReq({ id: itemId, n: Date.now() })}
+                      onOpen={(itemId) => { setWsOpenReq({ id: itemId, n: Date.now() }); setFocusSection("workspace"); }}
                     />
                   </div>
 
